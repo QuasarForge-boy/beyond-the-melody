@@ -1,0 +1,12 @@
+game/.godot/
+*.blend1
+*.avi
+*.mp4
+*.zip
+*.log
+build/
+proof/
+prior-art/
+release/
+source/edits.json
+__pycache__/

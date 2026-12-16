@@ -1,0 +1,445 @@
+{
+  "menu_keys": "J   ·   Journal         F5   ·   Save         F9   ·   Load         F11   ·   Full screen",
+  "pad_keys": "Y   ·   Journal          A   ·   Select          B   ·   Return",
+  "pad_walk": "Move with the left stick. Press A to speak and Y to read the journal.",
+  "menu": [
+    "Return",
+    "Place a bookmark",
+    "Read from bookmark",
+    "Resume last session",
+    "Detail",
+    "Full screen",
+    "Save and quit",
+    "Language  ·  简体中文",
+    "Back to the cottage"
+  ],
+  "levels": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "saved": "Bookmark placed",
+  "failed": "Could not read or write this bookmark",
+  "noSave": "No bookmark yet",
+  "shortcut": "Esc   ·   Bookmarks and settings",
+  "resume": "Continue the last page",
+  "title": "Beyond the Melody",
+  "walkHill": "Walk toward the mountain. Stand still to listen.",
+  "kicker": "B A C K G R O U N D   P O N Y",
+  "read": "Open the journal",
+  "turn": "Turn the page",
+  "enter": "Follow the river",
+  "walk": "Walk down to the lights",
+  "homeward": "Turn to a clean page",
+  "bagReply": [
+    "Stitch|A whole one? I’ll save the other end for her. Here, put your name on the tag. I’ll bring you something tomorrow.",
+    "Stitch|Oh, you’ve left me the end with the currant. Put your name on the tag, would you? I’ll bring something by tomorrow."
+  ],
+  "crumb": [
+    "Half the bun is still in its bag. He’s put it inside his coat, on the dry side.",
+    "There’s a currant stuck to his scarf. I have to stop myself reaching across to pick it off."
+  ],
+  "windReply": [
+    "Somewhere behind me a bit of wire is humming in the wind. Low D. A little flat.",
+    "There’s a sound like a page turning. Then another. The loose sheets inside my sleeve are beating against my heart."
+  ],
+  "riverReply": [
+    "For an instant my name and her whistle are a chord. Stitch comes in a little late, on entirely the wrong note.",
+    "She takes the whole rest. Then another. Stitch waits for her, his mouth already making the shape of the answer."
+  ],
+  "parting": [
+    "On the walk up the hill I hear my spare string again. It’s in tune now.",
+    "At the door she ties my loose pages together with a length of blue string. A neat bow, the kind she puts on birthday cakes."
+  ],
+  "sign": "Sign the page",
+  "again": "Read from the beginning",
+  "inspect": "Look closer",
+  "next": "Continue",
+  "back": "Return to the street",
+  "play": "Play the lyre",
+  "listen": "Listen again",
+  "leave": "Take the hill road",
+  "return": "Go back to the bridge",
+  "lamp": "The bridge lamp",
+  "people": [
+    "Honeycomb",
+    "Stitch",
+    "Folio"
+  ],
+  "steps": [
+    "A bun at Sugarcube Corner, to the left of the bridge.",
+    "Stitch waits with the post by the bridge.",
+    "Find Folio at the library in the great oak.",
+    "Look at the dark lamp beside the bridge.",
+    "Honeycomb keeps a tin of oil at the bakery.",
+    "Bring the oil back to the bridge lamp.",
+    "Walk right, past the boutique, toward Canterlot.",
+    "Follow the road back to Stitch at the lit bridge.",
+    "Play beside the bridge lamp.",
+    "Listen to the town.",
+    "Return to Honeycomb at the bakery."
+  ],
+  "pageTitle": "A little light",
+  "entry": "I leave the book open now.\n\nLast night I woke up and had to\nlook inside the cover to see\nwho lived here.\n\nIt was a relief to find my name\nin my own writing.",
+  "pageRight": "Somewhere in town, a bell\nis missing a note.\n\nI heard the space it left\nall the way up the hill.\n\nI think I’ll go down today\nand see about it.",
+  "ending": "I came home by the long way.\n\nThe light on the bridge was\nstill burning. Once, I stopped\nand put a hoof over it.\n\nThat was how much smaller\nthe world could have been.",
+  "endingRight": "For tomorrow morning,\nin case I need it again.\n\nI live on the hill above\nthe bakery. I play the lyre.\n\nMy name is",
+  "last": "The light stayed on.",
+  "signature": "Lyra Heartstrings",
+  "toast": "Written in the margin",
+  "props": [
+    [
+      "The night is almost over. I can still hear the last drop of every little procession of rain, just before it lets go of the sill.",
+      "On the other side of the glass, a light is burning on the bridge. I keep looking to make sure."
+    ],
+    [
+      "There’s a pale spot on the wood where my hoof rests. Years of practice, and the varnish has a better memory than any audience I’ve had.",
+      "I ought to be terribly insulted. Instead, I find myself polishing it very carefully."
+    ],
+    [
+      "The paper underneath is the bill for the candle. I wrote an entire letter on the back of it while I waited for the wax to cool.",
+      "I crossed out the address. Then I crossed it out again. I put it with the others."
+    ],
+    [
+      "The tulip was scarlet once. I pressed it between two pages of rests.",
+      "I remember who gave it to me. It still seems very strange that this should count for so much."
+    ]
+  ],
+  "vista": [
+    "From up here I can see the whole of Ponyville. If I put my hoof in just the right place, I can make the whole of it disappear.",
+    "I used to come here with a friend. We’d take turns inventing lives for the ponies whose lights went out last.",
+    "She always gave them such wonderful reasons to be awake."
+  ],
+  "bakery": [
+    "Honeycomb|Mind the tray, love. Hot on the bottom and twice as hot on the top. Can you reach that door with your back hoof?",
+    "I know this door. It sticks just over the sill. You have to lift a little before you push.",
+    "Honeycomb|Oh, you’ve got the knack! I’ve been here six years and I still hit myself in the nose.",
+    "Lyra|Six years in March. You made a cake for the first one. With the little windows in sugar.",
+    "Honeycomb|Did I tell you that already? How funny. Do you know, I was just going to ask your name.",
+    "There’s flour on her nose. When we were small I used to tell her it was going to stay that way.",
+    "Lyra|Lyra. I’m Lyra Heartstrings.",
+    "Honeycomb|Lyra. Lovely. Now, Lyra, I have a problem. I made a baker’s dozen, and the last one has turned out ugly.",
+    "She puts the largest bun in a little paper bag. A currant has escaped from one side. It looks as though it’s winking.",
+    "Honeycomb|Stitch takes the late post over the bridge. If you see him, tell him I’ll keep a place by the stove. His sister’s coming home tonight.",
+    "The bell over her door hits the glass on the way back. Two high notes and one soft, embarrassed one."
+  ],
+  "bunChoice": [
+    "Save the bun for Stitch",
+    "Break it in two"
+  ],
+  "bun0": [
+    "I fold the top over twice so the sugar stays in. I’ll tell him it’s from her. There’s no point making him try to remember two names."
+  ],
+  "bun1": [
+    "I eat my half in four bites, very slowly. I’ve spent so much time lately making sure I leave nothing behind that I’ve begun skipping lunch."
+  ],
+  "post": [
+    "Stitch|Excuse me. Does this look like a bridge to you?",
+    "I look down at the stones. I look at the water passing under them. This feels like an examination I might actually pass.",
+    "Lyra|Yes?",
+    "Stitch|Excellent. My sister says to wait where we used to fish. Look here. She’s drawn the whole river and left out the bridge.",
+    "The envelope is soft at the corners. He holds it by two of them, quite gently, so as not to disturb the little fish she’s put in the middle.",
+    "Stitch|She’s coming down from Canterlot on the last coach. First time back since they put the new road in. I said I’d light the old lamp for her.",
+    "Lyra|Honeycomb says she’ll save you a place by the stove. And I brought you something.",
+    "Stitch|Oh. Oh, that smells just like the kitchen used to. Here, would you put your name on the bag? I’ll bring something by tomorrow.",
+    "I write it slowly, making the loops in the L extra round. He turns the bag over. Then he looks inside.",
+    "Stitch|Sorry. I meant on the paper.",
+    "A bead of ink hangs on the nib. There’s enough left in it to write the whole thing again.",
+    "Lyra|I’ll tell you instead. It’s Lyra.",
+    "Stitch|Much obliged, Lyra. If you’re headed up to the oak, could you ask Folio for the lighting key? Brass, about so big. She’ll know.",
+    "He whistles three notes through his teeth as he unfolds the bag. The first two belong to a tune I know."
+  ],
+  "library": [
+    "Folio|Shh. We have a sleeper.",
+    "Under the window, a very small reader has fallen asleep with her nose in an atlas. Folio has tucked a square of felt under the clasp.",
+    "Lyra|I’m looking for the key to the bridge lamp.",
+    "Folio|Left drawer. Would you mind signing it out? The book’s there on the ledge.",
+    "There’s a familiar column of blank spaces. I can read every one. A scale book. A collection of sea songs. A guide to the night trains out of Canterlot.",
+    "I used to bring them all back a day early. I thought it would help if she saw me often enough.",
+    "Folio|Oh dear. The pen’s gone dry again. That’s the third one this week.",
+    "Lyra|I can leave you a deposit.",
+    "Folio|For a key? Don’t be silly. If you didn’t mean to bring it back you’d hardly have come in out of the sunshine to ask for it.",
+    "As she speaks, the sun goes out behind the hill. We both turn to the window.",
+    "Folio|Well. That’s made a liar of me.",
+    "I almost wake the little reader up laughing. For the length of a breath it’s as easy as it’s ever been.",
+    "Folio|Turn it twice, dear. The first turn only opens the little door."
+  ],
+  "dark": [
+    "The key goes round once. Behind the little pane there’s a nest of black wick and the hollow smell of cold metal.",
+    "A second turn. The chain comes down, carrying an empty cup. From here I can see the white road winding up past the last roofs.",
+    "I remember a tin on the highest shelf in Honeycomb’s kitchen. She oils the runners on the bread cart with it.",
+    "Stitch is watching the road. I don’t think he sees the rain yet."
+  ],
+  "oil": [
+    "Honeycomb|Quick, inside! There’s a dry bit of floor behind the counter if you want to shake yourself.",
+    "Lyra|It’s me. I came for a little of the lamp oil. For the bridge.",
+    "Honeycomb|Oh, of course. You’re one of the ponies from the council?",
+    "There’s still the warm shape of the bag against my side. I could tell her about the currant. She might laugh again.",
+    "Lyra|No. Just passing.",
+    "Honeycomb|Well, then, I’m glad you happened to pass. I’d stand on a chair and do it myself, but I’m due to take a pie out and I’m afraid of heights.",
+    "She takes the tin down with a long wooden spoon. The trick is to catch the handle in the little notch above the bowl.",
+    "I made that notch with a kitchen knife one wet afternoon in March. We had to stop twice to sweep the shavings out of the icing.",
+    "Honeycomb|Clever, isn’t it? I don’t know what I’d do without it."
+  ],
+  "oilKnown": [
+    "Honeycomb|Lyra, wasn’t it? You’re soaked. Here, take the oil tin. The handle catches on this notch in the spoon.",
+    "She demonstrates. For once I’m just in time to hear somebody say my name without having to give it to them first."
+  ],
+  "mend": [
+    "It takes both hooves to hold the door against the wind. Oil first, then the wick, then the tiny brass wheel.",
+    "The catch has rusted through. Each time I let go the wind blows out the match.",
+    "In the lining of my pocket I find a spare string, wound tight as a curl of lemon peel. I was saving it for the low D."
+  ],
+  "wireChoice": [
+    "Bend the spare string into a catch",
+    "Unpick the wire in my binding"
+  ],
+  "wire0": [
+    "One loop round the hinge. One through the eye. I draw it tight and the wire sings against the glass.",
+    "I’ll have to be careful of the D. It’s been going flat all week."
+  ],
+  "wire1": [
+    "The last few pages come loose in my pocket. I fold them together and tuck them under my sleeve.",
+    "The wire holds. There’s a tiny bit of red thread still attached, waving in the draught."
+  ],
+  "light": [
+    "The wick takes. Inside the glass, a bright little room appears with a pony in it. She looks very tired.",
+    "For a moment I have the absurd feeling that if I open the door I can let her out.",
+    "Above the roofs, Canterlot is coming on a window at a time. If I start now, I can meet the coach at the bend."
+  ],
+  "road": [
+    "The last house has put out a pail to catch the rain. I know the exact sound of the drop that falls from the eaves.",
+    "I know because I have stood here before. Ten paces past the pail there’s a white stone. Beyond that, the road is quite ordinary.",
+    "I keep thinking that must make a difference."
+  ],
+  "cold": [
+    "My breath falls in little white pieces. Even the rain has gone quiet.",
+    "I can see the bend. One more step and I could see the lights of the coach.",
+    "I try to say my name. My mouth has forgotten what to do with the first letter.",
+    "Somewhere behind me a bit of wire is humming in the wind. Low D. A little flat.",
+    "I put one hoof down in the direction of the sound. The pain lets go so quickly I nearly fall.",
+    "When I look up I’m facing Ponyville. As always. The first warm thing I feel is the rain."
+  ],
+  "after": [
+    "Stitch|Look there. Do you see it? Just where the white road turns.",
+    "Two small lights, drawing closer. He’s standing in the rain with a piece of brown paper folded very neatly over one ear.",
+    "Stitch|She’ll see the lamp from there. She used to say it was the only star you could reach if you stood on a box.",
+    "Lyra|Did you get something to eat?",
+    "Stitch|I did, thank you. Funny thing to ask. Do we know each other?",
+    "There’s a crumb caught in the wool at his throat. The paper over his ear is spotted with ink.",
+    "Lyra|We’ve both been standing in the same rain.",
+    "Stitch|Well, here. There’s a bit of shelter on this side. No sense the two of us getting wet.",
+    "He moves over. There’s room enough for one if neither of us breathes too deeply.",
+    "Stitch|Do you play? My sister and I used to have a little signal. Only I can’t quite get the end of it.",
+    "The bell over the bakery door. The phrase he whistled into the bag. The shiver of wire against the glass.",
+    "I can hear how they go together."
+  ],
+  "near": [
+    "Stitch|There you are, Lyra. Look! The coach has made the turn. Do you know the rest of this tune?"
+  ],
+  "dream": [
+    "The fifth string goes on sounding after I lift my hoof.",
+    "For a moment I can feel the whole length of it, running through the bridge, under the hill, up into some vast room where the roof ought to be.",
+    "There are pages here. On one of them a child has drawn a fish. On another I have written my name so often it looks like rain.",
+    "Something is listening at the far end. When I play, it draws a little nearer."
+  ],
+  "veil": [
+    "There is a little space at the end of the tune. Just enough for a name, if I hurry.",
+    "I can almost hear what it would sound like, carried back to me across the water in a hundred familiar voices.",
+    "Underneath them, so softly that I have to stop playing to hear it, a pony is trying to whistle with his mouth full."
+  ],
+  "finalChoice": [
+    "Play my name once, very softly",
+    "Leave the space for his sister"
+  ],
+  "final0": [
+    "I give myself those four small syllables. For the space of one bar they are safe in the air.",
+    "Then I lift my hoof. There’s still time for her to answer."
+  ],
+  "final1": [
+    "It takes more care to leave a rest than to play a note. I have to hold my hoof quite still, even when the string is pulling at it.",
+    "Out beyond the bend, a thin high whistle fills the space."
+  ],
+  "answer": [
+    "A high, imperfect note comes down the road. Stitch answers it. He gets the last interval wrong and tries again.",
+    "The rain comes back all at once, cold down the back of my neck. There’s no one under the eaves with me.",
+    "At the far end of the bridge two ponies are talking so fast that they keep beginning the same sentence.",
+    "The lamp stays lit. I take the empty tin back to the bakery."
+  ],
+  "close": [
+    "Honeycomb|There you are!",
+    "I stop so suddenly the tin bumps against my knee.",
+    "Honeycomb|I’ve been looking everywhere for that little tin. Found it outside, did you?",
+    "Lyra|Over by the bridge.",
+    "Honeycomb|Well, that’s a kindness. Here, mind the door. You have to lift a little before you push.",
+    "There are two wet coats steaming on the backs of chairs. Someone’s drawn a fish in the fog on the inside of the window.",
+    "Honeycomb|We’re just sitting down. There’s a place here if you’d like it.",
+    "For once I don’t tell her we’ve met. I let her introduce me to everypony at the table.",
+    "When she gets to the end she discovers she doesn’t know my name. She puts her hoof to her mouth and looks so stricken I have to smile.",
+    "Lyra|Lyra. I’m very glad to meet you.",
+    "I stay until the plates are dry."
+  ],
+  "familiar": [
+    "Honeycomb|There you are, Lyra. Come in and help me with these plates.",
+    "She makes room at the table. I stay until the plates are dry."
+  ],
+  "repeat": [
+    [
+      "Honeycomb|If you’re going that way, tell Stitch there’s a place by the stove.",
+      "She’s already turning the tray so the buns at the back can have their share of the sun."
+    ],
+    [
+      "Stitch|She always draws the fish swimming upstream. Said it was the only way they could see where they were going."
+    ],
+    [
+      "Folio|The reader’s on an island somewhere in the south seas now. I’m letting her sleep until she gets to the mainland."
+    ]
+  ],
+  "stranger": [
+    [
+      "Honeycomb|Hello, love. Have you come to get out of the weather? Mind the door, it sticks."
+    ],
+    [
+      "Stitch|Sorry, am I in your way? I’m waiting for the coach."
+    ],
+    [
+      "Folio|Good evening. Come in out of the rain. We’ve a little space left in the travel section."
+    ]
+  ],
+  "lit": [
+    "The wick is still high enough. A bead of water runs down the glass and divides the flame in two."
+  ],
+  "notes": [
+    "The bell at the bakery",
+    "The post in the rain",
+    "The wire in the wind",
+    "A room without a roof",
+    "The answering phrase"
+  ],
+  "journal": [
+    "The door sticks. Lift, then push.",
+    "Stitch is waiting for his sister.",
+    "The little reader slept on.",
+    "The lamp needs oil.",
+    "There’s a notch in the spoon.",
+    "The light stayed on.",
+    "I can still get home.",
+    "There was room under the eaves.",
+    "I heard an answer."
+  ],
+  "controls": "Walk with A and D or the arrow keys. Click to walk. Press Space to speak.",
+  "nav": [
+    "Story & Lore",
+    "Memory Gallery",
+    "Sheet Music",
+    "Free Lyre",
+    "Rainy Cottage Ambience",
+    "简体中文"
+  ],
+  "language": "Language  ·  简体中文",
+  "main": "Back to the cottage",
+  "backPage": "Back",
+  "more": "Turn the page",
+  "creditButton": "Fan Tribute & Credits",
+  "tribute": "To the ones who listened",
+  "creditsTitle": "In gratitude",
+  "dedication": "For the readers who carried a mint unicorn into the margins of their own lives. For every drawing in a schoolbook, every piano cover recorded after midnight, every story passed quietly to a friend.\n\nA light in one window is enough to walk home by.",
+  "creditBody": "Inspired by Background Pony, written by shortskirtsandexplosions.\n\nWith love to the My Little Pony fandom, who kept listening for Lyra.\n\nAn independent fan-made episode with original writing and music, AI-assisted paintings, and animation built in Godot and Blender.",
+  "loreHead": "The pony at the window",
+  "loreText": "Lyra Heartstrings plays the lyre in Ponyville. A curse takes her out of other ponies’ memories. A friend can turn away for an afternoon and come back a stranger.\n\nOnly Lyra can read the journal she keeps. Tonight, you can read it with her.",
+  "loreRight": "The last white stone",
+  "loreRoad": "Beneath Canterlot Mountain the road turns bitterly cold. Lyra has tried to leave many times. Her breath always fails before the bend.\n\nFollow a broken bell note to a little bridge. A kindness can stay here long after its maker has been forgotten.",
+  "preface": "For the morning",
+  "firstLeaf": "Yesterday I met an old friend\nfor the first time.\n\nShe asked me what I played.\nI told her. She smiled.\n\nI wrote it down here, where\nonly I can read it.",
+  "secondLeaf": "The road below Canterlot\nstill freezes under my hooves.\nSo I have a little time.\n\nTime to make the world\nmore beautiful, even when\nthe world cannot remember\nwho made it beautiful.",
+  "tracks": [
+    "Before the Rain",
+    "The Unremembered Lamp",
+    "Cobblestone Solitude",
+    "Twenty Tulips",
+    "Lullaby of the Frost",
+    "Strings of Violet",
+    "The Silent Offering",
+    "To the One Who Remembers"
+  ],
+  "margins": [
+    "The sky held its breath. I had just enough time to get the washing in.",
+    "One small flame. Two shadows walking home together.",
+    "I listened for a second set of hooves and found my own echo keeping pace.",
+    "I laid them out in pairs. There was hardly room left on the sill for my cup.",
+    "Sleep, little road. I won’t ask you to let me through tonight.",
+    "Pull one thread and every window in that lost city trembles.",
+    "A rest, long enough for a stranger to take a breath and answer.",
+    "I kept the last note for you. It has been warm in my pocket all this time."
+  ],
+  "chapters": [
+    "Cottage & pop-up journal",
+    "Sunlit valley",
+    "Rainy street",
+    "The cold boundary",
+    "Violet lyre dream",
+    "The last page"
+  ],
+  "galleryNote": "Visit a scene without moving your bookmark.",
+  "routes": "Paths taken",
+  "noRoute": "No choices recorded yet.",
+  "unseen": "An unwritten path",
+  "soundRoom": "Soundtrack Room",
+  "folio": "Sheet Music Folio",
+  "startSong": "Listen",
+  "stopSong": "Stop",
+  "locked": "Sealed in the binding",
+  "motif": "In a faint hand     1   ·   5   ·   3   ·   2   ·   8",
+  "clue": "Five marks at the foot of a page. Try them on the free lyre, or finish the story with three keepsakes.",
+  "keep": "Keepsakes",
+  "secretGo": "Open the last leaf",
+  "keepNames": [
+    "Pressed tulip whisper",
+    "An outsider’s glance",
+    "Warmth without memory",
+    "Echo of a golden flute",
+    "A star over Canterlot",
+    "The only reader"
+  ],
+  "hints": [
+    "A dry flower by the candle.",
+    "Leave a name with the post.",
+    "Greet the pony in the checked cap twice.",
+    "Touch the glint below the market bridge.",
+    "Face the mountain and stand still in the cold for four seconds.",
+    "Look for five pencilled numbers."
+  ],
+  "memories": [
+    "Twenty tulips in the dust. Neither of us said a word. For a moment there was nowhere I ended and your embrace began.",
+    "The ink had barely dried. For a moment I saw what he saw, a little thicket of lines where my name ought to be.",
+    "Twice he met me for the first time. Twice he made room for me in the sun.",
+    "A golden flute answered from the brook. Even after the water stilled I could feel the last note in my teeth.",
+    "For once, something crossed the boundary. I hummed until its silver thread was gone.",
+    "There is a page folded into the back cover. This time I know exactly whom I’m writing to."
+  ],
+  "warm": "Alder|Well, a brand-new stranger! Come stand here, my dear. I’ve been keeping this patch of sunshine for you.",
+  "greet": "Greet Alder",
+  "brook": "Listen to the brook",
+  "readerTitle": "To the Only Reader Who Remembers",
+  "readerBody": "I left the book open again.\n\nThere was a little hollow in the paper where you had rested a finger to keep my place.\n\nAll this time I thought I was turning the pages alone.",
+  "readerEnd": "If you close the book now, will you try saying my name once?\n\nI think I know how it sounds when someone says it just because they’re glad I came.\n\nThank you for staying.",
+  "lampRoom": "Under the bridge lamp",
+  "cottageRoom": "By the candle",
+  "ambTitle": "Rainy Cottage Ambience",
+  "freeHint": "1 – 8    /    A S D F G H J K     ·     pluck a string",
+  "closePanel": "Return",
+  "routeNames": [
+    "A whole bun",
+    "A shared bun",
+    "The spare string",
+    "A loose binding",
+    "A name in the air",
+    "A space for her"
+  ],
+  "escape": "Return to the gallery",
+  "listenHint": "Choose a piece to hear it here.",
+  "rest": "An evening at home",
+  "shelf": "Archive",
+  "discovered": "Kept in the margin",
+  "keepMore": "Unfold a memory"
+}

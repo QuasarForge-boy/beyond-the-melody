@@ -1,0 +1,264 @@
+extends RefCounted
+## Printed areas follow the two leaves in the approved desk painting.
+const INK=Color("532e22")
+const RED=Color("9e3e23")
+const FADED=Color("775138")
+const GOLD=Color("ffdc91")
+const CREAM=Color("fff1d5")
+const WINE=Color("64362cb3")
+func link(x,y,w,text,op,n=0,h=54.):
+	return [Rect2(x-w/2.,y-h*.5,w,h),text,op,n]
+func items(s):
+	var g=s.g
+	var d=g.d
+	var list=[]
+	match s.mode:
+		"":
+			if g.journal:
+				return [link(412,1008,406,d.folio,"folio"),link(1460,1008,440,d.keep+"   "+str(s.treasures.size())+" / 6","archive")]
+			if s.home():
+				var xs=[177,493,800,1075,1422,1770]
+				var ws=[292,331,264,245,425,215]
+				for i in 6:list.append(link(xs[i],936,ws[i],d.nav[i],["lore","gallery","folio","free","rain","lang"][i]))
+			elif s.visit:list.append(link(1584,64,564,d.escape,"desk"))
+			return list
+		"lore":
+			list.append(link(1304,800,594,d.creditButton,"tribute"))
+		"gallery":
+			for i in 6:list.append(link(571,356+71*i,588,d.chapters[i],"chapter",i))
+			list.append(link(1330,678,604,d.keep+"    "+str(s.treasures.size())+" / 6","archive"))
+			list.append(link(1330,757,604,d.soundRoom,"room"))
+		"archive":
+			for i in 6:
+				var title=d.keepNames[i] if i in s.treasures else "·   ·   ·"
+				list.append(link(558,342+i*72,590,title,"keep",i))
+			if s.unlocked():list.append(link(1328,780,600,d.secretGo,"secret"))
+		"room","folio":
+			for i in 8:
+				list.append(link(560,322+i*63,605,d.tracks[i] if i<7 or s.unlocked() else d.locked,"piece",i))
+			if s.item<7 or s.unlocked():
+				list.append(link(1320,720,540,d.stopSong if g.score.track==s.item else d.startSong,"listen"))
+			list.append(link(1166,1008,430,d.nav[3],"free"))
+			list.append(link(1640,1008,427,d.lampRoom,"free",1))
+			list.append(link(245,1008,387,d.closePanel,"back"))
+			return list
+		"free":
+			return [link(311,1005,495,d.lampRoom if s.setting==0 else d.cottageRoom,"seat"),link(1702,1005,342,d.closePanel,"back")]
+		"rain":return []
+	list.append(link(960,1008,680,d.closePanel,"back"))
+	return list
+func fit(g,c,text,pos,w,f,sz,color,align=HORIZONTAL_ALIGNMENT_CENTER):
+	var px=sz
+	while px>17 and f.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>w:px-=1
+	c.draw_string(f,pos-Vector2(w*.5 if align==HORIZONTAL_ALIGNMENT_CENTER else 0.,0.),text,align,w,px,color)
+func para(g,c,text,x,y,w,sz=31,font=null,shade=INK,lead=45.):
+	if !font:font=g.roman
+	for block in text.split("\n"):
+		if block=="":y+=lead*.59;continue
+		for line in g.line_wrap(block,font,sz,w):
+			c.draw_string(font,Vector2(x,y),line,HORIZONTAL_ALIGNMENT_LEFT,w,sz,shade)
+			y+=lead
+	return y
+func ornament(c,p,color,size):
+	var pts=PackedVector2Array()
+	for i in 8:pts.append(p+Vector2.from_angle(i*PI*.25)*size*(.31 if i%2 else 1.))
+	c.draw_colored_polygon(pts,color)
+func header(g,c,text,x=563.,y=240.,w=608.,sz=53):
+	fit(g,c,text,Vector2(x,y),w,g.italic,sz,INK)
+	for side in [-1,1]:
+		c.draw_line(Vector2(x+side*20,y+33),Vector2(x+side*205,y+33),WINE,1.2,true)
+		c.draw_circle(Vector2(x+side*213,y+33),2.1,RED)
+	ornament(c,Vector2(x,y+33),RED,9)
+func links(s,c):
+	var g=s.g
+	var list=items(s)
+	for i in list.size():
+		var entry=list[i]
+		var r=entry[0]
+		var p=r.get_center()
+		var active=s.focus==i or (s.hovered==i and !g.gamepad)
+		var index=entry[2] in ["piece","keep","chapter"]
+		var current=index and entry[2]!="chapter" and s.item==entry[3]
+		var footer=p.y>895 or (s.mode=="" and !g.journal)
+		var text=entry[1]
+		if footer:
+			var tone=GOLD if active else CREAM
+			if s.mode=="" and !g.journal and s.home() and i>0:
+				ornament(c,Vector2(r.position.x-5,p.y),Color("cdaa6f"),4.4)
+			if active:g.light(c,p,107.,Color("eb99432c"))
+			fit(g,c,text,p+Vector2(0,10),r.size.x-18.,g.italic,30 if s.mode=="" else 32,tone)
+			if active:c.draw_line(p+Vector2(-48,22),p+Vector2(48,22),GOLD,1.4,true)
+		elif index:
+			var tone=RED if active or current else INK
+			var x=r.position.x+25
+			var badge="0"+str(entry[3]+1)
+			if entry[2]=="piece" and g.score.track==entry[3]:
+				for j in 4:
+					var h=5.+10.*(.5+.5*sin(5.*s.age+j))
+					c.draw_line(Vector2(x+j*6-7,p.y+h),Vector2(x+j*6-7,p.y-h),RED,2.8,true)
+			else:fit(g,c,badge,Vector2(x,p.y+8),48.,g.small,23,FADED)
+			if active or current:ornament(c,Vector2(x+44,p.y-1),RED,7.)
+			fit(g,c,text,Vector2(x+68,p.y+11),r.size.x-100.,g.italic if active or current else g.roman,32,tone,HORIZONTAL_ALIGNMENT_LEFT)
+		else:
+			fit(g,c,text,p+Vector2(0,12),r.size.x-32.,g.italic,36,RED if active else INK)
+			for j in [-1.,1.]:ornament(c,p+Vector2(j*(r.size.x*.45),0),RED,9. if active else 4.)
+func draw(s,c):
+	var g=s.g
+	var d=g.d
+	if s.mode=="rain":return
+	if s.mode=="free":
+		strings(s,c)
+		links(s,c)
+		return
+	g.full(c,"book")
+	c.draw_texture_rect(g.floor_wash,Rect2(0,902,1920,178),false)
+	match s.mode:
+		"lore","tribute":
+			var lore=s.mode=="lore"
+			header(g,c,d.loreHead if lore else d.tribute)
+			header(g,c,d.loreRight if lore else d.creditsTitle,1323.)
+			para(g,c,d.loreText if lore else d.dedication,282,350,585,32)
+			para(g,c,d.loreRoad if lore else d.creditBody,1040,350,575,31)
+			if lore:fit(g,c,d.signature,Vector2(677,796),377.,g.pen,36,RED)
+		"gallery":
+			header(g,c,d.nav[1])
+			header(g,c,d.routes,1328.)
+			para(g,c,d.galleryNote,290,800,567,23,g.italic,FADED,31.)
+			for i in 3:
+				var line=[]
+				for k in 2:
+					if i*2+k in s.routes:line.append(d.routeNames[i*2+k])
+				var phrase="  /  ".join(line) if line.size() else d.unseen
+				fit(g,c,phrase,Vector2(1328,373.+i*85),552,g.italic,31,INK if line.size() else FADED)
+				ornament(c,Vector2(1328,406.+i*85),WINE,4.)
+			c.draw_line(Vector2(1092,615),Vector2(1562,615),WINE,1.5,true)
+		"archive":
+			header(g,c,d.keep+"    "+str(s.treasures.size())+" / 6")
+			var known=s.item in s.treasures
+			header(g,c,d.keepNames[s.item] if known else d.keepMore,1325.,259.,599.,44)
+			para(g,c,d.memories[s.item] if known else d.hints[s.item],1049,383,547,34,g.pen if known else g.italic,INK,56.)
+			if s.item==0 and known:
+				c.draw_set_transform(Vector2(1457,663),1.32,Vector2.ONE*.235)
+				c.draw_texture_rect_region(g.images.keepsake,Rect2(-189,-512,379,1024),Rect2(1157,0,379,1024))
+				c.draw_set_transform(Vector2.ZERO)
+		"secret":
+			header(g,c,d.readerTitle,564.,243.,608.,42)
+			ornament(c,Vector2(1310,258),RED,12)
+		"room","folio":music(s,c)
+	links(s,c)
+func music(s,c):
+	var g=s.g
+	var d=g.d
+	var id=s.item
+	var locked=id==7 and !s.unlocked()
+	header(g,c,d.folio if s.mode=="folio" else d.soundRoom)
+	header(g,c,d.locked if locked else d.tracks[id],1323.,233.,593.,45)
+	var x=1051.
+	var y=355.
+	var lead=14.
+	for r in 5:c.draw_line(Vector2(x,y+r*lead),Vector2(1597,y+r*lead),WINE,1.35,true)
+	var song=g.score.catalogue[id]
+	var measure=maxi(0,g.score.beat/9) if g.score.track==id else 0
+	var count=mini(9,song.cues.size()-measure*9)
+	for i in (5 if locked else count):
+		var j=measure*9+i
+		var n=s.CHORD[i] if locked else int(song.cues[j][1])
+		var current=g.score.track==id and g.score.beat==j
+		var p=Vector2(x+31+i*477./maxi(1,(4 if locked else count-1)),y+(7.-n)*7.)
+		if current:g.light(c,p,38.,Color("ff971eac"))
+		c.draw_set_transform(p,-.32,Vector2(1,.65))
+		c.draw_circle(Vector2.ZERO,11.,RED if current else INK,true,-1,true)
+		c.draw_set_transform(Vector2.ZERO)
+		c.draw_line(p+Vector2(9,0),p+Vector2(9,-46),INK,2.,true)
+		g.text_at(c,str(n+1),458,g.small,24,RED if current else FADED,p.x,45.)
+	para(g,c,d.clue if locked else d.margins[id],1054,533,546,28,g.pen,INK,42.)
+	if g.score.track==id:
+		var v=g.score.playtime/song.seconds
+		c.draw_line(Vector2(1060,774),Vector2(1584,774),WINE,1.35)
+		ornament(c,Vector2(1060.+524.*v,774.),RED,9.)
+	fit(g,c,d.motif,Vector2(1322,827),560,g.italic,23,FADED)
+func strings(s,c):
+	var g=s.g
+	var d=g.d
+	c.draw_texture_rect(g.wash,Rect2(0,0,1920,280),false)
+	c.draw_texture_rect(g.floor_wash,Rect2(0,737,1920,343),false)
+	c.draw_texture_rect(g.halo,Rect2(548,-155,1622,1440),false,Color("100e29e3"))
+	g.text_at(c,d.nav[3],110,g.italic,59,CREAM)
+	var labels="ASDFGHJK"
+	var pts=PackedVector2Array()
+	for i in 81:
+		var f=i/80.
+		pts.append(Vector2(876.+923.*f,268.-48.*cos(f*TAU)))
+	c.draw_polyline(pts,Color("f5c779cc"),2.2,true)
+	for i in 8:
+		var x=935.+115.*i
+		var top=268.-48.*cos((x-876.)*TAU/923.)
+		var a=s.held[i]
+		var color=GOLD if s.item==i or a>.1 else Color("ebc582")
+		var path=PackedVector2Array()
+		for j in 39:
+			var f=j/38.
+			path.append(Vector2(x+sin(PI*f)*a*sin(89.*s.age)*12.,lerpf(top,735.,f)))
+		c.draw_polyline(path,Color(.17,.10,.08,.65),5.,true)
+		c.draw_polyline(path,color,2.+a*3.,true)
+		ornament(c,path[0],color,6.)
+		ornament(c,path[-1],color,9.)
+		g.light(c,path[-1],52.+a*54.,Color(1.,.55,.11,.31+a*.54))
+		g.text_at(c,str(i+1),795,g.roman,36,color,x,73.)
+		g.text_at(c,labels[i],843,g.small,26,CREAM,x,73.)
+	for v in s.notes:
+		var t=v[1]/2.4
+		var from=Vector2(935.+115.*v[0],654.)
+		var line=PackedVector2Array()
+		for j in 41:
+			var u=j/40.
+			line.append(from+Vector2(sin(t*5.+u*4.)*79.*u+v[2]*432.*u*t,-u*(110.+524.*t)))
+		c.draw_polyline(line,Color(1.,.78,.33,(1.-t)*.76),1.85,true)
+		for j in 7:
+			var p=line[40-j*5]+Vector2(sin(j+t*9.)*21.,cos(j)*27.)
+			g.light(c,p,22.,Color(1.,.64,.15,.45*(1.-t)))
+			ornament(c,p,Color(1.,.95,.65,1.-t),5.+3.*sin(j+t*7.))
+		var tip=line[-1]
+		c.draw_circle(tip,7.,Color(1.,.87,.47,1.-t))
+		c.draw_line(tip+Vector2(6,0),tip+Vector2(6,-27),Color(1.,.87,.47,1.-t),2.2,true)
+	g.text_at(c,d.freeHint,1015,g.italic,26,CREAM)
+	if s.notice>0. and s.marked==5:
+		g.text_at(c,d.tracks[7]+"    ·    "+d.secretGo,927,g.italic,34,Color(GOLD,minf(1.,s.notice)))
+
+func details(s,c):
+	var g=s.g
+	if g.journal or s.home() or (s.visit and g.active()):links(s,c)
+	if g.journal:return
+	if g.stage=="desk" and g.lines==g.d.props[3]:
+		# The margin rides the camera into the open leaf.
+		var z=g.back.scale.x*g.back.texture.get_width()/1920.
+		var base=g.back.position+z*(Vector2(1019,623)-g.Center)
+		var v=smoothstep(.22,.96,g.back.push)
+		if v>.001:para(g,c,g.d.memories[0],base.x,base.y,289.*z,roundi(z*17.5),g.pen,Color(INK,v),31.*z)
+	if g.stage=="lane" and g.active():
+		var p=g.to_global(s.spot())
+		if p.x>30. and p.x<1890.:
+			var a=.66+.30*sin(g.t*2.8)
+			g.light(c,p,54.,Color(1.,.78,.29,.46*a))
+			ornament(c,p,Color(1.,.97,.71,a),16.*a)
+			ornament(c,p+Vector2(-19,-8),GOLD,5.)
+			if s.near_spot():g.text_at(c,"B   ·   "+g.d.brook,164,g.italic,24,CREAM,1456,540)
+		var actor=g.actors[4]
+		if actor.visible and absf(g.lyra.position.x-actor.position.x)<381.:
+			g.text_at(c,"T   ·   "+g.d.greet,164,g.italic,24,CREAM,434,551)
+	if g.stage=="pass" and s.star>=0. and s.star<3.:
+		var place=Vector2(431,52)
+		var axis=Vector2(935.,198.)
+		var v=s.star/3.
+		for i in 59:
+			var f=maxf(0.,v-i*.0044)
+			var p=place+axis*f
+			var a=sin(v*PI)*(1.-i/60.)
+			c.draw_line(p,p+axis*.005,Color(.97,.98,1.,a*.88),3.7*a+.5,true)
+		var tip=place+axis*v
+		g.light(c,tip,67.,Color(1.,.95,.76,.81*sin(PI*v)))
+		ornament(c,tip,Color(1.,1.,1.,sin(PI*v)),13.)
+	if s.notice>0. and !s.live() and !g.handoff and g.stage!="end" and g.lines.is_empty() and g.msg_time<=0. and (s.star<0. or s.star>=3.):
+		c.draw_texture_rect(g.wash,Rect2(0,0,1920,227),false)
+		g.text_at(c,g.d.discovered+"    ·    "+g.d.keepNames[s.marked],100,g.italic,31,Color(GOLD,minf(1.,s.notice)))
+
