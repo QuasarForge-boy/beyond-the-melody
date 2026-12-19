@@ -1,6 +1,7 @@
 extends Node2D
 const Pony=preload("res://pony.gd")
 const Memory=preload("res://memory.gd")
+const TownAI=preload("res://town_ai.gd")
 const Rect=Rect2(0,0,1920,1080)
 const Center=Vector2(960,540)
 const INK=Color("603522")
@@ -13,6 +14,7 @@ const END=2780.
 const TRAVEL=["lane","pass"]
 const TUNES=[[0,2,1],[3,2,0],[0,2,1,3,2],[4,3,2,1],[0,2,1,3,2,4,3,2,1,0]]
 var mem=Memory.new()
+var town=TownAI.new()
 var storehouse=preload("res://persistence.gd").new()
 var selected=0
 var feedback=""
@@ -154,6 +156,7 @@ func story_reset():
 	desk_focus=-1
 	act=0
 	mem=Memory.new()
+	town.reset(HOMES,mem.moves)
 	song=-1
 	played=0
 	heard=0
@@ -497,6 +500,7 @@ func chime(n):
 	pulse[n]=1.
 	lyra.singing=1.
 	lyra.instrument_note=n
+	town.hear_music(x,3.8)
 func pluck(n):
 	if song<0 or phrase_gap>0 or played>=TUNES[song].size(): return
 	if stage in ["dream","veil"]:collect.lunar_page()
@@ -554,6 +558,7 @@ func ground_speed(b,world_x,dt):
 func travel(dt):
 	if stage!=ground_stage:reset_motion()
 	dt=maxf(0.,dt)
+	town.step(dt,self)
 	for b in actors:
 		if !b.visible:
 			ground_x.erase(b)
@@ -623,24 +628,33 @@ func travel(dt):
 		b.position=Vector2(world_x-cam,877+sin(i*3.8)*9)
 		b.size=[1.12,1.21,1.08][i]
 		b.calm=mem.comfort[i]
-		b.watching=0.1*sin(t*2+i) if gap<420 else 0.
+		b.watching=town.resident_watch(i)
+		b.curious=1. if town.residents[i].state=="listen" else 0.
+		b.forgetting=1. if town.residents[i].state=="forget" else 0.
 		b.modulate=Color.WHITE
 		if act>=9 and i==1 and lane:
 			b.position=Vector2(1511.-cam,874.)
 			b.watching=.08+.05*cos(3.*t)
+			b.curious=0.
+			b.forgetting=0.
 		ground_speed(b,b.position.x+cam,dt)
 		if b.visible and gap<460 and (!lines.is_empty() or options):
 			b.facing=1 if center>b.position.x else -1
+		elif b.visible and absf(b.speed)<=6. and !(act>=9 and i==1):
+			b.facing=town.resident_face(i)
 	for i in 3:
 		var b=actors[4+i]
 		var front=i==1
-		var pace=(120.+i*9.)*(-1 if i%2 else 1)
-		var sx=fposmod(t*pace+[704.,2500.,1224.][i],4350.)-473.-cam*(1.12 if front else .91)
+		var wx=town.passer_world_x(i)
+		var sx=wx-cam*(1.12 if front else .91)
 		b.visible=lane and !collect.live() and sx>-430 and sx<2390 and (i==0 or rain>.4)
 		b.size=1.84 if front else (.69+i*.054)
 		b.position=Vector2(sx,1230. if front else 860.+i*4)
 		b.wet=rain>.45
-		if !ground_x.has(b):b.facing=1 if pace>0. else -1
+		b.watching=town.passer_watch(i)
+		b.curious=1. if town.passers[i].state=="listen" else 0.
+		b.forgetting=1. if town.passers[i].cue=="fade" else 0.
+		if !ground_x.has(b):b.facing=town.passer_face(i)
 		b.z_index=4 if front else 0
 		b.modulate=Color('666289',.98) if front else Color.WHITE.lerp(Color('aaaedb'),rain*.85)
 		if i==2 and lane and act>=9:
@@ -652,6 +666,8 @@ func travel(dt):
 			if !ground_x.has(b):b.facing=1
 			b.modulate=Color("dfdbed")
 			b.watching=.051*sin(3.4*t)
+			b.curious=0.
+			b.forgetting=0.
 		var busy=collect.live() or song>=0 or !lines.is_empty() or options!=""
 		if front:
 			# Umber steps down the near curb. She stays opaque all the way out.
@@ -670,6 +686,8 @@ func travel(dt):
 			crowd_drift[i]=lerpf(crowd_drift[i],offset,1.-exp(-dt*3.2))
 			b.position.x+=crowd_drift[i]
 		ground_speed(b,b.position.x+cam,dt)
+		if b.visible and absf(b.speed)<=6. and !(i==2 and act>=9):
+			b.facing=town.passer_face(i)
 func _process(dt):
 	dt=minf(dt,.07)
 	collect.tick(dt)
@@ -705,18 +723,19 @@ func _process(dt):
 			melody(dt)
 		if act>=3 and stage in TRAVEL: rain=move_toward(rain,1.,dt*.11)
 		if stage in TRAVEL:
-			mem.tick(dt,x,HOMES,rain,cold,stage!="lane")
+			mem.tick(dt,x,HOMES,rain,cold,stage!="lane",town.warmth_field)
 			travel(dt)
 		else:
 			for b in actors:
 				b.visible=false
 				b.speed=0.
-			if stage in ["dream","veil"]: mem.tick(dt,x,HOMES,1.,.8,true)
+			if stage in ["dream","veil"]: mem.tick(dt,x,HOMES,1.,.8,true,0.)
 		director.sound_cues(self)
 	director.compose(self,dt if !frozen else 0.)
 	score.mix(dt,stage,rain,cold,act,song>=0)
-	veil.visible=cold>.01 and !journal
-	if veil.visible: veil.material.set_shader_parameter("chill",cold)
+	var chill=clampf(cold+(0.14*rain*(1.-town.warmth_field) if stage=="lane" and rain>0.5 and act<6 else 0.)-(town.warmth_field*0.12 if stage=="lane" else 0.),0.,1.)
+	veil.visible=chill>.01 and !journal
+	if veil.visible: veil.material.set_shader_parameter("chill",chill)
 	dust.visible=quality>0 and !journal
 	dust.modulate.a=.07 if stage in TRAVEL and rain>.4 else .69
 	for i in ink.size():
@@ -1092,6 +1111,7 @@ func music_view(c):
 		text_at(c,str(i+1),834,roman,35,color,xx,94)
 		if cursor==i: c.draw_line(Vector2(xx-18,850),Vector2(xx+18,850),GOLD,2)
 	c.draw_set_transform(Vector2.ZERO)
+	if !gallery:town.draw_cues(c,self)
 	for i in n:
 		var xx=960.+(i-(n-1)*.5)*65.
 		text_at(c,str(phrase[i]+1),939,italic,41,GOLD if i<played else Color("cfbed7"),xx,55.)
@@ -1117,7 +1137,9 @@ func page_turn(c,u):
 				c.draw_polygon(pts,PackedColorArray([Color(tone,tone,tone)]),uv,images.book)
 		last=pair
 func foreground(c):
-	if stage in TRAVEL and !journal: lyra.atmosphere(c)
+	if stage in TRAVEL and !journal:
+		lyra.atmosphere(c)
+		if !gallery:town.draw_cues(c,self)
 	if stage in TRAVEL and rain>0. and !journal:
 		var drip=lyra.global_position+Vector2(lyra.facing*78.,-234.)*scale.x
 		var u=fposmod(t*1.54,1.)

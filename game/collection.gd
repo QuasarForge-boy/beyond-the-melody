@@ -44,6 +44,8 @@ var lunar_time=0.
 var next_piece=0
 var rest=0.
 var hovered=-1
+var gallery_chapter=0
+var sparks=[]
 var reader=View.new()
 
 func prepare(game):
@@ -126,6 +128,7 @@ func unlocked():
 	return LETTER in treasures
 func greeting():
 	g.say([g.d.warm])
+	if g.town:g.town.greet_alder(g.x)
 	if met:discover(2)
 	met=true
 	save()
@@ -154,7 +157,9 @@ func open(screen,which=0):
 	item=which
 	focus=0
 	hovered=-1
+	if mode=="gallery":gallery_chapter=0
 	history.clear()
+	sparks.clear()
 	if mode=="archive" and treasures.size()>0:item=treasures[0];focus=item
 	if mode=="free" or mode=="rain":
 		setting=which
@@ -192,6 +197,7 @@ func back():
 	age=0.
 	hovered=-1
 	notes.clear()
+	sparks.clear()
 	held.fill(0.)
 	if !live():g.score.sound("paper",-17.)
 func start_live():
@@ -225,6 +231,7 @@ func seat_at(n):
 	g.director.stage=""
 	g.score.studio=mode
 	notes.clear()
+	sparks.clear()
 func cycle_scene():
 	hint_time=2.6
 	scene_fade=1.
@@ -315,6 +322,19 @@ func lunar_page():
 	if LUNAR in treasures:return
 	discover(LUNAR)
 	g.score.sound("paper",-21.)
+func spawn_sparks(count,kind=""):
+	var style=kind if kind!="" else ("ember" if setting==0 else "snow")
+	for i in count:
+		if style=="ember":
+			var pos=Vector2(randf_range(160.,580.),randf_range(520.,820.))
+			var vel=Vector2(randf_range(-16.,38.),randf_range(-92.,-44.))
+			sparks.append([pos,vel,0.,randf_range(1.6,2.9),"ember",randf_range(0.,TAU)])
+		else:
+			var pos=Vector2(randf_range(120.,1820.),randf_range(40.,360.))
+			var vel=Vector2(randf_range(-24.,16.),randf_range(28.,66.))
+			sparks.append([pos,vel,0.,randf_range(2.2,3.8),"snow",randf_range(0.,TAU)])
+	while sparks.size()>64:sparks.pop_front()
+
 func pluck(n):
 	item=n
 	g.score.sound("string"+str(n),-11. if mode=="rain" else -5.)
@@ -322,18 +342,23 @@ func pluck(n):
 	g.pulse[n%5]=1.
 	g.lyra.instrument_note=roundi(float(n)*4./7.)
 	g.lyra.singing=1.
+	if g.town:g.town.hear_music(g.x,3.8)
 	var match_note=mode=="free" and guide>=0 and n==guide_note(next_note)
 	notes.append([n,0.,randf_range(-.6,.6),match_note])
 	if match_note:
+		spawn_sparks(3)
 		next_note+=1
 		if next_note==8:
 			shimmer=1.
 			next_note=0
 			phrase_start=(phrase_start+8)%g.score.catalogue[guide].cues.size()
+			spawn_sparks(14)
 	if notes.size()>35:notes.pop_front()
 	history.append(n)
 	if history.size()>5:history.pop_front()
-	if history==CHORD:discover(LETTER)
+	if history==CHORD:
+		discover(LETTER)
+		spawn_sparks(18)
 func hear(i):
 	if i==7 and !unlocked():return
 	item=i
@@ -348,6 +373,14 @@ func tick(dt):
 	for i in 8:held[i]=maxf(0.,held[i]-dt*1.22)
 	for n in notes:n[1]+=dt
 	while notes.size()>0 and notes.front()[1]>2.4:notes.pop_front()
+	var kept=[]
+	for sp in sparks:
+		sp[2]+=dt
+		if sp[2]<sp[3]:
+			var sway=sin(sp[2]*2.8+sp[5])*(22. if sp[4]=="snow" else 14.)
+			sp[0]+=Vector2(sp[1].x+sway,sp[1].y)*dt
+			kept.append(sp)
+	sparks=kept
 	shimmer=maxf(0.,shimmer-dt)
 	if mode=="rain":
 		hint_time=maxf(0.,hint_time-dt)
@@ -471,6 +504,7 @@ func key(k):
 			else:focus=posmod(focus+step,total)
 			if mode in ["folio","room"] and focus<8:item=focus
 			if mode=="archive" and focus<KEEP_COUNT:item=focus
+			if mode=="gallery" and focus<6:gallery_chapter=focus
 			return true
 		if focus>=0 and k in [KEY_ENTER,KEY_SPACE,KEY_E]:activate(focus);return true
 		if mode=="" and k==KEY_ESCAPE and focus>=0:focus=-1

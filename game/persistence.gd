@@ -41,6 +41,7 @@ func restore(g,slot):
 	if data==null:return false
 	for k in FIELDS: g.set(k,data[k])
 	for k in LIFE: g.mem.set(k,data.life[k])
+	if g.town:g.town.reset(g.HOMES,g.mem.moves)
 	if g.song>=0 and g.played>=g.TUNES[g.song].size() and g.phrase_gap<=0.:
 		g.demo=0.
 		g.phrase_gap=1.6

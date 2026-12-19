@@ -1,6 +1,6 @@
 # Beyond the Melody
 
-<sub>《旋律之后》· Interactive Visual Journal &amp; Lyre Anthology · v2.2.0</sub>
+<sub>《旋律之后》· Interactive Visual Journal &amp; Lyre Anthology · v2.3.0</sub>
 
 > *“我叫天琴心弦，而你不会记住我。”*<br>
 > *“My name is Lyra Heartstrings, and you will not remember me.”*
@@ -40,6 +40,8 @@ Download the standalone Windows build and watch the 1080p promotional trailer fr
 
 - **Full Bilingual Support (`EN` / `简体中文`) with Live Switching** — Press **`F2`** (or switch from the desk / pause menu) anytime, even mid-dialogue, without losing your place.
 - **Articulated Painterly Cast & Living 2.5D Book** — 6 painted Lyra expressions + 6 Ponyville residents bound to Godot `Skeleton2D` rigs with dynamic rim lighting, wet-ground reflections, a 4-landmark unfolding pop-up journal, and glyph-by-glyph dissolving ink shaders.
+- **Living Ponyville Town AI (`town_ai.gd`) / 智能小马生态** — Purposeful POI routines replace mechanical pacing: residents and passersby dwell naturally, seek shelter in the rain, gather near the repaired bridge lamp, react to curse-driven recognition & forgetting, and pause with faint golden notes when Lyra plays nearby.
+- **Emotion–Temperature–Memory Coupling & Narrative Bible** — Warm light, kindness, and music measurably slow memory erosion while rain and frost heighten it; the Memory Gallery pairs every chapter with verbatim *Background Pony* epigraphs (`docs/NARRATIVE_BIBLE.md`), and Free Lyre play-along emits warm hearth embers or gentle bridge snow motes.
 - **8 Original Synthesized Melodies & Free Lyre Mode** — Complete interactive **Folio / 手抄乐谱集** and **Soundtrack Room / 原声聆听室** with synchronized visual score playback, plus an 8-string **Free Lyre / 自由弹奏** mode (`1–8` or `A–K`) at both the cottage desk and rain-lit bridge.
 - **7 Keepsakes, Secret Letter & Memory Gallery** — Explore hidden fandom Easter eggs across Ponyville to unseal Lyra's hidden letter to the reader, revisit chapters without touching your story bookmark, and track all branching choices.
 - **Cottage Ambience Mode / 听雨伴读** — Listen to rain on glass, sit beside the bridge lamp or watch handwritten pages drift through a violet sky.
@@ -93,6 +95,7 @@ godot --path game
 
 - `game/` — Complete Godot 4 project (`.gd` scripts, custom `.gdshader` shaders, painted textures under `game/art/`, 57 original stereo `.ogg` audio files under `game/sound/`, and bilingual scripts under `game/story/`).
 - `source/` — Asset pipelines & build utilities (`score.py` & `folio.py` audio synthesis, `Bridge lamp.blend` & `lantern.py` Blender lamp asset, `slices.gd`, `notices.gd`, `package.py`, `review.py`).
+- `docs/NARRATIVE_BIBLE.md` — Complete 20-chapter *Background Pony* narrative & lore bible with verbatim Chinese epigraph archive and five adaptation guardrails.
 - `Development.md` — Engineering, art review, and benchmark notes.
 - `SHA256-v2.txt` — SHA-256 verification checksums for release packages.
 

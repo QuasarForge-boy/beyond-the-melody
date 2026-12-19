@@ -28,6 +28,8 @@ var playing=false
 var singing=0.
 var calm=0.
 var watching=0.
+var curious=0.
+var forgetting=0.
 var personal=0.
 var crowd=false
 var forced=""
@@ -131,7 +133,7 @@ func _process(dt):
 	b.neck.position=r.neck+Vector2(-1.6*attention+.6*breath,breath+1.3*step)
 	b.neck.scale.x=1.-.047*attention
 	var twitch=maxf(0.,sin(t*2.24))**24*maxf(.0,cos(.87*t))
-	b.ear.rotation=-.09*twitch-.06*sin(t*1.8)-.13*attention
+	b.ear.rotation=-.09*twitch-.06*sin(t*1.8)-.13*attention+.11*curious-.14*forgetting
 	b.fringe.rotation=sin(t*2.15)*.021+.031*stride*cos(beat-.35)
 	# Two damped angular springs absorb acceleration and the secondary sway of a turn.
 	if last_heading!=facing:tail_vel+=.38*stride
@@ -151,7 +153,7 @@ func _process(dt):
 	if blink_time<-.16:blink_time=2.85+1.9*(.5+.5*sin(3.07*t))
 	blind=smoothstep(.0,.054,-blink_time)*(1.-smoothstep(.084,.16,-blink_time))
 	lighting.set_shader_parameter("blink",blind)
-	lighting.set_shader_parameter("look",1.8*sin(t*.95))
+	lighting.set_shader_parameter("look",1.8*sin(t*.95)+2.2*forgetting)
 	Ground.update(self,lighting,g,current.pt(392.,295.))
 	if !playing:
 		for i in 4:

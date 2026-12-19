@@ -28,8 +28,8 @@ func items(s):
 			return [link(1330,1008,620,d.backDedication if s.item else d.special,"turn"),link(553,1008,482,d.closePanel,"back")]
 		"gallery":
 			for i in 6:list.append(link(571,356+71*i,588,d.chapters[i],"chapter",i))
-			list.append(link(1330,678,604,d.keep+"    "+str(s.treasures.size())+" / "+str(s.KEEP_COUNT),"archive"))
-			list.append(link(1330,757,604,d.soundRoom,"room"))
+			list.append(link(1330,682,604,d.keep+"    "+str(s.treasures.size())+" / "+str(s.KEEP_COUNT),"archive"))
+			list.append(link(1330,760,604,d.soundRoom,"room"))
 		"archive":
 			for i in s.KEEP_COUNT:
 				var title=d.keepNames[i] if i in s.treasures else "·   ·   ·"
@@ -151,14 +151,20 @@ func draw(s,c):
 			header(g,c,d.nav[1])
 			header(g,c,d.routes,1328.)
 			para(g,c,d.galleryNote,290,800,567,23,g.italic,FADED,31.)
+			var qidx=s.hovered if s.hovered>=0 and s.hovered<6 and !g.gamepad else (s.focus if s.focus>=0 and s.focus<6 else s.gallery_chapter)
+			qidx=clampi(qidx,0,d.chapterQuotes.size()-1)
+			s.gallery_chapter=qidx
 			for i in 3:
 				var line=[]
 				for k in 2:
 					if i*2+k in s.routes:line.append(d.routeNames[i*2+k])
 				var phrase="  /  ".join(line) if line.size() else d.unseen
-				fit(g,c,phrase,Vector2(1328,373.+i*85),552,g.italic,31,INK if line.size() else FADED)
-				ornament(c,Vector2(1328,406.+i*85),WINE,4.)
-			c.draw_line(Vector2(1092,615),Vector2(1562,615),WINE,1.5,true)
+				fit(g,c,phrase,Vector2(1328,334.+i*62.),552,g.italic,29,INK if line.size() else FADED)
+				if i<2:ornament(c,Vector2(1328,360.+i*62.),WINE,3.6)
+			c.draw_line(Vector2(1092,494),Vector2(1562,494),WINE,1.4,true)
+			var quote=d.chapterQuotes[qidx]
+			var qy=para(g,c,quote[0],1044,524,568,23,g.pen,INK,33.)
+			fit(g,c,quote[1],Vector2(1328,minf(qy+6.,634.)),568,g.italic,20,FADED)
 		"archive":
 			header(g,c,d.keep+"    "+str(s.treasures.size())+" / "+str(s.KEEP_COUNT))
 			var known=s.item in s.treasures
@@ -272,6 +278,15 @@ func strings(s,c):
 		var tip=line[-1]
 		c.draw_circle(tip,7.,Color(1.,.87,.47,1.-t))
 		c.draw_line(tip+Vector2(6,0),tip+Vector2(6,-27),Color(1.,.87,.47,1.-t),2.2,true)
+	for sp in s.sparks:
+		var u=clampf(sp[2]/sp[3],0.,1.)
+		var a=sin(u*PI)
+		if sp[4]=="ember":
+			g.light(c,sp[0],22.,Color(1.,.62,.16,.42*a))
+			c.draw_circle(sp[0],3.2*(1.-u*.35),Color(1.,.90,.56,.92*a))
+		else:
+			g.light(c,sp[0],18.,Color(.82,.91,1.,.28*a))
+			ornament(c,sp[0],Color(.94,.98,1.,.86*a),5.2*(1.-u*.25))
 	g.text_at(c,d.freeHint,1015,g.italic,26,CREAM)
 	if s.notice>0. and s.marked==5:
 		g.text_at(c,d.tracks[7]+"    ·    "+d.secretGo,927,g.italic,34,Color(GOLD,minf(1.,s.notice)))

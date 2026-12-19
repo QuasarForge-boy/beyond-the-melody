@@ -11,13 +11,11 @@ func meet(i,what,warmth):
 	comfort[i]=minf(1.,comfort[i]+warmth)
 func knows(i):
 	return faces[i]>.23
-func tick(dt,x,homes,wet,cold,away):
+func tick(dt,x,homes,wet,cold,away,warmth=0.):
 	era+=dt
 	for i in 3:
 		var gap=absf(x-homes[i])
 		var solitude=1. if away else smoothstep(380.,900.,gap)
-		faces[i]=maxf(0,faces[i]-dt*solitude*(.043+.031*wet+.21*cold)/(1.+comfort[i]*.6))
-		var route=sin(era*(.45+i*.08)+i)*[109,151,86][i]
-		if gap<450 and !away: route=0.
-		moves[i]=move_toward(moves[i],route,dt*(48+i*3))
+		var shield=1.+comfort[i]*.6+warmth*.45
+		faces[i]=maxf(0,faces[i]-dt*solitude*(.043+.031*wet+.21*cold)/shield)
 

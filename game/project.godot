@@ -1,7 +1,7 @@
 ; Beyond the Melody
 config_version=5
 [application]
-config/version="2.2.0"
+config/version="2.3.0"
 config/icon="res://lyre.svg"
 config/name="Background Pony - Beyond the Melody"
 run/main_scene="res://main.tscn"

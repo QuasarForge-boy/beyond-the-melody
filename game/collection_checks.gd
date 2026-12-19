@@ -115,6 +115,7 @@ func run(checks):
 		elif i%3==1:tap(s.IVORIES[note])
 		else:click(Vector2(935+115*note,510))
 	verify(s.next_note==0 and s.phrase_start==8 and s.shimmer==1. and s.notes.back()[3],"eight matched plucks via all bindings sparkle and advance the phrase")
+	verify(s.sparks.size()>=14 and s.sparks.back()[4]=="ember","cottage play-along emits warm hearth embers")
 	s.tick(1.1)
 	for i in 7:tap(KEY_Q)
 	verify(s.shimmer==0. and s.guide==-1,"guide skips sealed track and returns to improvisation")
@@ -124,6 +125,7 @@ func run(checks):
 	verify(s.setting==1 and g.lyra.playing and g.stage=="lane" and g.act==8,"turn from the desk to the rain-lit bridge")
 	for n in [1,5,3,2,8]:tap(KEY_1+n-1)
 	verify(s.unlocked() and 5 in s.treasures,"hidden motif unseals song and final letter")
+	verify(s.sparks.size()>=14 and s.sparks.back()[4]=="snow","bridge motif scatters faint snow motes")
 	for i in 7:tap(KEY_Q)
 	verify(s.guide==7 and s.guide_note(7)==g.score.catalogue[7].cues[7][1],"secret joins guide after motif")
 	s.phrase_start=40
@@ -260,6 +262,7 @@ func run(checks):
 	s.turn_home()
 	lunar_checks()
 	gait_checks()
+	town_ai_checks()
 	s.turn_home()
 	for suffix in ["",".bak"]:
 		DirAccess.remove_absolute(g.storehouse.file("collect")+suffix)
@@ -311,7 +314,9 @@ func chinese_layout():
 		if !fits(line,g.pen,28,546,175,42):ok=false
 	for line in d.memories+d.hints:
 		if !fits(line,g.pen,34,547,360,56):ok=false
-	verify(ok,"Chinese collector paragraphs clear buttons and leaf edges")
+	for qpair in d.chapterQuotes:
+		if !fits(qpair[0],g.pen,23,568,104,33):ok=false
+	verify(ok,"Chinese collector paragraphs and canonical chapter quotes clear buttons and leaf edges")
 
 func lunar_checks():
 	s.load_progress(JSON.parse_string('{"keeps":[0,1,2,3,4,5],"paths":[0,5],"done":true}'))
@@ -350,8 +355,10 @@ func lunar_checks():
 func gait_checks():
 	g.stage="lane"
 	g.rain=1.
+	g.act=4
 	g.x=750.
 	g.t=1.
+	g.town.reset(g.HOMES,g.mem.moves)
 	g.travel(.016)
 	var fresh=true
 	for b in g.actors:
@@ -359,8 +366,9 @@ func gait_checks():
 	verify(fresh,"stage entry resets all world samples")
 	g.t+=.02
 	g.mem.moves[0]=-12.
+	var expected_alder=g.town.passers[0].speed_base*1.16
 	g.travel(.02)
-	verify(absf(g.actors[4].speed-120.)<.1 and g.actors[4].size<.7,"distant passer uses world speed without size division")
+	verify(absf(g.actors[4].speed-expected_alder)<1.0 and g.actors[4].size<.7,"distant passer uses world speed without size division")
 	verify(g.actors[1].speed< -6. and g.actors[1].facing==-1,"resident faces actual displacement")
 	g.actors[4].visible=false
 	g.t+=.4
@@ -425,3 +433,82 @@ func gait_checks():
 	g.storehouse.restore(g,"collect")
 	g.travel(.02)
 	verify(g.lyra.speed==0. and g.actors[3].speed==0.,"bookmark restoration clears world history")
+
+func town_ai_checks():
+	s.turn_home()
+	g.stage="lane"
+	g.act=0
+	g.rain=0.
+	g.cold=0.
+	g.x=2100.
+	g.cam=1140.
+	g.mem=g.Memory.new()
+	g.town.reset(g.HOMES,g.mem.moves)
+	var dwell_ticks=[0,0,0]
+	for step_i in 600:
+		g.t+=.05
+		g.travel(.05)
+		for i in 3:
+			if g.town.residents[i].state=="dwell":dwell_ticks[i]+=1
+	var calm_routines=true
+	for i in 3:
+		if dwell_ticks[i]<270 or g.town.residents[i].reversals>3:calm_routines=false
+	verify(calm_routines,"residents dwell naturally at POIs without sine-wave pacing")
+	# Rain shelter preference: move resident to open curb, turn on rain, expect shelter walk
+	g.town.residents[0].poi=3
+	g.town.residents[0].dx=106.
+	g.town.residents[0].goal_dx=106.
+	g.town.residents[0].state="dwell"
+	g.town.residents[0].dwell=12.
+	g.mem.moves[0]=106.
+	g.rain=1.
+	g.travel(.05)
+	verify(g.town.residents[0].state=="walk" and g.town.residents[0].poi!=3,"rain prompts an exposed resident to seek shelter")
+	# Warmth field slows forgetting under the repaired bridge lamp
+	g.act=6
+	g.x=g.LIGHT+60.
+	for k in 30:g.travel(.05)
+	verify(g.town.warmth_field>.5,"repaired bridge lamp generates a comforting warmth field")
+	var dark_mem=g.Memory.new()
+	var warm_mem=g.Memory.new()
+	dark_mem.meet(0,"test",.2)
+	warm_mem.meet(0,"test",.2)
+	dark_mem.tick(4.,2400.,g.HOMES,1.,0.,false,0.)
+	warm_mem.tick(4.,2400.,g.HOMES,1.,0.,false,g.town.warmth_field)
+	verify(warm_mem.faces[0]>dark_mem.faces[0],"warmth field measurably slows memory erosion")
+	# Melody resonance pauses nearby residents and passersby
+	g.town.reset(g.HOMES,[0.,0.,0.])
+	g.mem=g.Memory.new()
+	g.x=1480.
+	g.town.passers[0].wx=1260.
+	g.town.passers[0].state="walk"
+	g.town.passers[0].listen_cd=0.
+	g.chime(2)
+	g.travel(.05)
+	verify(g.town.residents[1].state=="listen" and g.town.residents[1].cue=="note" and g.actors[2].curious==1.,"nearby resident pauses to listen to Lyra's lyre")
+	verify(g.town.passers[0].state=="listen" and g.town.passers[0].cue=="note" and g.actors[4].curious==1.,"nearby passerby pauses in curiosity when Lyra plays")
+	# Curse-driven greet -> forget gaze erosion
+	g.town.music_timer=0.
+	g.town.reset(g.HOMES,[0.,0.,0.])
+	g.mem=g.Memory.new()
+	g.x=720.
+	g.mem.meet(0,"bakery",.3)
+	g.travel(.05)
+	verify(g.town.residents[0].state=="greet" and g.town.residents[0].cue=="warm","recognized resident turns warmly toward Lyra")
+	g.mem.faces[0]=0.
+	g.travel(.05)
+	verify(g.town.residents[0].state=="forget" and g.town.residents[0].cue=="fade" and g.actors[1].forgetting==1.,"eroded recognition triggers a brief puzzled forgetting pause")
+	# Alder greeting pauses him facing Lyra
+	g.town.passers[0].wx=900.
+	g.town.greet_alder(g.x)
+	g.travel(.05)
+	verify(g.town.passers[0].state=="greet" and g.town.passers[0].face==-1,"greeting Alder makes him pause and face Lyra")
+	# Gallery canonical chapter quote selection tracks focus cleanly
+	s.turn_home()
+	s.open("gallery")
+	verify(s.gallery_chapter==0,"gallery opens on chapter one quote")
+	for step in 5:tap(KEY_DOWN)
+	verify(s.gallery_chapter==5,"keyboard updates gallery canonical quote to finale")
+	tap(KEY_DOWN)
+	verify(s.gallery_chapter==5,"moving focus to keepsakes preserves selected chapter quote")
+	s.back()
