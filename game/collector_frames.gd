@@ -185,6 +185,7 @@ func session():
 	await shot("free-nocturne-zh",72)
 	s.back()
 	await act1_frames()
+	await act2_frames()
 	print("COLLECTOR FRAMES ",counts)
 	g.finish()
 
@@ -217,3 +218,26 @@ func act1_frames():
 		await get_tree().process_frame
 	push_error("Act I did not return to the desk")
 	get_tree().quit(1)
+
+func act2_frames():
+	if g.locale!="zh_CN":s.toggle()
+	s.key(KEY_G)
+	s.key(KEY_2)
+	var a=s.act2
+	var before=counts
+	for step in 140:
+		if s.mode!="act2":break
+		if a.line==0:
+			match a.part:
+				"bouquet":await shot("act2-tulips-zh",66)
+				"frame":await shot("act2-frame-zh",46)
+				"sonata":
+					if a.note==3:await shot("act2-darkness-zh",42)
+				"abyss":await shot("act2-abyss-zh",95)
+		if a.choosing():s.key(KEY_1)
+		elif a.playing():s.key(KEY_1+a.phrase()[a.note])
+		else:s.key(KEY_SPACE)
+		await get_tree().process_frame
+	if counts!=before+4 or !s.act2_done or !s.home() or s.mode!="":
+		push_error("Act II capture incomplete")
+		get_tree().quit(1)

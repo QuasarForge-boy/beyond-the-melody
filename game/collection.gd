@@ -22,6 +22,9 @@ var done=false
 var act1_done=false
 var act1_choices=[]
 var act1=preload("res://chapters/act1_hearth/act1_chapter.gd").new()
+var act2_done=false
+var act2_choices=[]
+var act2=preload("res://chapters/act2_tulips/act2_chapter.gd").new()
 var met=false
 var visit=false
 var writing=false
@@ -78,14 +81,15 @@ func load_progress(data):
 	done=data.get("done",false)==true
 	met=data.get("met",false)==true
 	act1_done=data.get("act1_done") is bool and data.act1_done
-	act1_choices=[]
-	var pair=data.get("act1_choices",[])
-	if pair is Array and pair.size()==2:
-		for value in pair:
-			if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or (value!=0 and value!=1):
-				act1_choices.clear()
-				break
-			act1_choices.append(int(value))
+	act1_choices=choice_pair(data.get("act1_choices"))
+	act2_done=data.get("act2_done") is bool and data.act2_done
+	act2_choices=choice_pair(data.get("act2_choices"))
+
+func choice_pair(pair):
+	if !(pair is Array) or pair.size()!=2:return []
+	for value in pair:
+		if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or (value!=0 and value!=1):return []
+	return [int(pair[0]),int(pair[1])]
 
 func indices(values,limit):
 	var result=[]
@@ -110,7 +114,8 @@ func save():
 	var file=FileAccess.open(save_path,FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify({"keeps":treasures,"paths":routes,"done":done,"met":met,"language":g.locale,
-			"act1_done":act1_done,"act1_choices":act1_choices}))
+			"act1_done":act1_done,"act1_choices":act1_choices,
+			"act2_done":act2_done,"act2_choices":act2_choices}))
 		file.close()
 func translate():
 	if mode=="secret":inscription()
@@ -125,7 +130,7 @@ func toggle():
 	g.locale="en" if g.locale=="zh_CN" else "zh_CN"
 	g.d=books[g.locale]
 	g.fonts()
-	if mode!="act1":translate()
+	if !chapter():translate()
 	save()
 func decide(k,i):
 	var idx=2*PATHS.find(k)+i
@@ -215,8 +220,14 @@ func poem(body):
 	for line in body.split("\n"):
 		lines.append_array(g.line_wrap(line,g.pen,30,580))
 	return "\n".join(lines)
+func chapter():
+	match mode:
+		"act1":return act1
+		"act2":return act2
+	return null
+
 func open_act1():
-	if !home() or !g.dlc.has_dlc("act1_hearth") or mode=="act1":return
+	if !home() or !g.dlc.has_dlc("act1_hearth") or mode not in ["","gallery"]:return
 	g.score.stop_piece()
 	open("act1")
 	act1.begin(g)
@@ -228,9 +239,22 @@ func leave_act1(completed):
 		save()
 	turn_home()
 
+func open_act2():
+	if !home() or !g.dlc.has_dlc("act2_tulips") or mode not in ["","gallery"]:return
+	g.score.stop_piece()
+	open("act2")
+	act2.begin(g)
+
+func leave_act2(completed):
+	if completed:
+		act2_done=true
+		act2_choices=act2.choices.duplicate()
+		save()
+	turn_home()
+
 func back():
-	if mode=="act1":
-		leave_act1(false)
+	if chapter():
+		turn_home()
 		return
 	if mode=="":return
 	g.score.stop_piece()
@@ -302,7 +326,7 @@ func end_live():
 	g.lyra.playing=false
 	g.lyra.singing=0.
 func turn_home(gallery=false):
-	if mode=="act1":act1.finish(g)
+	if chapter():chapter().finish(g)
 	if live():end_live()
 	if !visit and g.standalone and g.stage!="desk":g.storehouse.write_slot(g,"return")
 	g.resume_available=g.standalone and g.storehouse.exists("return")
@@ -417,8 +441,8 @@ func hear(i):
 	if g.score.track==i:g.score.stop_piece()
 	else:g.score.play_piece(i)
 func tick(dt):
-	if mode=="act1":
-		act1.tick(g,dt)
+	if chapter():
+		chapter().tick(g,dt)
 		return
 	if g.paused:return
 	age+=dt
@@ -493,6 +517,7 @@ func activate(i):
 		"listen":hear(item)
 		"chapter":jump(n)
 		"act1":open_act1()
+		"act2":open_act2()
 		"keep":item=n;age=0.
 		"turn":
 			item=1-item
@@ -503,8 +528,8 @@ func activate(i):
 		"desk":turn_home(true)
 		_:open(cmd)
 func mouse_press(p):
-	if mode=="act1":
-		act1.click(g,p)
+	if chapter():
+		chapter().click(g,p)
 		return true
 	if with_comet() and comet.hit_test(p):
 		pet_comet()
@@ -530,8 +555,11 @@ func mouse_press(p):
 			return true
 	return false
 func key(k):
-	if mode=="act1":
-		act1.key(g,k)
+	if chapter():
+		chapter().key(g,k)
+		return true
+	if mode=="gallery" and k==KEY_2:
+		open_act2()
 		return true
 	if mode=="gallery" and k==KEY_1:
 		open_act1()

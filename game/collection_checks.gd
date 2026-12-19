@@ -33,7 +33,9 @@ func dual(a,b):
 		if "|" in a:
 			var cast={"Lyra":"天琴","Alder":"桤木","Honeycomb":"蜜糖","Stitch":"针脚","Folio":"书页",
 				"Lyra Heartstrings":"天琴心弦","Caramel":"焦糖","Applejack":"苹果杰克",
-				"Spike":"斯派克","Rarity":"瑞瑞","Twilight Sparkle":"暮光闪闪"}
+				"Spike":"斯派克","Rarity":"瑞瑞","Twilight Sparkle":"暮光闪闪",
+				"Scootaloo":"飞板璐","Doctor Whooves":"神秘博士","Moondancer":"月亮舞",
+				"Morning Dew":"晨露","Pinkie Pie":"萍琪派","Bon Bon":"糖糖"}
 			if cast.get(a.get_slice("|",0))!=b.get_slice("|",0):return false
 	return true
 func run(checks):
@@ -267,6 +269,7 @@ func run(checks):
 	town_ai_checks()
 	v24_checks()
 	act1_checks()
+	act2_checks()
 	s.turn_home()
 	for suffix in ["",".bak"]:
 		DirAccess.remove_absolute(g.storehouse.file("collect")+suffix)
@@ -625,7 +628,8 @@ func act1_checks():
 	registry.scan_and_mount()
 	registry.scan_and_mount()
 	var slots=registry.list_chapters()
-	var ready=slots.filter(func(ch):return ch.installed and ch.playable)
+	# Keep the v3.0 readiness assertion scoped to its two shipping slots.
+	var ready=slots.slice(0,2).filter(func(ch):return ch.installed and ch.playable)
 	verify(g.dlc.has_dlc("act1_hearth") and registry.has_dlc("act1_hearth") and registry.has_dlc("comet_cottage"),"bundled chapter and companion survive repeated scans")
 	verify(slots.size()==6 and ready.size()==2 and ready[0].id=="prologue" and ready[1].id=="act1_hearth" and slots==g.dlc.list_chapters(),"two of six chapters ready in order")
 	var a=s.act1
@@ -772,3 +776,157 @@ func act1_route(a,branch):
 	read_to(a,"finale")
 	for i in a.books.en.finale.size():tap(KEY_SPACE)
 	verify(s.mode=="" and s.home() and g.nocturne.active==-1 and !g.lyra.visible and s.act1_done,"final line returns to the desk with effects cleared")
+
+func act2_checks():
+	s.turn_home()
+	g.dlc.scan_and_mount()
+	var slots=g.dlc.list_chapters()
+	var ready=slots.filter(func(ch):return ch.installed and ch.playable)
+	verify(g.dlc.has_dlc("act2_tulips") and slots.size()==6 and ready.size()==3 and ready[2].id=="act2_tulips" and slots[2]==ready[2],"Act II mounted and playable, three of six chapters ready")
+	var a=s.act2
+	verify(dual(a.books.en,a.books.zh_CN),"Act II dialogue, speaker identities, choices and cues match")
+	for lang in ["zh_CN","en"]:
+		if g.locale!=lang:tap(KEY_F2)
+		var layout=true
+		var book=a.books[lang]
+		var px=44 if lang=="zh_CN" else 40
+		for id in a.FLOW:
+			if id in ["sonata","elegy"]:continue
+			for entry in book[id]:
+				var font=g.roman if "|" in entry else g.italic
+				if !fits(entry.split("|")[-1],font,px,1410,159,53):layout=false
+				if id.ends_with("Choice") and !fits(entry,font,35,1190,53,53):layout=false
+		for label in [book.ui.dark,book.ui.play,book.ui.miss+"    ·    "+book.ui.accept%5]:
+			if !fits(label,g.italic,28,1740,44,44):layout=false
+		verify(layout,"Act II pages, prompts and both choices fit 1080p "+lang)
+	s.load_progress({"act2_done":"yes","act2_choices":[1,.5]})
+	verify(!s.act2_done and s.act2_choices.is_empty(),"malformed Act II data falls back safely")
+	s.load_progress({"keeps":[0,3,6],"paths":[1,4],"done":true,"met":true,"act1_done":true,"act1_choices":[1,0]})
+	verify(!s.act2_done and s.act2_choices.is_empty() and s.act1_done and s.act1_choices==[1,0],"v3.0 save defaults to unread Act II")
+	var original=s.save_path
+	s.save_path=g.storehouse.prefix+"collection.json"
+	g.standalone=true
+	g.stage="lane"
+	g.act=4
+	var leaves={}
+	for slot in ["manual","return"]:
+		g.x+=210.
+		g.storehouse.write_slot(g,slot)
+		leaves[slot]=FileAccess.get_file_as_bytes(g.storehouse.file(slot))
+	g.stage="desk"
+	tap(KEY_G)
+	var links=s.reader.items(s)
+	var clear_leaf=true
+	for i in [6,7,9,10]:
+		for j in [6,7,9,10]:
+			if i!=j and links[i][0].intersects(links[j][0]):clear_leaf=false
+	verify(clear_leaf and links.size()==11 and links[8][2]=="back" and links[9][2]=="act1" and links[10][2]=="act2","Act II appended after Act I, right leaf targets do not overlap")
+	hit(10)
+	tap(KEY_SPACE)
+	s.tick(90.)
+	tap(KEY_F2)
+	verify(s.mode=="act2" and a.line==1 and g.locale=="zh_CN" and a.words(g.locale).begins_with("飞板璐|"),"click, long pause and language change keep the hill dialogue")
+	tap(KEY_ESCAPE)
+	var t=a.clock
+	s.tick(90.)
+	verify(a.paused and a.clock==t,"Act II pause freezes the chapter clock")
+	click(a.view.option(1,true).get_center())
+	verify(s.mode=="" and s.home() and !s.act2_done and !g.lyra.visible and a.view.mist==null,"early exit releases the chapter without completion")
+	for pair in [[0,0],[1,1],[0,1],[1,0]]:
+		act2_route(a,pair[0],pair[1])
+		var saved=JSON.parse_string(FileAccess.get_file_as_string(s.save_path))
+		s.load_progress({})
+		s.load_progress(saved)
+		verify(s.act2_done and s.act2_choices==pair and s.act1_done and s.act1_choices==[1,0] and s.routes==[1,4] and s.treasures==[0,3,6] and s.met and s.done and saved.language==g.locale,"Act II completion persists beside legacy fields "+str(pair))
+	tap(KEY_G)
+	tap(KEY_2)
+	act2_read(a,"moondancerChoice")
+	tap(KEY_1)
+	tap(KEY_F2)
+	tap(KEY_ESCAPE)
+	tap(KEY_2)
+	s.load_progress(JSON.parse_string(FileAccess.get_file_as_string(s.save_path)))
+	verify(s.act2_done and s.act2_choices==[1,0] and s.home(),"abandoning a replay keeps the last completed pair")
+	for slot in leaves:
+		var path=g.storehouse.file(slot)
+		verify(!leaves[slot].is_empty() and FileAccess.get_file_as_bytes(path)==leaves[slot] and !FileAccess.file_exists(path+".bak"),"Act II preserves prologue bookmark "+slot)
+		DirAccess.remove_absolute(path)
+	g.standalone=false
+	DirAccess.remove_absolute(s.save_path)
+	s.save_path=original
+
+func act2_read(a,part):
+	for i in 45:
+		if s.mode!="act2" or a.part==part or a.choosing() or a.playing():break
+		tap(KEY_SPACE)
+	verify(s.mode=="act2" and a.part==part,"Act II read to "+part)
+
+func act2_route(a,moon,tulip):
+	tap(KEY_G)
+	tap(KEY_2)
+	verify(s.mode=="act2" and a.part=="hill" and a.choices==[] and a.blooms==0,"G then 2 opens a clean reading")
+	act2_read(a,"boundary")
+	g._process(.02)
+	verify(g.cold>.8 and g.veil.visible and g.lyra.forced=="boundary_cold_shiver","conduit cannot cross the winter boundary")
+	act2_read(a,"moondancerChoice")
+	tap(KEY_1+moon)
+	verify(a.words(g.locale)==a.books[g.locale].reply[moon],"Moondancer reply follows the choice")
+	act2_read(a,"mornings")
+	tap(KEY_5)
+	s.tick(45.)
+	verify(a.note==0 and a.blooms==0 and a.warmth==0.,"a missed chord and waiting cannot accept a bloom")
+	var days=[1,7,14,20]
+	for i in 4:
+		var frost=a.frost_level
+		var warmth=a.warmth
+		match i:
+			0:tap(KEY_SPACE)
+			1:click(Vector2(1284,460))
+			2:tap(KEY_5)
+			3:tap(KEY_F)
+		g._process(.03)
+		verify(a.blooms==days[i] and a.view.bloom_count==days[i] and a.warmth>warmth and g.cold<frost,"bouquet grows and frost retreats on morning "+str(days[i]))
+	verify(a.part=="bouquet" and !g.veil.visible and a.warmth==1.,"the twentieth bloom clears the frost")
+	act2_read(a,"tulipChoice")
+	click(a.view.option(tulip,false).get_center())
+	verify(a.choices==[moon,tulip] and a.words(g.locale)==a.books[g.locale].farewell[tulip],"journal or candlelight remembered")
+	act2_read(a,"frameEcho")
+	verify(a.words(g.locale)==a.books[g.locale].frameEcho[moon],"photograph recalls Moondancer")
+	act2_read(a,"sonata")
+	tap(KEY_D)
+	verify(a.note==1 and !a.blind(),"Sonata opens in candlelight")
+	click(a.view.string_box(0).get_center())
+	verify(a.note==2 and a.blind() and g.nocturne.active==3,"Movement IV drains sight for the third cue")
+	tap(KEY_2)
+	s.tick(30.)
+	tap(KEY_F2)
+	var drum=g.score.drum
+	tap(KEY_R)
+	verify(a.blind() and a.note==2 and g.score.drum==drum+1 and a.ringing==1.,"blindness survives a miss, preview expiry, F2 and cue replay")
+	tap(KEY_4)
+	click(a.view.string_box(1).get_center())
+	verify(a.note==4 and a.blind(),"fourth note remains in darkness")
+	tap(KEY_G)
+	verify(a.part=="lucid" and !a.blind() and g.nocturne.active==-1,"fifth note restores sight immediately")
+	act2_read(a,"elegy")
+	g._process(.02)
+	g.lyra._process(.02)
+	verify(a.shielded() and g.lyra.pose=="lyre_eyes_closed" and g.lyra.current.rig is Skeleton2D,"four stones shelter the articulated lyre pose")
+	tap(KEY_1)
+	verify(a.note==0 and !a.view.mist.visible,"a missed Elegy note cannot open the rift")
+	for n in [4,3,1,2,0]:tap(KEY_1+n)
+	g._process(.02)
+	s.tick(1.4)
+	verify(a.part=="abyss" and a.shielded() and a.view.mist.visible and a.view.iron.visible and a.view.fall==1. and g.nocturne.active==6,"Movement VII opens the shielded mist and iron platform")
+	s.tick(45.)
+	verify(a.line==0 and a.view.mist.visible and a.shielded(),"abyss awaits the reader after the Nocturne preview fades")
+	act2_read(a,"sugar")
+	g._process(.02)
+	verify(!a.shielded() and !a.view.mist.visible and g.lyra.forced=="boundary_cold_shiver","Sugarcube Corner returns to the waking cold")
+	act2_read(a,"moonEcho")
+	verify(a.words(g.locale)==a.books[g.locale].moonEcho[moon],"final dance echoes the corridor choice")
+	tap(KEY_SPACE)
+	verify(a.words(g.locale)==a.books[g.locale].tulipEcho[tulip],"last rest echoes the tulip choice")
+	tap(KEY_SPACE)
+	for i in a.books.en.finale.size():tap(KEY_SPACE)
+	verify(s.mode=="" and s.home() and s.act2_done and !g.lyra.visible and !g.veil.visible and g.nocturne.active==-1,"Act II concludes at the desk with all effects cleared")

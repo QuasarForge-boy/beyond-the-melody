@@ -47,7 +47,7 @@ func mount_manifest_dict(data: Dictionary) -> bool:
 		for chapter in chapters:
 			if chapter.id == data.get("chapter_id"):
 				chapter.installed = true
-				if chapter.id == "act1_hearth" and data.id == chapter.id:
+				if chapter.id in ["act1_hearth", "act2_tulips"] and data.id == chapter.id:
 					chapter.playable = true
 	mounted_dlcs[data.id] = data.duplicate(true)
 	return true
