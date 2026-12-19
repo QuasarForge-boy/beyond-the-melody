@@ -517,5 +517,14 @@
     "Rain-Lit Bridge",
     "Violet String Sky"
   ],
-  "ambHint": "Tab   Scene      N   Next piece      1–8 or ASDFGHJK   Play along      Esc   Return"
+  "seasons": [
+    "Autumn Rain",
+    "Snowy Hearth",
+    "Morning Mist"
+  ],
+  "cometLabel": "Comet",
+  "dlcBadge": "DLC · Comet's Rainy Cottage",
+  "nocturneLabel": "Nocturne",
+  "chaptersReady": "chapters ready",
+  "ambHint": "Tab Scene   S Season   N Next piece   V Nocturne   C Pet Comet   1–8 Play along   Esc Return"
 }

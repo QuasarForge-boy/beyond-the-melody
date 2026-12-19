@@ -4,6 +4,7 @@ var s
 var folder
 var counts=0
 func _ready():
+	get_window().size=Vector2i(1920,1080)
 	g=get_parent()
 	s=g.collect
 	folder=ProjectSettings.globalize_path("res://../proof/collector/")
@@ -14,6 +15,10 @@ func shot(id,hold=6):
 	for i in hold:await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var img=get_viewport().get_texture().get_image()
+	if img.get_size()!=Vector2i(1920,1080):
+		push_error(id+" unexpected frame size "+str(img.get_size()))
+		get_tree().quit(1)
+		return
 	var result=img.save_png(folder+id+".png")
 	if result!=OK:push_error(id)
 	print("FRAME ",id," ",result)
@@ -152,6 +157,17 @@ func session():
 	g.age=6.
 	g.prepare_ink()
 	await shot("end-zh")
+	s.turn_home()
+	if g.locale!="zh_CN":s.toggle()
+	s.open("rain")
+	s.key(KEY_S)
+	s.key(KEY_C)
+	await shot("ambience-snow-comet",75)
+	s.back()
+	s.open("free",1)
+	g.nocturne.trigger(7)
+	await shot("free-nocturne-zh",72)
+	s.back()
 	print("COLLECTOR FRAMES ",counts)
 	g.finish()
 

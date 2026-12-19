@@ -108,19 +108,57 @@ func links(s,c):
 		else:
 			fit(g,c,text,p+Vector2(0,12),r.size.x-32.,g.italic,36,RED if active else INK)
 			for j in [-1.,1.]:ornament(c,p+Vector2(j*(r.size.x*.45),0),RED,9. if active else 4.)
+func ambience_hint(d,setting,season):
+	return d.scenes[setting]+"   ·   "+d.seasons[season]+"   ·   "+d.ambHint
+
+func atmosphere(s,c):
+	var g=s.g
+	var mix=s.season_mix
+	var t=s.age
+	c.draw_rect(g.Rect,Color("242761",.095*mix.x))
+	if mix.y>.001:
+		var flicker=.41+.024*sin(t*3.2)+.018*sin(t*5.7)
+		g.light(c,Vector2(227,686),1020,Color("ff8629",mix.y*flicker))
+		g.light(c,Vector2(1416,397),640,Color("ffaf4a",mix.y*flicker*.5))
+		# Keep most flakes beyond the panes, clear of the page and kitten.
+		var window=s.setting==0
+		for i in 128:
+			var depth=fposmod(i*.618,1.)
+			var u=fposmod(i*.379+t*(.034+.06*depth),1.)
+			var x=fposmod(i*.731,1.)*(887 if window else 1920)+(311 if window else 0)
+			var pos=Vector2(x+sin(t*.76+i)*32,u*(505 if window else 910))
+			var alpha=mix.y*(.52+.44*depth)*(1.-smoothstep(.81,1.,u))
+			g.light(c,pos,9.+depth*7.,Color("b7deff",.27*alpha))
+			c.draw_circle(pos,1.2+2.8*depth,Color("edf7ff",alpha),true,-1,true)
+	if mix.z>.001:
+		c.draw_rect(g.Rect,Color("ffd7b1",mix.z*.13))
+		c.draw_texture_rect(g.halo,Rect2(-530,-500,2710,1650),false,Color("ffcc9f",mix.z*.45))
+		for i in 81:
+			var u=fposmod(i*.391-t*(.009+.002*(i%7)),1.)
+			var pos=Vector2(fposmod(i*382.7+30*sin(t*.45+i),1920),u*925.)
+			var alpha=mix.z*sin(PI*u)*(.61+.21*sin(t+i))
+			g.light(c,pos,21.,Color("ffcf6c",alpha*.49))
+			c.draw_circle(pos,1.4+i%3,Color("fff6c7",alpha),true,-1,true)
+
 func draw(s,c):
 	var g=s.g
 	var d=g.d
 	if s.mode=="rain":
+		atmosphere(s,c)
+		sparkles(s,c)
+		if s.with_comet():s.comet.draw(c,g)
+		g.nocturne.draw(c,g)
 		if s.fading_scene:
 			c.draw_texture_rect(s.fading_scene,g.Rect,false,Color(1,1,1,smoothstep(0.,1.,s.scene_fade)))
 		if s.hint_time>0.:
 			var a=smoothstep(0.,.64,s.hint_time)
 			c.draw_texture_rect(g.floor_wash,Rect2(0,903,1920,177),false,Color(1,1,1,.68*a))
-			fit(g,c,d.scenes[s.setting]+"     ·     "+d.ambHint,Vector2(960,1011),1680,g.italic,26,Color(CREAM,.83*a))
+			fit(g,c,ambience_hint(d,s.setting,s.season),Vector2(960,1011),1740,g.italic,26,Color(CREAM,.83*a))
 		return
 	if s.mode=="free":
 		strings(s,c)
+		if s.with_comet():s.comet.draw(c,g)
+		g.nocturne.draw(c,g)
 		links(s,c)
 		return
 	g.full(c,"book")
@@ -132,6 +170,12 @@ func draw(s,c):
 			para(g,c,d.loreText,282,341,585,32)
 			para(g,c,d.loreRoad,1040,341,575,31)
 			fit(g,c,d.signature,Vector2(677,796),377.,g.pen,36,RED)
+			if g.dlc.has_dlc("comet_cottage"):
+				var slots=g.dlc.list_chapters()
+				var ready=slots.filter(func(ch):return ch.installed and ch.playable).size()
+				var badge=d.dlcBadge+"   ·   %d / %d "%[ready,slots.size()]+d.chaptersReady
+				for side in [-1,1]:ornament(c,Vector2(566+side*292,834),Color("ad712c"),6.)
+				fit(g,c,badge,Vector2(566,842),556,g.italic,23,Color("88501e"))
 		"tribute":
 			if s.item==0:
 				header(g,c,d.tribute)
@@ -278,6 +322,13 @@ func strings(s,c):
 		var tip=line[-1]
 		c.draw_circle(tip,7.,Color(1.,.87,.47,1.-t))
 		c.draw_line(tip+Vector2(6,0),tip+Vector2(6,-27),Color(1.,.87,.47,1.-t),2.2,true)
+	sparkles(s,c)
+	g.text_at(c,d.freeHint,1015,g.italic,26,CREAM)
+	if s.notice>0. and s.marked==5:
+		g.text_at(c,d.tracks[7]+"    ·    "+d.secretGo,927,g.italic,34,Color(GOLD,minf(1.,s.notice)))
+
+func sparkles(s,c):
+	var g=s.g
 	for sp in s.sparks:
 		var u=clampf(sp[2]/sp[3],0.,1.)
 		var a=sin(u*PI)
@@ -287,9 +338,6 @@ func strings(s,c):
 		else:
 			g.light(c,sp[0],18.,Color(.82,.91,1.,.28*a))
 			ornament(c,sp[0],Color(.94,.98,1.,.86*a),5.2*(1.-u*.25))
-	g.text_at(c,d.freeHint,1015,g.italic,26,CREAM)
-	if s.notice>0. and s.marked==5:
-		g.text_at(c,d.tracks[7]+"    ·    "+d.secretGo,927,g.italic,34,Color(GOLD,minf(1.,s.notice)))
 
 func details(s,c):
 	var g=s.g

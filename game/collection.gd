@@ -27,6 +27,11 @@ var age=0.
 var focus=-1
 var item=0
 var setting=0
+var comet=preload("res://comet_cat.gd").new()
+var season=0
+var season_mix=Vector3.RIGHT
+var hearth_wait=0.
+var spark_rng=RandomNumberGenerator.new()
 var notes=[]
 var held=[0.,0.,0.,0.,0.,0.,0.,0.]
 var seat={}
@@ -50,6 +55,7 @@ var reader=View.new()
 
 func prepare(game):
 	g=game
+	spark_rng.seed=24013
 	books.en=g.d
 	books.zh_CN=JSON.parse_string(FileAccess.get_file_as_string("res://story/zh_CN.json"))
 	if g.standalone and FileAccess.file_exists(SAVE):
@@ -142,6 +148,12 @@ func near_spot():
 	return g.stage=="lane" and absf(g.x-1228.)<290.
 func live():
 	return mode in ["free","rain"]
+func with_comet():
+	return live() and setting==0 and g.dlc.has_dlc("comet_cottage")
+func pet_comet():
+	comet.pet()
+	g.score.sound("string0",-22.,.86)
+	hint_time=2.8
 func blocked():
 	return mode!="" and !live()
 func home():
@@ -167,6 +179,9 @@ func open(screen,which=0):
 		guide=-1
 		shimmer=0.
 		hint_time=0.
+		season=0
+		season_mix=Vector3.RIGHT
+		hearth_wait=0.
 		start_live()
 		if mode=="rain":
 			next_piece=0
@@ -201,6 +216,7 @@ func back():
 	held.fill(0.)
 	if !live():g.score.sound("paper",-17.)
 func start_live():
+	g.nocturne.clear()
 	seat={}
 	for k in ["stage","x","t","age","cam","act","rain","cold","velocity","target","focus","journal","msg_time","desk_focus","lockout","umber_dip"]:
 		seat[k]=g.get(k)
@@ -239,6 +255,7 @@ func cycle_scene():
 		fading_scene=ImageTexture.create_from_image(g.get_viewport().get_texture().get_image())
 	seat_at((setting+1)%3)
 func end_live():
+	g.nocturne.clear()
 	fading_scene=null
 	scene_fade=0.
 	g.reset_motion()
@@ -326,16 +343,19 @@ func spawn_sparks(count,kind=""):
 	var style=kind if kind!="" else ("ember" if setting==0 else "snow")
 	for i in count:
 		if style=="ember":
-			var pos=Vector2(randf_range(160.,580.),randf_range(520.,820.))
-			var vel=Vector2(randf_range(-16.,38.),randf_range(-92.,-44.))
-			sparks.append([pos,vel,0.,randf_range(1.6,2.9),"ember",randf_range(0.,TAU)])
+			var pos=Vector2(spark_rng.randf_range(160.,580.),spark_rng.randf_range(520.,820.))
+			var vel=Vector2(spark_rng.randf_range(-16.,38.),spark_rng.randf_range(-92.,-44.))
+			sparks.append([pos,vel,0.,spark_rng.randf_range(1.6,2.9),"ember",spark_rng.randf_range(0.,TAU)])
 		else:
-			var pos=Vector2(randf_range(120.,1820.),randf_range(40.,360.))
-			var vel=Vector2(randf_range(-24.,16.),randf_range(28.,66.))
-			sparks.append([pos,vel,0.,randf_range(2.2,3.8),"snow",randf_range(0.,TAU)])
+			var pos=Vector2(spark_rng.randf_range(120.,1820.),spark_rng.randf_range(40.,360.))
+			var vel=Vector2(spark_rng.randf_range(-24.,16.),spark_rng.randf_range(28.,66.))
+			sparks.append([pos,vel,0.,spark_rng.randf_range(2.2,3.8),"snow",spark_rng.randf_range(0.,TAU)])
+	if count>0 and style=="ember" and with_comet():
+		comet.react_ember(sparks.back()[0])
 	while sparks.size()>64:sparks.pop_front()
 
 func pluck(n):
+	if with_comet():comet.react_music()
 	item=n
 	g.score.sound("string"+str(n),-11. if mode=="rain" else -5.)
 	held[n]=1.
@@ -344,12 +364,13 @@ func pluck(n):
 	g.lyra.singing=1.
 	if g.town:g.town.hear_music(g.x,3.8)
 	var match_note=mode=="free" and guide>=0 and n==guide_note(next_note)
-	notes.append([n,0.,randf_range(-.6,.6),match_note])
+	notes.append([n,0.,spark_rng.randf_range(-.6,.6),match_note])
 	if match_note:
 		spawn_sparks(3)
 		next_note+=1
 		if next_note==8:
 			shimmer=1.
+			g.nocturne.trigger(g.nocturne.FOLIO[guide])
 			next_note=0
 			phrase_start=(phrase_start+8)%g.score.catalogue[guide].cues.size()
 			spawn_sparks(14)
@@ -382,7 +403,15 @@ func tick(dt):
 			kept.append(sp)
 	sparks=kept
 	shimmer=maxf(0.,shimmer-dt)
+	if live():g.nocturne.tick(dt)
+	if with_comet():comet.tick(dt)
 	if mode=="rain":
+		season_mix=season_mix.lerp([Vector3.RIGHT,Vector3.UP,Vector3.BACK][season],1.-exp(-dt*3.8))
+		if season==1 and setting==0:
+			hearth_wait-=dt
+			if hearth_wait<=0.:
+				spawn_sparks(6,"ember")
+				hearth_wait=spark_rng.randf_range(5.2,8.4)
 		hint_time=maxf(0.,hint_time-dt)
 		scene_fade=maxf(0.,scene_fade-dt*1.25)
 		if scene_fade<=0.:fading_scene=null
@@ -439,6 +468,9 @@ func activate(i):
 		"desk":turn_home(true)
 		_:open(cmd)
 func mouse_press(p):
+	if with_comet() and comet.hit_test(p):
+		pet_comet()
+		return true
 	if mode=="rain":return true
 	if mode=="" and !g.paused and g.stage in ["dream","veil"]:lunar_time=0.
 	if mode=="" and !g.paused and g.stage=="dream" and preload("res://dream.gd").on_page(g,p):
@@ -462,6 +494,21 @@ func mouse_press(p):
 func key(k):
 	if mode!="" and k==KEY_ESCAPE:back();return true
 	if live():
+		if k==KEY_F2:
+			toggle()
+			return true
+		if k==KEY_V:
+			g.nocturne.cycle()
+			return true
+		if k==KEY_C and with_comet():
+			pet_comet()
+			return true
+		# Reserve S only in Ambience. Digit 2 still plays the second string.
+		if k==KEY_S and mode=="rain":
+			season=(season+1)%3
+			hearth_wait=0.
+			hint_time=2.8
+			return true
 		var n=IVORIES.find(k)
 		if k>=KEY_1 and k<=KEY_8:n=k-KEY_1
 		if n>=0:pluck(n)

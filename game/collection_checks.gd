@@ -263,10 +263,110 @@ func run(checks):
 	lunar_checks()
 	gait_checks()
 	town_ai_checks()
+	v24_checks()
 	s.turn_home()
 	for suffix in ["",".bak"]:
 		DirAccess.remove_absolute(g.storehouse.file("collect")+suffix)
 
+
+func v24_checks():
+	s.turn_home()
+	var registry=preload("res://dlc_registry.gd").new()
+	registry.scan_and_mount()
+	var chapters=registry.list_chapters()
+	verify(g.dlc.has_dlc("comet_cottage") and registry.has_dlc("comet_cottage") and registry.mounted_dlcs.comet_cottage.kind=="companion","bundled Comet manifest loads in the game and on rescan")
+	var ids=["prologue","act1_hearth","act2_tulips","act3_comet","act4_discord","act5_finale"]
+	var roadmap=chapters.size()==ids.size()
+	for i in chapters.size():
+		var slot=chapters[i]
+		if slot.id!=ids[i] or slot.order!=i or slot.installed!=(i==0) or slot.playable!=(i==0):roadmap=false
+	verify(roadmap,"prologue ready with five future story arcs in order")
+	var mock={"id":"qa_hearth","kind":"chapter","chapter_id":"act1_hearth","version":"1.0.0","title_en":"Hearth","title_zh":"壁炉"}
+	var before=registry.list_dlcs().size()
+	verify(registry.mount_manifest_dict(mock) and registry.list_chapters()[1].installed and !registry.list_chapters()[1].playable,"chapter installation does not advertise unimplemented gameplay")
+	verify(!registry.mount_manifest_dict(mock) and registry.list_dlcs().size()==before+1 and !g.dlc.has_dlc(mock.id),"duplicate manifest rejected and test registry isolated")
+	var invalid=true
+	for field in ["id","kind","version","title_en","title_zh"]:
+		var broken=mock.duplicate()
+		broken.id="qa_invalid"
+		broken.erase(field)
+		if registry.mount_manifest_dict(broken):invalid=false
+		broken[field]=23
+		if registry.mount_manifest_dict(broken):invalid=false
+	verify(invalid,"missing and non-text manifest fields rejected")
+	var fx=g.nocturne
+	var names=["阴影序曲","余晖波莱罗舞曲","潮汐进行曲","黑暗奏鸣曲","星之圆舞曲","月之挽歌","夜之悲歌","暮光安魂曲","孤寂的二重奏","破晓将至"]
+	var titles=["Overture of Shadows","Afterglow Bolero","March of the Tides","Sonata of Darkness","Waltz of the Stars","Lunar Dirge","Elegy of Night","Twilight Requiem","Duet of Solitude","Before the Dawn"]
+	verify(fx.MOVEMENTS.size()==10,"ten movements of the Nocturne")
+	fx.clear()
+	for i in 10:
+		var m=fx.MOVEMENTS[i]
+		fx.cycle()
+		verify(m.id==i+1 and m.zh==names[i] and m.en==titles[i] and !m.effect_zh.is_empty() and !m.effect_en.is_empty() and !m.cost_zh.is_empty() and !m.cost_en.is_empty() and fx.active==i,"Nocturne preview "+titles[i])
+	fx.cycle()
+	verify(fx.active==-1 and fx.timer==0.,"tenth preview cycles to Off")
+	fx.trigger(-3,.8,2.)
+	fx.tick(.4)
+	verify(fx.active==0 and fx._intensity==1. and fx.banner>0.,"Nocturne clamps and fades in")
+	fx.tick(.5)
+	verify(fx.active==-1 and fx.banner==0.,"expired Nocturne clears its caption")
+	var cat=preload("res://comet_cat.gd").new()
+	var twin=preload("res://comet_cat.gd").new()
+	verify(cat.state=="nap" and cat.remaining==twin.remaining and cat.remaining>=8. and cat.remaining<=15.,"seeded Comet nap")
+	cat.tick(cat.remaining)
+	verify(cat.state=="wake_forget" and cat.remaining==2.2,"Comet wakes without recognition")
+	cat.tick(2.21)
+	verify(cat.state=="nuzzle","Comet warms to a stranger")
+	cat.react_ember(Vector2(482,721))
+	verify(cat.state=="chase_ember","Comet follows an ember")
+	cat.tick(2.5)
+	verify(cat.state=="groom","Comet settles to groom after a bat")
+	s.open("rain")
+	verify(s.season==0 and s.with_comet(),"Autumn Rain opens with Comet at the desk")
+	for season in [1,2,0]:
+		tap(KEY_S)
+		verify(s.season==season and s.hint_time==2.8 and s.held[1]==0.,"season key and hint "+str(season))
+		if season==1:
+			s.tick(.25)
+			verify(s.sparks.size()>0 and s.season_mix.y>0. and s.season_mix.x>0.,"hearth emits embers during a gentle crossfade")
+	tap(KEY_2)
+	verify(s.held[1]==1. and s.comet.state=="chase_ember","ambience digit 2 still plucks and attracts Comet")
+	var drum=g.score.drum
+	tap(KEY_C)
+	verify(s.comet.state=="petted" and s.comet.remaining==3.6 and s.hint_time==2.8 and g.score.drum==drum+1,"C pets Comet and plays a harmonic")
+	s.tick(3.61)
+	click(Vector2(350,852))
+	verify(s.comet.state=="petted" and s.comet.remaining==3.6 and g.score.drum==drum+2,"direct click pets Comet")
+	tap(KEY_V)
+	verify(fx.active==0,"V previews a movement in ambience")
+	for language in ["en","zh_CN"]:
+		if g.locale!=language:tap(KEY_F2)
+		var fit_all=g.locale==language
+		for place in 3:
+			for season in 3:
+				var label=s.reader.ambience_hint(g.d,place,season)
+				if g.italic.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,26).x>1740.:fit_all=false
+		verify(fit_all,"all nine scene and season hints fit 1740 px at full size "+language)
+	tap(KEY_TAB)
+	tap(KEY_C)
+	verify(!s.with_comet() and g.score.drum==drum+2,"companion controls stay at the desk")
+	tap(KEY_ESCAPE)
+	verify(fx.active==-1 and !s.with_comet(),"live overlays leave the story desk clear")
+	s.open("free")
+	tap(KEY_V)
+	tap(KEY_V)
+	verify(fx.active==1,"V advances in Free Lyre")
+	s.comet.tick(3.7)
+	tap(KEY_S)
+	verify(s.item==1 and s.comet.state=="chase_ember","Free Lyre retains the S string and music response")
+	click(Vector2(350,852))
+	verify(s.comet.state=="petted" and s.item==1,"Free Lyre companion hit leaves the selected string alone")
+	s.treasures=[s.LETTER]
+	for movement in [0,1,2,4,5,6,7,9]:
+		tap(KEY_Q)
+		for i in 8:tap(KEY_1+s.guide_note(s.next_note))
+		verify(fx.active==movement and s.next_note==0,"eight-note phrase evokes movement "+str(movement+1))
+	tap(KEY_ESCAPE)
 
 func fits(text,font,sz,width,height,lead):
 	var used=0.

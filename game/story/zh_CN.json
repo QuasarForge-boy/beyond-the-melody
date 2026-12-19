@@ -517,5 +517,14 @@
     "暖灯桥畔",
     "紫雾琴境"
   ],
-  "ambHint": "Tab 换景     N 下一曲     1–8 或 ASDFGHJK 伴奏     Esc 返回"
+  "seasons": [
+    "秋雨微夜",
+    "雪夜壁炉",
+    "晨雾微光"
+  ],
+  "cometLabel": "小猫彗星",
+  "dlcBadge": "扩展 · 彗星的雨夜小屋",
+  "nocturneLabel": "苍穹之夜曲",
+  "chaptersReady": "篇章就绪",
+  "ambHint": "Tab 换景   S 季节   N 下一曲   V 夜曲意象   C 抚摸彗星   1–8 伴奏   Esc 返回"
 }

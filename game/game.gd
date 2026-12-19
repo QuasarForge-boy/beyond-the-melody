@@ -24,6 +24,8 @@ var standalone=true
 var resume_available=false
 var desk_focus=-1
 var locale="en"
+var dlc=preload("res://dlc_registry.gd").new()
+var nocturne=preload("res://nocturne_fx.gd").new()
 var collect=preload("res://collection.gd").new()
 var wraps={}
 var d
@@ -191,6 +193,7 @@ func _ready():
 		if flag in ["--capture","--rehearse","--check","--measure","--portraits","--collection-check","--collector-frames"]:
 			standalone=false
 	if standalone:get_tree().auto_accept_quit=false
+	dlc.scan_and_mount()
 	collect.prepare(self)
 	resume_available=standalone and storehouse.exists("return")
 	fonts()
