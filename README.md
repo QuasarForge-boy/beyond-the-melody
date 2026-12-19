@@ -1,5 +1,6 @@
-# Background Pony · Beyond the Melody
-### 《背景小马：旋律之后》— Fandom Collector's Edition
+# Beyond the Melody
+
+<sub>《旋律之后》· Interactive Visual Journal &amp; Lyre Anthology</sub>
 
 > *“我叫莱拉·心弦，而你不会记住我。”*  
 > *“My name is Lyra Heartstrings, and you will not remember me.”*
