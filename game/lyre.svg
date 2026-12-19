@@ -1,6 +1,241 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-<defs><radialGradient id="d" cx=".45" cy=".3" r=".7"><stop stop-color="#5c4266"/><stop offset="1" stop-color="#141125"/></radialGradient><linearGradient id="b" x2=".3" y2="1"><stop stop-color="#fff1be"/><stop offset=".5" stop-color="#ebb761"/><stop offset="1" stop-color="#a45223"/></linearGradient></defs>
-<rect x="2" y="2" width="124" height="124" rx="32" fill="url(#d)" stroke="#bb8d59" stroke-width="3"/>
-<path stroke="#fbdc85" stroke-width="3" d="M28 43H100 M48 43V89 M56 43V92 M64 43V93 M72 43V92 M80 43V89"/>
-<g stroke="url(#b)" stroke-width="7" fill="none" stroke-linecap="round"><path d="M64 96C20 96 27 74 35 44Q43 20 27 24C15 26 22 36 27 33M64 96C108 96 101 74 93 44Q85 20 101 24C113 26 106 36 101 33M50 104H78"/></g>
-<path fill="#98f2d4" d="M64 12C65 23 67 25 77 27C67 29 65 31 64 40C63 31 61 29 51 27C61 25 63 23 64 12M64 81L70 94L64 102L58 94Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="frameClip">
+      <rect x="14" y="14" width="484" height="484" rx="108"/>
+    </clipPath>
+
+    <!-- Deep rainy Ponyville indigo night sky & wet stone street -->
+    <linearGradient id="nightBg" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#070d1e"/>
+      <stop offset="44%" stop-color="#112042"/>
+      <stop offset="74%" stop-color="#192d57"/>
+      <stop offset="78%" stop-color="#0a1329"/>
+      <stop offset="100%" stop-color="#050914"/>
+    </linearGradient>
+
+    <!-- Soft distant blue storm mist -->
+    <radialGradient id="stormMist" cx="0.5" cy="0.38" r="0.48">
+      <stop offset="0%" stop-color="#4e78bf" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#1d3566" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#091024" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Soft distant streetlamp bokeh glows (pure radial, no hard rings) -->
+    <radialGradient id="lampBokehA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.55"/>
+      <stop offset="28%" stop-color="#ffca66" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffaa33" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lampBokehB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.48"/>
+      <stop offset="30%" stop-color="#ffca66" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ffaa33" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Multi-layered luminous golden bloom emanating from the harp -->
+    <radialGradient id="goldBloomWide" cx="0.5" cy="0.53" r="0.46">
+      <stop offset="0%" stop-color="#ffe799" stop-opacity="0.55"/>
+      <stop offset="34%" stop-color="#eba93b" stop-opacity="0.26"/>
+      <stop offset="70%" stop-color="#b86d1a" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#b86d1a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="goldBloomMid" cx="0.49" cy="0.51" r="0.28">
+      <stop offset="0%" stop-color="#fffef2" stop-opacity="0.92"/>
+      <stop offset="32%" stop-color="#ffe694" stop-opacity="0.58"/>
+      <stop offset="72%" stop-color="#f0a835" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#f0a835" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="crownBloom" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#ffea9f" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#f0a835" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Puddle golden glow & rippled water reflection -->
+    <radialGradient id="puddleBloom" cx="0.5" cy="0.45" r="0.52">
+      <stop offset="0%" stop-color="#fff0b3" stop-opacity="0.72"/>
+      <stop offset="38%" stop-color="#e59e33" stop-opacity="0.30"/>
+      <stop offset="76%" stop-color="#4e78bf" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#070d1e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="reflectHarp" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#fff1b8" stop-opacity="0.62"/>
+      <stop offset="45%" stop-color="#eab044" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#091024" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Luxury metallic gold gradients with specular white-gold & deep bronze shadow -->
+    <linearGradient id="goldPillar" x1="0" y1="0.1" x2="1" y2="0.85">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="18%" stop-color="#fff3be"/>
+      <stop offset="52%" stop-color="#f2ba4d"/>
+      <stop offset="84%" stop-color="#bd721c"/>
+      <stop offset="100%" stop-color="#7a3e0a"/>
+    </linearGradient>
+    <linearGradient id="goldNeck" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="26%" stop-color="#ffec9e"/>
+      <stop offset="62%" stop-color="#eea938"/>
+      <stop offset="100%" stop-color="#9e5612"/>
+    </linearGradient>
+    <linearGradient id="goldBoxOuter" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#ffefb0"/>
+      <stop offset="36%" stop-color="#e8a435"/>
+      <stop offset="74%" stop-color="#a85e15"/>
+      <stop offset="100%" stop-color="#693107"/>
+    </linearGradient>
+    <linearGradient id="goldBoxFace" x1="0" y1="0" x2="1" y2="0.9">
+      <stop offset="0%" stop-color="#fffdf0"/>
+      <stop offset="30%" stop-color="#ffdf82"/>
+      <stop offset="75%" stop-color="#d88f28"/>
+      <stop offset="100%" stop-color="#8c480d"/>
+    </linearGradient>
+    <linearGradient id="goldPedestal" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#fff9db"/>
+      <stop offset="38%" stop-color="#f0b649"/>
+      <stop offset="78%" stop-color="#a85d14"/>
+      <stop offset="100%" stop-color="#6b3307"/>
+    </linearGradient>
+    <linearGradient id="stringLit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="48%" stop-color="#ffe896" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#fff8d6" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="frameRim" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#fff0ba"/>
+      <stop offset="42%" stop-color="#c99345"/>
+      <stop offset="100%" stop-color="#5c3e1d"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#frameClip)">
+    <!-- Night sky & rain mist -->
+    <rect x="14" y="14" width="484" height="484" fill="url(#nightBg)"/>
+    <ellipse cx="256" cy="215" rx="235" ry="190" fill="url(#stormMist)"/>
+
+    <!-- Soft distant streetlamps in the rain -->
+    <circle cx="136" cy="148" r="34" fill="url(#lampBokehA)"/>
+    <circle cx="384" cy="134" r="40" fill="url(#lampBokehB)"/>
+
+    <!-- Fine rain streaks -->
+    <g stroke="#a8c8f5" stroke-linecap="round">
+      <line x1="88" y1="48" x2="58" y2="138" stroke-width="1.8" opacity="0.16"/>
+      <line x1="158" y1="36" x2="134" y2="108" stroke-width="1.4" opacity="0.14"/>
+      <line x1="296" y1="38" x2="274" y2="104" stroke-width="1.5" opacity="0.13"/>
+      <line x1="428" y1="54" x2="396" y2="150" stroke-width="1.9" opacity="0.16"/>
+      <line x1="76" y1="226" x2="48" y2="310" stroke-width="1.6" opacity="0.15"/>
+      <line x1="452" y1="208" x2="422" y2="298" stroke-width="1.7" opacity="0.15"/>
+      <line x1="112" y1="296" x2="88" y2="368" stroke-width="1.4" opacity="0.13"/>
+      <line x1="408" y1="294" x2="384" y2="366" stroke-width="1.4" opacity="0.13"/>
+    </g>
+
+    <!-- Wet ground & shimmering golden puddle reflection -->
+    <rect x="14" y="394" width="484" height="104" fill="#070e21" opacity="0.72"/>
+    <ellipse cx="256" cy="410" rx="205" ry="44" fill="url(#puddleBloom)"/>
+
+    <!-- Rippled reflection of the glowing harp in the puddle -->
+    <g>
+      <path d="M174 404 C180 434 198 462 238 470 C282 478 326 452 344 406 L320 406 C304 438 274 454 244 450 C214 446 198 426 192 404 Z" fill="url(#reflectHarp)" opacity="0.72"/>
+      <!-- Water shimmer ripples cutting horizontally across the reflection -->
+      <line x1="164" y1="418" x2="348" y2="418" stroke="#fff0b8" stroke-width="2.6" stroke-linecap="round" opacity="0.54"/>
+      <line x1="186" y1="432" x2="328" y2="432" stroke="#ffd878" stroke-width="2.1" stroke-linecap="round" opacity="0.40"/>
+      <line x1="208" y1="446" x2="306" y2="446" stroke="#f0ab3c" stroke-width="1.8" stroke-linecap="round" opacity="0.28"/>
+      <line x1="228" y1="460" x2="284" y2="460" stroke="#d88a24" stroke-width="1.5" stroke-linecap="round" opacity="0.20"/>
+      <ellipse cx="256" cy="404" rx="134" ry="12" fill="none" stroke="#ffe599" stroke-width="2" opacity="0.42"/>
+      <ellipse cx="256" cy="406" rx="174" ry="19" fill="none" stroke="#9ec4ff" stroke-width="1.3" opacity="0.20"/>
+    </g>
+
+    <!-- Soft radiant bloom behind the harp (zero hard strokes!) -->
+    <ellipse cx="254" cy="248" rx="218" ry="205" fill="url(#goldBloomWide)"/>
+    <ellipse cx="252" cy="252" rx="132" ry="138" fill="url(#goldBloomMid)"/>
+
+    <!-- ==================== LUXURY GLOWING GOLDEN HARP ==================== -->
+    <g id="harp">
+      <!-- 1. Seven luminous harp strings (anchored deep inside neck & soundboard so zero gaps!) -->
+      <g stroke-linecap="round">
+        <!-- Soft golden glow under strings -->
+        <g stroke="#ffd970" stroke-width="6" opacity="0.30">
+          <line x1="194" y1="80" x2="194" y2="392"/>
+          <line x1="214" y1="82" x2="214" y2="386"/>
+          <line x1="234" y1="98" x2="234" y2="368"/>
+          <line x1="254" y1="118" x2="254" y2="344"/>
+          <line x1="274" y1="136" x2="274" y2="316"/>
+          <line x1="294" y1="145" x2="294" y2="284"/>
+          <line x1="314" y1="144" x2="314" y2="246"/>
+        </g>
+        <!-- Crisp white-gold string cores -->
+        <g stroke="url(#stringLit)" stroke-width="2.8">
+          <line x1="194" y1="80" x2="194" y2="392"/>
+          <line x1="214" y1="82" x2="214" y2="386"/>
+          <line x1="234" y1="98" x2="234" y2="368"/>
+          <line x1="254" y1="118" x2="254" y2="344"/>
+          <line x1="274" y1="136" x2="274" y2="316"/>
+          <line x1="294" y1="145" x2="294" y2="284"/>
+          <line x1="314" y1="144" x2="314" y2="246"/>
+        </g>
+      </g>
+
+      <!-- 2. Tapered sculpted soundboard (right curving resonance chamber with 3D facet) -->
+      <!-- Outer bronze-gold resonant body -->
+      <path d="M348 118 C368 152 356 232 324 302 C296 360 264 388 238 400 L198 394 C236 370 278 318 308 248 C328 200 338 156 336 124 Z" fill="url(#goldBoxOuter)"/>
+      <!-- Illuminated inner soundboard face -->
+      <path d="M340 124 C346 164 334 220 308 278 C280 338 244 378 212 394 L198 394 C234 370 274 318 304 248 C324 202 334 158 334 126 Z" fill="url(#goldBoxFace)"/>
+      <!-- Specular rim line along inner soundboard -->
+      <path d="M336 130 C332 168 318 220 294 274 C268 332 236 372 206 391" fill="none" stroke="#fffdf0" stroke-width="3.2" stroke-linecap="round" opacity="0.88"/>
+
+      <!-- 3. Graceful sculpted forepillar (left curved column) -->
+      <path d="M168 396 C146 312 140 212 154 114 C159 80 182 62 204 72 L196 92 C182 88 174 98 171 120 C158 212 166 308 188 394 Z" fill="url(#goldPillar)"/>
+      <!-- Fine specular edge down the forepillar -->
+      <path d="M174 388 C154 308 148 212 161 118 C165 92 178 78 194 78" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity="0.85"/>
+      <!-- Carved classical gold rings on the forepillar -->
+      <path d="M148 144 Q163 149 175 144" fill="none" stroke="#fff4c4" stroke-width="5" stroke-linecap="round"/>
+      <path d="M148 151 Q163 156 174 151" fill="none" stroke="#9e5814" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+      <path d="M159 362 Q174 367 187 361" fill="none" stroke="#ffe79e" stroke-width="5" stroke-linecap="round"/>
+      <path d="M160 369 Q175 374 188 368" fill="none" stroke="#8c4a0d" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+
+      <!-- 4. Classical S-curve harmonic neck & spiral scroll crown -->
+      <path d="M176 92 C188 64 214 66 234 90 C258 118 278 146 310 146 C338 146 356 124 352 100 C348 80 328 76 320 92 C315 102 324 112 334 107"
+            fill="none" stroke="url(#goldNeck)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Bright top highlight running along the S-curve neck -->
+      <path d="M180 86 C192 67 212 70 230 92 C254 120 276 146 310 146 C335 146 351 126 349 102"
+            fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" opacity="0.86"/>
+      <!-- Tiny tuning pin beads inlaid cleanly along the golden neck -->
+      <g fill="#fffbe6" stroke="#9c5510" stroke-width="1.1">
+        <circle cx="194" cy="79" r="3.4"/>
+        <circle cx="214" cy="81" r="3.4"/>
+        <circle cx="234" cy="96" r="3.4"/>
+        <circle cx="254" cy="118" r="3.4"/>
+        <circle cx="274" cy="135" r="3.4"/>
+        <circle cx="294" cy="144" r="3.4"/>
+        <circle cx="314" cy="145" r="3.4"/>
+      </g>
+
+      <!-- 5. Refined stepped classical pedestal base -->
+      <!-- Upper collar -->
+      <path d="M162 390 L246 390 L254 398 L154 398 Z" fill="url(#goldPedestal)"/>
+      <!-- Lower flared foot -->
+      <path d="M148 398 L262 398 L272 408 C272 411 268 413 262 413 L148 413 C142 413 138 411 138 408 Z" fill="url(#goldPedestal)"/>
+      <line x1="158" y1="393" x2="244" y2="393" stroke="#fffef2" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+      <line x1="148" y1="401" x2="260" y2="401" stroke="#fff4c4" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>
+
+      <!-- 6. Luminous starlight glints & floating golden stardust -->
+      <circle cx="188" cy="78" r="24" fill="url(#crownBloom)"/>
+      <path d="M188 58 L191.5 74.5 L208 78 L191.5 81.5 L188 98 L184.5 81.5 L168 78 L184.5 74.5 Z" fill="#ffffff" opacity="0.96"/>
+      <circle cx="344" cy="104" r="18" fill="url(#crownBloom)" opacity="0.8"/>
+      <path d="M344 90 L346.5 101.5 L358 104 L346.5 106.5 L344 118 L341.5 106.5 L330 104 L341.5 101.5 Z" fill="#fff9d6" opacity="0.9"/>
+
+      <g fill="#fff8d6">
+        <circle cx="126" cy="196" r="3.2" opacity="0.76"/>
+        <circle cx="250" cy="64" r="2.6" opacity="0.68"/>
+        <circle cx="386" cy="186" r="3.4" opacity="0.74"/>
+        <circle cx="356" cy="296" r="2.6" opacity="0.62"/>
+        <circle cx="136" cy="326" r="2.4" opacity="0.58"/>
+        <circle cx="292" cy="196" r="2.2" opacity="0.82"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Refined thin double gilded border -->
+  <rect x="14" y="14" width="484" height="484" rx="108" fill="none" stroke="url(#frameRim)" stroke-width="7.5"/>
+  <rect x="22" y="22" width="468" height="468" rx="100" fill="none" stroke="#fff3c4" stroke-width="1.4" opacity="0.34"/>
+</svg>
