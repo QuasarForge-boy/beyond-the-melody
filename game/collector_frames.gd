@@ -41,6 +41,12 @@ func session():
 		get_tree().quit(1)
 		return
 	seed(424)
+	if OS.get_cmdline_user_args().has("--act4-only"):
+		g.cut=0.
+		s.turn_home()
+		await act4_frames()
+		g.finish()
+		return
 	g.age=7.
 	await shot("menu")
 	s.open("lore")
@@ -187,6 +193,7 @@ func session():
 	await act1_frames()
 	await act2_frames()
 	await act3_frames()
+	await act4_frames()
 	print("COLLECTOR FRAMES ",counts)
 	g.finish()
 
@@ -276,4 +283,34 @@ func act3_frames():
 		await get_tree().process_frame
 	if counts!=before+9 or !s.act3_done or !s.home() or s.mode!="":
 		push_error("Act III capture incomplete")
+		get_tree().quit(1)
+
+func act4_frames():
+	if g.locale!="zh_CN":s.toggle()
+	s.key(KEY_G)
+	s.key(KEY_4)
+	var a=s.act4
+	var before=counts
+	# Each key designates one player-held page or musical beat.
+	var pages={
+		"aria:1":"aria", "choir:2":"stand", "dusk:3":"dusk",
+		"alley:1":"alley", "guardianChoice:0":"guardian",
+		"rescue:1":"rescue", "obelisk:4":"discord",
+		"noon:1":"frost", "requiem:2":"thaw", "requiem:3":"slip",
+		"wedding:1":"wedding", "station:3":"station", "hearth:2":"hearth"
+	}
+	for step in 132:
+		if s.mode!="act4":break
+		var id=a.part+":"+str(a.note if a.playing() else a.line)
+		if pages.has(id):await shot("act4-"+pages[id]+"-zh",76 if a.hearth() else 29 if a.playing() else 51)
+		if id in ["guardianChoice:0","obelisk:4","weddingChoice:0","finale:1"]:
+			s.key(KEY_F2)
+			await shot("act4-"+a.part+"-en",7)
+			s.key(KEY_F2)
+		if a.choosing():s.key(KEY_2)
+		elif a.playing():s.key(KEY_1+a.phrase()[a.note])
+		else:s.key(KEY_SPACE)
+		await get_tree().process_frame
+	if counts!=before+pages.size()+4 or !s.act4_done or !s.home() or s.mode!="":
+		push_error("Act IV capture incomplete")
 		get_tree().quit(1)

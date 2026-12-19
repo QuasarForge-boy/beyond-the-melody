@@ -10,6 +10,7 @@ uniform vec4 lamp = vec4(0.,0.,0.,0.); // world xy, radiance, actor facing
 uniform vec4 weather = vec4(0.); // rain, frost, atmospheric distance, lyre
 uniform vec2 instrument = vec2(0.);
 uniform bool shadow_pass = false;
+uniform float rime = 0.;
 varying vec4 pigment;
 varying vec2 on_stage;
 varying vec2 on_pony;
@@ -88,6 +89,18 @@ void fragment() {
 			lit += vec3(.474,.237,.046) * glow * weather.w * (.72 + gold);
 		}
 		lit = mix(lit,lit * vec3(.84,.975,1.08) + vec3(.047,.07,.089),cold*.8);
+		// Rime clings to raised pigment on the hood, withers at each warm note.
+		if (rime > .01) {
+			vec2 cell = floor(UV*vec2(284.,337.));
+			vec3 seed = fract(cell.xyx * vec3(.1031,.11369,.13787));
+			seed += dot(seed,seed.yzx+19.19);
+			float glint = fract((seed.x+seed.y)*seed.z);
+			float crest = smoothstep(.24,.9,skyrim) + .54*max(0.,1.-height*2.6);
+			float fabric = smoothstep(.04,.4,luma)*(1.-smoothstep(.41,.67,luma));
+			float flakes = fabric*smoothstep(.75,.99,glint);
+			float ice = smoothstep(.12,.94,rime)*(.66*crest+.85*flakes);
+			lit = mix(lit,vec3(.83,.958,1.),clamp(ice,0.,.85));
+		}
 		// Preserve the paper-white reflected points in the eyes.
 		lit = mix(lit,max(lit, rgb * vec3(.91,.96,1.)),smoothstep(.86,.998,luma));
 		lit = mix(lit,mix(vec3(.79,.553,.347),vec3(.17,.228,.413),wet),distance_haze*.29);

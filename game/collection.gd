@@ -28,6 +28,9 @@ var act2=preload("res://chapters/act2_tulips/act2_chapter.gd").new()
 var act3_done=false
 var act3_choices=[]
 var act3=preload("res://chapters/act3_comet/act3_chapter.gd").new()
+var act4_done=false
+var act4_choices=[]
+var act4=preload("res://chapters/act4_discord/act4_chapter.gd").new()
 var met=false
 var visit=false
 var writing=false
@@ -89,6 +92,8 @@ func load_progress(data):
 	act2_choices=choice_pair(data.get("act2_choices"))
 	act3_done=data.get("act3_done") is bool and data.act3_done
 	act3_choices=choice_pair(data.get("act3_choices"))
+	act4_done=data.get("act4_done") is bool and data.act4_done
+	act4_choices=choice_pair(data.get("act4_choices"))
 
 func choice_pair(pair):
 	if !(pair is Array) or pair.size()!=2:return []
@@ -121,7 +126,8 @@ func save():
 		file.store_string(JSON.stringify({"keeps":treasures,"paths":routes,"done":done,"met":met,"language":g.locale,
 			"act1_done":act1_done,"act1_choices":act1_choices,
 			"act2_done":act2_done,"act2_choices":act2_choices,
-			"act3_done":act3_done,"act3_choices":act3_choices}))
+			"act3_done":act3_done,"act3_choices":act3_choices,
+			"act4_done":act4_done,"act4_choices":act4_choices}))
 		file.close()
 func translate():
 	if mode=="secret":inscription()
@@ -231,6 +237,7 @@ func chapter():
 		"act1":return act1
 		"act2":return act2
 		"act3":return act3
+		"act4":return act4
 	return null
 
 func open_act1():
@@ -269,6 +276,19 @@ func leave_act3(completed):
 	if completed:
 		act3_done=true
 		act3_choices=act3.choices.duplicate()
+		save()
+	turn_home()
+
+func open_act4():
+	if !home() or !g.dlc.has_dlc("act4_discord") or mode not in ["","gallery"]:return
+	g.score.stop_piece()
+	open("act4")
+	act4.begin(g)
+
+func leave_act4(completed):
+	if completed:
+		act4_done=true
+		act4_choices=act4.choices.duplicate()
 		save()
 	turn_home()
 
@@ -539,6 +559,7 @@ func activate(i):
 		"act1":open_act1()
 		"act2":open_act2()
 		"act3":open_act3()
+		"act4":open_act4()
 		"keep":item=n;age=0.
 		"turn":
 			item=1-item
@@ -581,6 +602,9 @@ func key(k):
 		return true
 	if mode=="gallery" and k==KEY_2:
 		open_act2()
+		return true
+	if mode=="gallery" and k==KEY_4:
+		open_act4()
 		return true
 	if mode=="gallery" and k==KEY_3:
 		open_act3()

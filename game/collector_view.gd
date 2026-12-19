@@ -47,18 +47,18 @@ func items(s):
 		"free":
 			var label=d.guideOff if s.guide<0 else d.tracks[s.guide]
 			return [link(311,1005,495,d.lampRoom if s.setting==0 else d.cottageRoom,"seat"),link(1702,1005,342,d.closePanel,"back"),link(1337,74,660,"Q    ·    "+label,"guide")]
-		"rain","act1","act2","act3":return []
+		"rain","act1","act2","act3","act4":return []
 	list.append(link(960,1008,680,d.closePanel,"back"))
-	# Append after Back. Future acts can share two columns without moving the quotes.
+	# Append after Back. Five rows fit below the archive, including the reserved finale row.
 	if s.mode=="gallery":
-		var ids=["act1_hearth","act2_tulips","act3_comet"]
+		var ids=["act1_hearth","act2_tulips","act3_comet","act4_discord"]
 		for i in ids.size():
 			if !g.dlc.has_dlc(ids[i]):continue
 			var manifest=g.dlc.mounted_dlcs[ids[i]]
 			var title=manifest.title_zh if g.locale=="zh_CN" else manifest.title_en
 			var cmd="act"+str(i+1)
 			var label=str(i+1)+"   ·   "+title+("    ✓" if s.get(cmd+"_done") else "")
-			list.append(link(1328,672+i*50,588,label,cmd,0,46))
+			list.append(link(1328,662+i*42,588,label,cmd,0,40))
 	return list
 func fit(g,c,text,pos,w,f,sz,color,align=HORIZONTAL_ALIGNMENT_CENTER):
 	var px=sz
@@ -118,7 +118,7 @@ func links(s,c):
 		else:
 			var compact=s.mode=="gallery" and r.size.x<300
 			var width=r.size.x-(42. if compact else 70.) if s.mode=="gallery" else r.size.x-32.
-			fit(g,c,text,p+Vector2(0,9 if compact else 11),width,g.italic,27 if compact else 33 if s.mode=="gallery" else 36,RED if active else INK)
+			fit(g,c,text,p+Vector2(0,9 if compact else 11),width,g.italic,27 if compact else 29 if s.mode=="gallery" else 36,RED if active else INK)
 			for j in [-1.,1.]:ornament(c,p+Vector2(j*(r.size.x*.45),0),RED,9. if active else 4.)
 func ambience_hint(d,setting,season):
 	return d.scenes[setting]+"   ·   "+d.seasons[season]+"   ·   "+d.ambHint

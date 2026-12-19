@@ -38,7 +38,8 @@ func dual(a,b):
 				"Morning Dew":"晨露","Pinkie Pie":"萍琪派","Bon Bon":"糖糖",
 				"Dr. Alabaster Comet Hoof":"雪石膏·彗星蹄博士","Granite Shuffle":"花岗岩·曳步",
 				"Fluttershy":"小蝶","Octavia":"奥克塔维娅","Melodia":"梅洛蒂娅",
-				"J.R. Bard":"巴德先生","Vinyl Scratch":"黑胶"}
+				"J.R. Bard":"巴德先生","Vinyl Scratch":"黑胶","Princess Aria":"阿丽娅公主","Discord":"无序",
+				"Sweetie Belle":"甜贝儿","Rumble":"轰隆","Wind Whistler":"风哨子"}
 			if cast.get(a.get_slice("|",0))!=b.get_slice("|",0):return false
 	return true
 func run(checks):
@@ -274,6 +275,7 @@ func run(checks):
 	act1_checks()
 	act2_checks()
 	act3_checks()
+	act4_checks()
 	s.turn_home()
 	for suffix in ["",".bak"]:
 		DirAccess.remove_absolute(g.storehouse.file("collect")+suffix)
@@ -938,7 +940,11 @@ func act2_route(a,moon,tulip):
 
 func act3_checks():
 	s.turn_home()
-	g.dlc.scan_and_mount()
+	# Reconstruct the v3.2 installation for its exact registry and link assertions.
+	var current=g.dlc
+	g.dlc=preload("res://dlc_registry.gd").new()
+	for id in ["comet_cottage","act1_hearth","act2_tulips","act3_comet"]:
+		g.dlc.mount_manifest_dict(JSON.parse_string(FileAccess.get_file_as_string("res://dlc/"+id+"/manifest.json")))
 	var slots=g.dlc.list_chapters()
 	var ready=slots.filter(func(ch):return ch.installed and ch.playable)
 	verify(g.dlc.has_dlc("act3_comet") and slots.size()==6 and ready==slots.slice(0,4) and ready[3].id=="act3_comet","Act III installed and playable, four of six chapters ready")
@@ -1046,6 +1052,7 @@ func act3_checks():
 	g.standalone=false
 	DirAccess.remove_absolute(s.save_path)
 	s.save_path=original
+	g.dlc=current
 
 func act3_read(a,part):
 	for i in 40:
@@ -1123,3 +1130,189 @@ func act3_route(a,pair):
 	verify(a.last_page() and a.hearth(),"last page by the fire")
 	tap(KEY_SPACE)
 	verify(s.home() and s.mode=="" and s.act3_done and !g.lyra.visible and g.nocturne.active==-1 and a.view.aura==null and a.purr==null,"Act III returns to a clean desk")
+
+
+func act4_checks():
+	s.turn_home()
+	g.dlc.scan_and_mount()
+	var slots=g.dlc.list_chapters()
+	var ready=slots.filter(func(ch):return ch.installed and ch.playable)
+	verify(g.dlc.has_dlc("act4_discord") and slots.size()==6 and ready==slots.slice(0,5) and ready[4].id=="act4_discord" and !slots[5].playable,"Act IV is the fifth of six chapters")
+	var manifest=g.dlc.mounted_dlcs.act4_discord
+	verify(manifest.version=="1.0.0" and manifest.chapter_id==manifest.id and manifest.kind=="chapter","Act IV manifest identity")
+	var a=s.act4
+	for name in ["aria","discord","filly","escher_town","station","wedding","alley","dusk","hearth","iron"]:
+		var tex=load("res://art/act4/"+name+".png")
+		var sprite=name in ["aria","discord","filly"]
+		var valid=tex is Texture2D and tex.get_width()>=1024
+		if valid and sprite:
+			var pixels=tex.get_image()
+			valid=pixels.get_pixel(0,0).a<.01 and pixels.get_pixelv(pixels.get_size()/2).a>.9
+		elif valid:valid=tex.get_size()==Vector2(1920,1080)
+		verify(valid,"Act IV paint, size and alpha "+name)
+	verify(dual(a.books.en,a.books.zh_CN),"Act IV bilingual speaker and array parity")
+	verify(a.NOTES=={"choir":[0,4,2,3,1],"rescue":[1,3,2],"requiem":[2,1,4,0]},"Act IV musical phrases")
+	var words=JSON.stringify(a.books.zh_CN)
+	for term in ["天琴心弦","阿丽娅公主","遗忘领域","苍穹","无序","甜贝儿","轰隆","规板","风歌","深秋","剪剪","蛋糕太太","焦糖仔","风哨子","暮光闪闪","塞拉斯蒂娅公主","唤夜者","暮光安魂曲","夜之悲歌","彗星","方尖碑","市政厅"]:
+		verify(words.contains(term),"Act IV terminology "+term)
+	for lang in ["en","zh_CN"]:
+		if g.locale!=lang:tap(KEY_F2)
+		var d=a.books[lang]
+		var px=44 if lang=="zh_CN" else 40
+		for id in a.FLOW:
+			var valid=true
+			for entry in d[id]:
+				var bits=entry.split("|")
+				if !fits(bits[-1],g.roman if bits.size()>1 else g.italic,px,1410,159,53):valid=false
+				if bits.size()>1 and !fits(bits[0],g.small,32,536,48,48):valid=false
+				if id.ends_with("Choice") and !fits("1    ·    "+entry,g.italic,35,a.view.option(0,false).size.x-76,53,53):valid=false
+			verify(valid,"Act IV measured captions "+lang+" "+id)
+		var layout=fits(d.ui.keys,g.small,24,430,38,38)
+		for label in d.titles:
+			if !fits(("第四幕   /   " if lang=="zh_CN" else "Act IV   /   ")+label,g.italic,33,593,48,48):layout=false
+		for label in [d.ui.guide,d.ui.miss,d.ui.play]:
+			if !fits(label,g.italic,28,1740,44,44):layout=false
+		for label in d.rescue+[d.ui.choir,d.ui.requiem,d.ui.slip]:
+			if !fits(label+"     4 / 5",g.roman,39,1740,53,53):layout=false
+		verify(layout and fits(d.ui.replay,g.italic,27,280,42,42),"Act IV control and music bounds "+lang)
+		tap(KEY_G)
+		var links=s.reader.items(s)
+		var actions=links.map(func(link):return link[2])
+		verify(actions==["chapter","chapter","chapter","chapter","chapter","chapter","archive","room","back","act1","act2","act3","act4"],"Act IV stable gallery indices "+lang)
+		for i in [6,7,9,10,11,12]:
+			var r=links[i][0]
+			var clear=r.position.y>586 and r.end.y<855 and r.position.x>=1020 and r.end.x<=1640
+			for j in links.size():
+				if i!=j and r.intersects(links[j][0]):clear=false
+			var width=r.size.x-(42 if i<8 else 70)
+			verify(clear and s.point(r.get_center())==i and fits(links[i][1]+("    ✓" if i>8 else ""),g.italic,22,width,40,40),"Act IV gallery label & target "+lang+" "+str(i))
+		verify(links[6][0].position.y==links[7][0].position.y and links[12][0].end.y+42<855 and links[12][1].contains(manifest.title_zh if lang=="zh_CN" else manifest.title_en),"Act IV gallery leaves room for finale "+lang)
+		tap(KEY_ESCAPE)
+	for bad in [null,"01",[true,1],[1,1,0],[],[1],[2,1],[0,1.5],["0",0],{}]:
+		s.load_progress({"act4_done":1,"act4_choices":bad})
+		verify(!s.act4_done and s.act4_choices.is_empty(),"invalid Act IV data "+str(bad))
+	s.load_progress({"keeps":[0,3,6],"paths":[1,2],"met":true,"done":true,
+		"act1_done":true,"act1_choices":[1,0],"act2_done":true,"act2_choices":[0,0],"act3_done":true,"act3_choices":[0,1]})
+	verify(!s.act4_done and s.act4_choices.is_empty() and s.act3_done,"pre-3.3 profile opens at the desk")
+	var original=s.save_path
+	s.save_path=g.storehouse.prefix+"act4.json"
+	g.standalone=true
+	var bookmarks={}
+	g.stage="lane"
+	g.act=4
+	for slot in ["manual","return"]:
+		g.x+=170.
+		g.storehouse.write_slot(g,slot)
+		bookmarks[slot]=FileAccess.get_file_as_bytes(g.storehouse.file(slot))
+	g.stage="desk"
+	tap(KEY_G)
+	hit(12)
+	click(Vector2(880,540))
+	s.tick(180.)
+	tap(KEY_F2)
+	verify(s.chapter()==a and a.part=="descent" and a.line==1 and a.words(g.locale)==a.books.en.descent[1],"Act IV pointer entry and long hold across F2")
+	tap(KEY_ESCAPE)
+	click(a.view.option(1,true).get_center())
+	verify(s.home() and s.mode=="" and !s.act4_done and a.view.layers.is_empty(),"abandon Act IV before first choice")
+	for pair in [[0,0],[0,1],[1,0],[1,1]]:
+		act4_route(a,pair)
+		var saved=JSON.parse_string(FileAccess.get_file_as_string(s.save_path))
+		s.load_progress({})
+		s.load_progress(saved)
+		verify(s.act4_done and s.act4_choices==pair and saved.language==g.locale,"persist both Act IV decisions "+str(pair))
+		verify(s.act1_done and s.act2_done and s.act3_done and s.act1_choices==[1,0] and s.act2_choices==[0,0] and s.act3_choices==[0,1] and s.done and s.met and s.routes==[1,2] and s.treasures==[0,3,6],"Act IV leaves earlier routes and keepsakes intact "+str(pair))
+	tap(KEY_G)
+	verify(s.reader.items(s)[12][1].ends_with("✓"),"Act IV completion marked")
+	tap(KEY_ESCAPE)
+	s.open_act4()
+	verify(s.chapter()==a and a.part=="descent" and a.choices.is_empty(),"Act IV direct replay")
+	act4_read(a,"choir")
+	for n in a.NOTES.choir:tap(KEY_1+n)
+	act4_read(a,"guardianChoice")
+	tap(KEY_1)
+	tap(KEY_F2)
+	tap(KEY_ESCAPE)
+	tap(KEY_2)
+	s.load_progress(JSON.parse_string(FileAccess.get_file_as_string(s.save_path)))
+	verify(s.home() and s.mode=="" and s.act4_done and s.act4_choices==[1,1],"Act IV exit during replay preserves last completed pair")
+	for slot in bookmarks:
+		var path=g.storehouse.file(slot)
+		verify(!bookmarks[slot].is_empty() and FileAccess.get_file_as_bytes(path)==bookmarks[slot] and !FileAccess.file_exists(path+".bak"),"Act IV bookmark byte identity "+slot)
+		DirAccess.remove_absolute(path)
+	g.standalone=false
+	DirAccess.remove_absolute(s.save_path)
+	s.save_path=original
+
+func act4_read(a,goal):
+	for i in 50:
+		if s.mode!="act4" or a.part==goal or a.choosing() or a.playing():break
+		tap(KEY_SPACE)
+	s.tick(.02)
+	verify(s.mode=="act4" and a.part==goal,"Act IV read to "+goal)
+
+func act4_play(a,method):
+	var id=a.part
+	var notes=a.phrase()
+	g.lyra._process(.02)
+	verify(g.lyra.current.rig is Skeleton2D and g.lyra.playing==(id!="rescue"),"Act IV registered Lyra pose "+id)
+	for i in notes.size():
+		var n=notes[i]
+		tap(KEY_1+(n+1)%5)
+		verify(a.part==id and a.note==i and a.missed>0.,"Act IV rejects wrong note "+id+str(i))
+		s.tick(90.)
+		tap(KEY_F2)
+		var drum=g.score.drum
+		if i%2:click(a.view.REPLAY.get_center())
+		else:tap(KEY_R)
+		verify(a.part==id and a.note==i and g.score.drum==drum+1 and a.ringing==1.,"Act IV explicit replay across F2 "+id+str(i))
+		tap(KEY_ESCAPE)
+		var t=a.clock
+		s.tick(30.)
+		if i%2:click(a.view.option(0,true).get_center())
+		else:tap(KEY_ESCAPE)
+		verify(!a.paused and a.clock==t and a.note==i,"Act IV paused beat "+id+str(i))
+		if id=="rescue" and method==0:tap(KEY_SPACE)
+		elif id=="rescue" and method==1:click(Vector2(921,511))
+		elif method==2:click(a.view.string_box(n).get_center())
+		elif method==3:tap(a.KEYS[n])
+		else:tap(KEY_1+n)
+		s.tick(.24)
+		var arrived=a.part==a.FLOW[a.FLOW.find(id)+1] if i+1==notes.size() else a.part==id and a.note==i+1
+		verify(arrived,"Act IV correct beat "+id+str(i))
+		if id=="requiem":
+			if i<2:verify(g.nocturne.active==7 and a.warmth>.8 and a.frost<.7,"Requiem briefly restores warmth")
+			else:verify(g.nocturne.active==-1 and a.frost>.83 and a.warmth==0.,"Requiem loses its grip")
+
+func act4_route(a,pair):
+	tap(KEY_G)
+	tap(KEY_4)
+	var method=pair[0]*2+pair[1]
+	verify(s.chapter()==a and a.place==0 and a.choices==[],"G then 4 opens the descent "+str(pair))
+	act4_read(a,"choir")
+	verify(a.view.aria.visible and a.view.mist.visible and a.view.iron.visible,"Aria above rust and water")
+	act4_play(a,method)
+	act4_read(a,"guardianChoice")
+	click(a.view.option(pair[0],false).get_center())
+	verify(a.part=="summons" and a.words(g.locale)==a.books[g.locale].summons[pair[0]],"window decision")
+	act4_read(a,"rescue")
+	verify(a.place==2 and a.view.chaos.visible and a.view.filly.visible,"storm rescue awaits input")
+	act4_play(a,method)
+	verify(a.part=="obelisk" and a.view.host.visible,"debate beside the obelisk")
+	act4_read(a,"requiem")
+	act4_play(a,method)
+	act4_read(a,"weddingChoice")
+	tap(KEY_1+pair[1])
+	verify(a.part=="blessing" and a.words(g.locale)==a.books[g.locale].blessing[pair[1]],"wedding decision")
+	act4_read(a,"station")
+	verify(a.place==4 and a.view.steam.visible,"steam platform")
+	act4_read(a,"guardianEcho")
+	verify(a.cat.state=="nuzzle" and a.view.kitten.visible and a.purr.playing and a.words(g.locale)==a.books[g.locale].guardianEcho[pair[0]],"Comet and the guardian echo")
+	tap(KEY_ESCAPE)
+	s.tick(12.)
+	verify(a.purr.stream_paused and a.paused and a.part=="guardianEcho","Act IV pause silences the hearth")
+	tap(KEY_ESCAPE)
+	tap(KEY_SPACE)
+	verify(a.words(g.locale)==a.books[g.locale].weddingEcho[pair[1]],"wedding echo under the letter")
+	act4_read(a,"finale")
+	for i in a.books.en.finale.size():tap(KEY_SPACE)
+	verify(s.home() and s.mode=="" and !g.lyra.visible and g.nocturne.active==-1 and a.purr==null and a.view.layers.is_empty(),"Act IV clean return to desk")

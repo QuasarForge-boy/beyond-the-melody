@@ -1,0 +1,144 @@
+{
+  "titles": [
+    "The second descent",
+    "A light in the alley",
+    "Beloved chaos",
+    "What remains",
+    "Four missing days"
+  ],
+  "ui": {
+    "keys": "F2   ·   中文      Esc   ·   Pause",
+    "pause": "A rest in the score",
+    "menu": [
+      "Resume",
+      "Return to the desk"
+    ],
+    "home": "Back to the desk",
+    "play": "Pluck the gold string    ·    1–5  /  A S D F G  /  Click",
+    "miss": "Listen for the gold string. Take as long as you need.",
+    "replay": "R    Hear again",
+    "guide": "Space or click to lead her across, or pluck the gold string.",
+    "choir": "Hold your own note",
+    "requiem": "Twilight Requiem",
+    "rescue": "Shelter from the storm",
+    "slip": "The colour slips away…"
+  },
+  "descent": [
+    "The first time, the dark had taken me by surprise. This time I counted each step down.",
+    "Four Sound Stones. Four green seams of light that met above my head. I finished the Elegy of Night.",
+    "The last chord of the seventh movement hardened under my hooves. Rust came off the iron in flakes.",
+    "I counted until I heard a flake touch the water. In the Firmament, even a little sound had a long way to fall."
+  ],
+  "aria": [
+    "Princess Aria stood in the green mist. There was a place worn smooth in the iron where she kept one hoof.",
+    "Princess Aria|You came back.",
+    "Lyra Heartstrings|You sound surprised.",
+    "Princess Aria|Usually it is only my voice that comes back.",
+    "A thousand throats took up her note. The choir of the realm of oblivion had left a space for me.",
+    "For one awful, lovely moment I knew exactly where I belonged."
+  ],
+  "choir": [
+    "Find a different ending."
+  ],
+  "refusal": [
+    "Lyra Heartstrings|No! I will NOT sing your song! I will never become nothing!",
+    "The shield rang like struck glass. As the iron gave way, I saw her lips still shaping the note I had refused."
+  ],
+  "dusk": [
+    "At dusk two little voices were trying to sing the same line of a skipping song. One kept getting ahead.",
+    "Sweetie Belle|Rumble, wait for me at the long bit!",
+    "Rumble|I am waiting. Look, I’ve still got this much breath.",
+    "He puffed out both cheeks. Sweetie Belle laughed so hard they had to begin again.",
+    "I stayed for three more beginnings."
+  ],
+  "alley": [
+    "At T-Square’s house the little square of lamplight on the paving shook. I stopped.",
+    "A crash. Then a small voice trying to calm an even smaller one. Wind Song drew Autumn behind her.",
+    "I knew that window. I had walked Snips home past it a dozen times.",
+    "I wiped my face on my sleeve. They would forget who had knocked. The police could still hear a knock."
+  ],
+  "guardianChoice": [
+    "Bolt like emerald lightning through the night streets and hammer on the police station door",
+    "Pluck one soft steadying chord beneath the sill before sprinting to summon the guards"
+  ],
+  "summons": [
+    "I hit the door so hard the bell came off. A constable caught it.",
+    "I gave them a chord they could breathe to. Then I ran until I tasted iron."
+  ],
+  "safe": [
+    "Lyra Heartstrings|T-Square’s house. Two children. Follow me. Please.",
+    "This time I stayed ahead of the lanterns, calling the address at every turn.",
+    "At dawn a constable brought Wind Song and Autumn out together, each in a blanket. Four small ears poked out."
+  ],
+  "storm": [
+    "A raindrop slid up my nose. I looked up in time to see Town Hall swing by, steeple first.",
+    "A little unicorn was stranded in the street. Every time she tried to cross, the bridge went somewhere else.",
+    "Lyra Heartstrings|Watch my hoof. We’ll do this in three little steps."
+  ],
+  "rescue": [
+    "One step to the kerb",
+    "Under the hanging roof",
+    "Into the shelter of the arch"
+  ],
+  "obelisk": [
+    "She made it under the arch. Beside the stone obelisk somebody applauded into an unplugged microphone.",
+    "Discord wore crimson tails and a pair of crooked shades. He tapped the grille. The thunder obliged.",
+    "Discord|You moved a perfectly good little pony out of a perfectly good storm. Quite the meddler!",
+    "Lyra Heartstrings|You turned the whole town upside down just to see what would happen.",
+    "Discord|The pursuit of order and the pursuit of chaos are one and the same… merely pointed in opposite directions!",
+    "He offered me the microphone. Rain drummed on the silver mesh.",
+    "Lyra Heartstrings|Ask her which way she wanted to go."
+  ],
+  "noon": [
+    "Fifteen months. At noon the brass latch on the bakery door was too hot to touch.",
+    "Mrs. Cake put a cold cloth on it. I watched a fringe of frost grow along my sleeve.",
+    "I had played Twilight Requiem ten times since the hour struck. What colour was the cloth?"
+  ],
+  "requiem": [
+    "Reach for the colour."
+  ],
+  "listen": [
+    "Blue. For two notes it was blue.",
+    "Twilight Sparkle|I can stay. Where would you like to start?",
+    "Lyra Heartstrings|Someone has to listen… Even if I lose you halfway through a sentence.",
+    "I told Twilight about a little girl who had held her breath until she reached the bridge."
+  ],
+  "wedding": [
+    "On their wedding night Caramel and Wind Whistler stood in the lantern light of Town Hall.",
+    "They divided a slice of cake with great care. Both halves had the sugar rose.",
+    "Wind Whistler|Caramel, you’ve got icing on your ear.",
+    "He turned the wrong ear towards her. I knew him well enough to know he’d done it on purpose."
+  ],
+  "weddingChoice": [
+    "Pull the grey hoodie sleeves tight and applaud softly from the autumn shadows",
+    "Pluck half an unheard wedding waltz so the breeze carries it into Town Hall"
+  ],
+  "blessing": [
+    "My cuffs caught every sound. My hooves kept clapping anyway.",
+    "The breeze found an open window. A loose ribbon on the cake stand stirred in time."
+  ],
+  "station": [
+    "The next thing I heard was a train braking. Through my earmuffs it sounded very far away.",
+    "A grey-maned amber critic stepped down through the steam. A crimson-maned filly followed, minding her camera.",
+    "I had come to meet that train on Sunday. The porter was changing the board for Friday morning.",
+    "Lyra Heartstrings|Thursday? It’s Thursday already?",
+    "Four days gone. Princess Celestia would be here soon. I couldn’t trust myself to remember when."
+  ],
+  "hearth": [
+    "I pinned the royal letter where I would see it when I woke. The pin went in crooked.",
+    "Comet opened his amber eyes. A stranger was holding Nightbringer beside his fire.",
+    "He tucked his paws under him and began to purr."
+  ],
+  "guardianEcho": [
+    "I could still feel the police station door against my hoof.",
+    "Under his purr I found the chord I’d played beneath the sill."
+  ],
+  "weddingEcho": [
+    "I rolled back my cuffs. This time I wanted to hear both hooves meet.",
+    "I let him have the other half of the waltz."
+  ],
+  "finale": [
+    "There was no counting the days I had left. I could count the steps to the door.",
+    "Lyra Heartstrings|Tomorrow I’ll ask her. Even if I have to start again at every step."
+  ]
+}
