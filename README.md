@@ -1,6 +1,6 @@
 # Beyond the Melody
 
-<sub>《旋律之后》· Interactive Visual Journal &amp; Lyre Anthology · v3.1.0</sub>
+<sub>《旋律之后》· Interactive Visual Journal &amp; Lyre Anthology · v3.2.0</sub>
 
 > *“雨落小马镇：一盏修好的桥灯、几页留给明早的墨迹，和一段停留在风里的琴声。”*<br>
 > *“One rainy evening in Ponyville: a mended bridge lamp, a few pages kept for tomorrow morning, and a melody left lingering in the wind.”*
@@ -26,11 +26,23 @@ An unofficial bilingual interactive visual journal inspired by **shortskirtsande
 
 ## Download & Play / 下载与游玩
 
-Find published Windows builds and the trailer on [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest). Choose v3.1.0 or later for Act II. Extract the entire Windows download and run `Beyond the Melody.exe` beside its `.pck` file.
+Find published Windows builds and the trailer on [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest). Choose v3.2.0 or later for Act III. Extract the entire Windows download and run `Beyond the Melody.exe` beside its `.pck` file.
 
-在 [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest) 查看已发布的 Windows 版本和预告片。第二幕从 v3.1.0 起收录。完整解压后，保留同目录下的 `.pck` 文件，运行 `Beyond the Melody.exe`。
+在 [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest) 查看已发布的 Windows 版本和预告片。第三幕从 v3.2.0 起收录。完整解压后，保留同目录下的 `.pck` 文件，运行 `Beyond the Melody.exe`。
 
 ---
+
+## Act III · Stone and Comet / 第三幕 · 石之音与彗星
+
+Press **G** then **3** at the cottage desk, or choose Act III on the right page of the Memory Gallery. A letter from the Royal Lunar Archive opens a story spanning a thousand years. Sit with Granite Shuffle, bring a kitten home, then take a handful of broken phrases to four musicians.
+
+在木屋书桌前按 **G** 再按 **3**，或点选记忆回廊右页的第三幕。一封皇家月之档案馆的旧信，牵出跨越千年的故事。陪花岗岩·曳步坐一会儿，接小猫彗星回家，再带着残缺的旋律去听四位乐手的回答。
+
+- **Twilight Requiem / 暮光安魂曲** — Follow the gold string to steady four lines of ink. Use **1–5**, **A S D F G** or a click. **R** repeats the cue. / 循着金弦，用数字键、字母键或鼠标稳住四行墨迹。按 **R** 可重听提示音。
+- **Comet / 彗星** — Press **C**, **Space** or click Comet once for each of two encounters by the hearth. / 在炉边按 **C**、**空格** 或点击彗星，陪他眨眨眼，再等他凑近。
+- **Half-Moon’s Echo / 半月影的回响曲** — Each of five notes adds a ring of writing. There’s no time limit, and a missed note leaves your progress intact. / 五个音符各织成一圈发光的字迹。没有时限，弹错也能接着弹。
+
+Turn pages with **Space** or a click. Choose with **1** or **2** or click a line. Both decisions return in the last pages. / **空格** 或点击翻页。按 **1**、**2** 或点击选项作答，两次选择都会在结尾得到回应。
 
 ## Act II · Twenty Tulips / 第二幕 · 二十朵郁金香
 
@@ -42,9 +54,9 @@ Press **G** then **2** at the desk, or open Act II on the right page of the Memo
 - In **Sonata of Darkness**, the picture goes dark at the third cue. Follow the glints or press **R** to hear the next note. Use **1–5**, **A S D F G** or click a string. The last note restores sight. / 《黑暗奏鸣曲》第三音起，画面暂时变黑。循着弦光或按 **R** 重听，用 **1–5**、**A S D F G** 或点击拨弦，奏完即复明。
 - Play **Elegy of Night** under the four Sound Stones’ shield. Your choices in the corridor and at the vase follow you back to Sugarcube Corner. / 在四颗音石的护盾下弹奏《夜之悲歌》。回廊里和花瓶前的两次选择，会在方糖角落得到回应。
 
-**F2** switches languages in place. **Esc** pauses or returns you to the desk. Each act keeps its own latest completed choices in `collection.json`. Leaving early preserves both acts’ results and both prologue bookmarks.
+**F2** switches languages in place. **Esc** pauses or returns you to the desk. Each act keeps its own latest completed choices in `collection.json`. Leaving early preserves each act’s results and both prologue bookmarks.
 
-按 **F2** 原地切换语言，按 **Esc** 暂停或选择返回木屋。两幕各自保存最近一次通关时的选择。中途离开会保留两幕的通关记录和序章的两枚书签。
+按 **F2** 原地切换语言，按 **Esc** 暂停或选择返回木屋。三幕各自保存最近一次通关时的选择。中途离开会保留三幕的通关记录和序章的两枚书签。
 
 ## Act I · Hearth & Snow / 第一幕 · 风雪与壁炉
 
@@ -67,9 +79,9 @@ The icon shows a six-string hand-lyre above rainlit stone. The story instrument 
 - **Emotion–Temperature–Memory Coupling & Narrative Bible** — Warm light, kindness, and music measurably slow memory erosion while rain and frost heighten it; the Memory Gallery pairs every chapter with verbatim *Background Pony* epigraphs (`docs/NARRATIVE_BIBLE.md`), and Free Lyre play-along emits warm hearth embers or gentle bridge snow motes.
 - **8 Original Synthesized Melodies & Free Lyre Mode** — Complete interactive **Folio / 手抄乐谱集** and **Soundtrack Room / 原声聆听室** with synchronized visual score playback, plus an 8-string **Free Lyre / 自由弹奏** mode (`1–8` or `A–K`) at both the cottage desk and rain-lit bridge.
 - **7 Keepsakes, Secret Letter & Memory Gallery** — Explore hidden fandom Easter eggs across Ponyville to unseal Lyra's hidden letter to the reader, revisit chapters without touching your story bookmark, and track all branching choices.
-- **Comet’s Rainy Cottage / 彗星的雨夜小屋** — The included companion expansion brings a kitten to the cottage desk in Ambience and Free Lyre. When Comet wakes, she studies you for a moment before leaning in for a rub. Watch her chase a spark as you play. Ambience cycles through Autumn Rain, Snowy Hearth and Morning Mist.
+- **Comet’s Rainy Cottage / 彗星的雨夜小屋** — The included companion expansion brings a kitten to the cottage desk in Ambience and Free Lyre. When Comet wakes, he studies you for a moment before leaning in for a rub. Watch him chase a spark as you play. Ambience cycles through Autumn Rain, Snowy Hearth and Morning Mist.
 - **Nocturne of the Firmament / 苍穹之夜曲** — Preview ten visual motifs, from a pulse of amber light to the first glow of dawn. Completing an eight-note guided phrase in Free Lyre calls up the motif paired with that recording.
-- **Player-Paced Storytelling** — Allow around 16–17 minutes for the prologue. All three stories wait for you to turn the page.
+- **Player-Paced Storytelling** — Allow around 16–17 minutes for the prologue. All four stories wait for you to turn the page.
 
 ---
 
@@ -104,9 +116,9 @@ Saves and collector progress are stored locally under `%APPDATA%\Beyond the Melo
 
 ### Chapters and expansion packs / 篇章与扩展
 
-Story & Lore shows **3 / 6** playable chapters. The prologue *A Little Light*, Act I *Hearth & Snow* and Act II *Twenty Tulips* are included. The six numbered memory visits still open scenes from the prologue.
+Story & Lore shows **4 / 6** playable chapters. The prologue *A Little Light*, Act I *Hearth & Snow*, Act II *Twenty Tulips* and Act III *Stone and Comet* are included. The six numbered memory visits still open scenes from the prologue.
 
-剧情介绍页显示 **3 / 6** 篇章就绪，含序章《一点微光》、第一幕《风雪与壁炉》和第二幕《二十朵郁金香》。记忆回廊左页的六个入口仍可重温序章片段，右页可开启第一幕和第二幕。
+剧情介绍页显示 **4 / 6** 篇章就绪，含序章《一点微光》、第一幕《风雪与壁炉》、第二幕《二十朵郁金香》和第三幕《石之音与彗星》。记忆回廊左页的六个入口仍可重温序章片段，右页可开启第一至三幕。
 
 The game scans `dlc/` beside the Windows executable and `%APPDATA%\Beyond the Melody\dlc\` on startup. Each add-on pack supplies `res://dlc/<id>/manifest.json`. The included companion needs no separate download. Pack files cannot replace existing game resources.
 
@@ -125,7 +137,7 @@ godot --headless --path game -- --check
 godot --headless --path game --fixed-fps 30 -- --rehearse --story=en --choices=000
 godot --headless --path game --fixed-fps 30 -- --rehearse --story=zh_CN --choices=111
 
-# 4. Capture collector, Act I and Act II frames at 1080p plus both icon sizes in proof/collector/
+# 4. Capture the gallery and Acts I–III at 1080p plus both icon sizes in proof/collector/
 godot --path game --fixed-fps 60 -- --collector-frames
 
 # 5. Launch the game in Godot
@@ -140,6 +152,7 @@ godot --path game
 - `Development.md` — Engineering, art review, and benchmark notes.
 - `game/chapters/act1_hearth/` — Bilingual story, chapter controller, painter and flame shader. The bundled manifest lives in `game/dlc/act1_hearth/`.
 - `game/chapters/act2_tulips/` — Bilingual story, chapter controller, painter and shaders for the blooms and the Firmament. See `game/dlc/act2_tulips/` for the manifest.
+- `game/chapters/act3_comet/` — Bilingual chapters XI–XIV, controller, illustrated scenes, ink and mist shaders. The manifest lives in `game/dlc/act3_comet/`.
 
 ---
 
@@ -166,8 +179,8 @@ Ben, Samrose, RazgrizS57, Demetrius, Melodia
 
 ### Production · 制作说明
 
-Beyond the Melody is an independent, non-commercial fan work, unaffiliated with Hasbro or the original author. The prologue and synthesized lyre score are original. Acts I and II adapt chapters 1–10 of Background Pony. The AI-assisted digital paintings were adapted from character references. The team used Godot Engine and Blender for the scenes and animation.
+Beyond the Melody is an independent, non-commercial fan work, unaffiliated with Hasbro or the original author. The prologue and synthesized lyre score are original. Acts I–III adapt chapters 1–14 of Background Pony. The AI-assisted digital paintings were adapted from character references. The team used Godot Engine and Blender for the scenes and animation.
 
-《背景小马：旋律之后》是独立制作的非营利同人作品，与孩之宝及原作者均无隶属或合作关系。序章剧本与合成里拉琴配乐为原创，第一幕与第二幕改编自《背景小马》第一至十章。数字绘画以角色参考图为蓝本，借助人工智能绘制。场景与动画使用 Godot Engine 和 Blender 制作。
+《背景小马：旋律之后》是独立制作的非营利同人作品，与孩之宝及原作者均无隶属或合作关系。序章剧本与合成里拉琴配乐为原创，第一至三幕改编自《背景小马》第一至十四章。数字绘画以角色参考图为蓝本，借助人工智能绘制。场景与动画使用 Godot Engine 和 Blender 制作。
 
 > *“一盏桥灯亮到天明，合上日记之前，愿你也听见那一小段留在雨声里的弦音。”*

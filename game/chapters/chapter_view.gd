@@ -73,3 +73,40 @@ func ice(g,c,chill):
 					c.draw_line(joint,joint+twig,hue,1.4,true)
 					c.draw_line(joint+twig*.55,joint+twig*.55+stem*.073,hue,1.,true)
 			g.light(c,root+stem,14,Color("ddfaff",.39*u))
+
+func table(g,y):
+	g.draw_texture_rect_region(g.images.desk,Rect2(0,y,1920,1080-y),Rect2(0,774,292,163),Color("a67166"))
+	g.draw_line(Vector2(0,y),Vector2(1920,y),Color("ffc07b"),3,true)
+	glow(g,g,Vector2(1290,y+29),870,176,Color("ff966680"))
+
+func candle(g,p,scale,time):
+	# Trace the existing wax, drips and brass socket in source coordinates.
+	# The wick and moving flame remain independent of the painted silhouette.
+	var outline = PackedVector2Array([
+		Vector2(1219,338),Vector2(1228,328),Vector2(1250,331),Vector2(1286,323),
+		Vector2(1296,329),Vector2(1297,365),Vector2(1302,386),Vector2(1294,391),
+		Vector2(1292,422),Vector2(1296,443),Vector2(1308,450),Vector2(1288,462),
+		Vector2(1287,487),Vector2(1276,496),Vector2(1279,518),Vector2(1290,529),
+		Vector2(1343,538),Vector2(1330,550),Vector2(1285,561),Vector2(1241,559),
+		Vector2(1216,545),Vector2(1211,531),Vector2(1244,527),Vector2(1250,498),
+		Vector2(1238,486),Vector2(1236,460),Vector2(1226,456),Vector2(1223,474),
+		Vector2(1218,455),Vector2(1211,448),Vector2(1226,441),Vector2(1224,424),
+		Vector2(1218,423),Vector2(1224,398),Vector2(1216,394),Vector2(1224,366)
+	])
+	var uv = PackedVector2Array()
+	for v in outline:uv.append(v/g.images.desk.get_size())
+	glow(g,g,p,130,23,Color("321120cc"))
+	g.draw_set_transform(p-Vector2(1261,558)*scale,0.,Vector2.ONE*scale)
+	g.draw_polygon(outline,[Color("ffd4bc")],uv,g.images.desk)
+	g.draw_line(Vector2(1259,333),Vector2(1259,308),INK,4,true)
+	var flame = Vector2(1259,301)
+	var lean = 5*sin(time*4.9)+2*sin(time*8.)
+	for i in 28:
+		var u = i/28.
+		var tip = flame+Vector2(lean*u,12-57*u)
+		g.draw_circle(tip,12*(1.-u*u),Color("fff1ab").lerp(Color("ffac45"),u),true,-1,true)
+	g.draw_set_transform(Vector2.ZERO)
+	flame = p+Vector2(-2,-264)*scale
+	g.light(g,flame,scale*(237+11*sin(time*7.)),Color("ff5c559f"))
+	g.light(g,flame,scale*73,Color("ffe580cc"))
+	glow(g,g,flame+Vector2(0,3),13*scale,33*scale,Color("fffdeb"))

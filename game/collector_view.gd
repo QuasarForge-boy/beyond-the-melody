@@ -28,8 +28,8 @@ func items(s):
 			return [link(1330,1008,620,d.backDedication if s.item else d.special,"turn"),link(553,1008,482,d.closePanel,"back")]
 		"gallery":
 			for i in 6:list.append(link(571,356+71*i,588,d.chapters[i],"chapter",i))
-			list.append(link(1312,638,548,d.keep+"    "+str(s.treasures.size())+" / "+str(s.KEEP_COUNT),"archive"))
-			list.append(link(1312,697,548,d.soundRoom,"room"))
+			list.append(link(1177,616,286,d.keep+"  "+str(s.treasures.size())+" / "+str(s.KEEP_COUNT),"archive",0,44))
+			list.append(link(1479,616,286,d.soundRoom,"room",0,44))
 		"archive":
 			for i in s.KEEP_COUNT:
 				var title=d.keepNames[i] if i in s.treasures else "·   ·   ·"
@@ -47,16 +47,18 @@ func items(s):
 		"free":
 			var label=d.guideOff if s.guide<0 else d.tracks[s.guide]
 			return [link(311,1005,495,d.lampRoom if s.setting==0 else d.cottageRoom,"seat"),link(1702,1005,342,d.closePanel,"back"),link(1337,74,660,"Q    ·    "+label,"guide")]
-		"rain","act1","act2":return []
+		"rain","act1","act2","act3":return []
 	list.append(link(960,1008,680,d.closePanel,"back"))
-	if s.mode=="gallery" and g.dlc.has_dlc("act1_hearth"):
-		var manifest=g.dlc.mounted_dlcs.act1_hearth
-		var title=manifest.title_zh if g.locale=="zh_CN" else manifest.title_en
-		list.append(link(1312,756,548,"1   ·   "+title+("    ✓" if s.act1_done else ""),"act1"))
-	if s.mode=="gallery" and g.dlc.has_dlc("act2_tulips"):
-		var manifest=g.dlc.mounted_dlcs.act2_tulips
-		var title=manifest.title_zh if g.locale=="zh_CN" else manifest.title_en
-		list.append(link(1312,815,548,"2   ·   "+title+("    ✓" if s.act2_done else ""),"act2"))
+	# Append after Back. Future acts can share two columns without moving the quotes.
+	if s.mode=="gallery":
+		var ids=["act1_hearth","act2_tulips","act3_comet"]
+		for i in ids.size():
+			if !g.dlc.has_dlc(ids[i]):continue
+			var manifest=g.dlc.mounted_dlcs[ids[i]]
+			var title=manifest.title_zh if g.locale=="zh_CN" else manifest.title_en
+			var cmd="act"+str(i+1)
+			var label=str(i+1)+"   ·   "+title+("    ✓" if s.get(cmd+"_done") else "")
+			list.append(link(1328,672+i*50,588,label,cmd,0,46))
 	return list
 func fit(g,c,text,pos,w,f,sz,color,align=HORIZONTAL_ALIGNMENT_CENTER):
 	var px=sz
@@ -114,7 +116,9 @@ func links(s,c):
 			if active or current:ornament(c,Vector2(x+44,p.y-1),RED,7.)
 			fit(g,c,text,Vector2(x+68,p.y+11),r.size.x-100.,g.italic if active or current else g.roman,32,tone,HORIZONTAL_ALIGNMENT_LEFT)
 		else:
-			fit(g,c,text,p+Vector2(0,12),r.size.x-70. if s.mode=="gallery" else r.size.x-32.,g.italic,33 if s.mode=="gallery" else 36,RED if active else INK)
+			var compact=s.mode=="gallery" and r.size.x<300
+			var width=r.size.x-(42. if compact else 70.) if s.mode=="gallery" else r.size.x-32.
+			fit(g,c,text,p+Vector2(0,9 if compact else 11),width,g.italic,27 if compact else 33 if s.mode=="gallery" else 36,RED if active else INK)
 			for j in [-1.,1.]:ornament(c,p+Vector2(j*(r.size.x*.45),0),RED,9. if active else 4.)
 func ambience_hint(d,setting,season):
 	return d.scenes[setting]+"   ·   "+d.seasons[season]+"   ·   "+d.ambHint

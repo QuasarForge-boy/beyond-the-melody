@@ -35,7 +35,10 @@ func dual(a,b):
 				"Lyra Heartstrings":"天琴心弦","Caramel":"焦糖","Applejack":"苹果杰克",
 				"Spike":"斯派克","Rarity":"瑞瑞","Twilight Sparkle":"暮光闪闪",
 				"Scootaloo":"飞板璐","Doctor Whooves":"神秘博士","Moondancer":"月亮舞",
-				"Morning Dew":"晨露","Pinkie Pie":"萍琪派","Bon Bon":"糖糖"}
+				"Morning Dew":"晨露","Pinkie Pie":"萍琪派","Bon Bon":"糖糖",
+				"Dr. Alabaster Comet Hoof":"雪石膏·彗星蹄博士","Granite Shuffle":"花岗岩·曳步",
+				"Fluttershy":"小蝶","Octavia":"奥克塔维娅","Melodia":"梅洛蒂娅",
+				"J.R. Bard":"巴德先生","Vinyl Scratch":"黑胶"}
 			if cast.get(a.get_slice("|",0))!=b.get_slice("|",0):return false
 	return true
 func run(checks):
@@ -270,6 +273,7 @@ func run(checks):
 	v24_checks()
 	act1_checks()
 	act2_checks()
+	act3_checks()
 	s.turn_home()
 	for suffix in ["",".bak"]:
 		DirAccess.remove_absolute(g.storehouse.file("collect")+suffix)
@@ -781,7 +785,8 @@ func act2_checks():
 	s.turn_home()
 	g.dlc.scan_and_mount()
 	var slots=g.dlc.list_chapters()
-	var ready=slots.filter(func(ch):return ch.installed and ch.playable)
+	# Scope the v3.1 assertions to the slots and links available in that release.
+	var ready=slots.slice(0,3).filter(func(ch):return ch.installed and ch.playable)
 	verify(g.dlc.has_dlc("act2_tulips") and slots.size()==6 and ready.size()==3 and ready[2].id=="act2_tulips" and slots[2]==ready[2],"Act II mounted and playable, three of six chapters ready")
 	var a=s.act2
 	verify(dual(a.books.en,a.books.zh_CN),"Act II dialogue, speaker identities, choices and cues match")
@@ -815,7 +820,7 @@ func act2_checks():
 		leaves[slot]=FileAccess.get_file_as_bytes(g.storehouse.file(slot))
 	g.stage="desk"
 	tap(KEY_G)
-	var links=s.reader.items(s)
+	var links=s.reader.items(s).slice(0,11)
 	var clear_leaf=true
 	for i in [6,7,9,10]:
 		for j in [6,7,9,10]:
@@ -930,3 +935,191 @@ func act2_route(a,moon,tulip):
 	tap(KEY_SPACE)
 	for i in a.books.en.finale.size():tap(KEY_SPACE)
 	verify(s.mode=="" and s.home() and s.act2_done and !g.lyra.visible and !g.veil.visible and g.nocturne.active==-1,"Act II concludes at the desk with all effects cleared")
+
+func act3_checks():
+	s.turn_home()
+	g.dlc.scan_and_mount()
+	var slots=g.dlc.list_chapters()
+	var ready=slots.filter(func(ch):return ch.installed and ch.playable)
+	verify(g.dlc.has_dlc("act3_comet") and slots.size()==6 and ready==slots.slice(0,4) and ready[3].id=="act3_comet","Act III installed and playable, four of six chapters ready")
+	var manifest=g.dlc.mounted_dlcs.act3_comet
+	verify(manifest.kind=="chapter" and manifest.chapter_id=="act3_comet" and manifest.version=="1.0.0" and !slots[4].playable and !slots[5].playable,"Act III manifest and future chapter slots")
+	var a=s.act3
+	verify(dual(a.books.en,a.books.zh_CN),"Act III bilingual page, speaker, seal and prompt parity")
+	verify(a.books.en.cipher.size()==4 and a.NOTES.cipher==[1,3,2,4] and a.NOTES.bridge==[0,2,4,3,1],"four forbidden phrases and five-note bridge")
+	var zh_text=JSON.stringify(a.books.zh_CN)
+	var names=["天琴心弦","雪石膏·彗星蹄","半月影","新月辉","露娜公主","唤夜者","苍穹之夜曲","阴影序曲",
+		"暮光安魂曲","孤寂的二重奏","破晓将至","半月影的回响曲","花岗岩·曳步","小慈","绿青苹·史密斯",
+		"小马镇公墓","琥珀色瞳孔","小蝶","奥克塔维娅","梅洛蒂娅","巴德先生","J.R. 巴德","维尼尔·斯酷奇",
+		"黑胶","锈毡剧院","格林·桑德","第九诅咒","时间胶囊","缓冲区"]
+	verify(names.all(func(term):return zh_text.contains(term)) and a.books.zh_CN.cipher==["她","夜曲的谱写","遗忘领域","作战室大爆炸"],"canonical Act III names and four forbidden phrases")
+	for lang in ["zh_CN","en"]:
+		if g.locale!=lang:tap(KEY_F2)
+		var book=a.books[lang]
+		var px=44 if lang=="zh_CN" else 40
+		var layout=true
+		for id in a.FLOW:
+			for entry in book[id]:
+				var font=g.roman if "|" in entry else g.italic
+				if !fits(entry.split("|")[-1],font,px,1410,159,53):layout=false
+				if id.ends_with("Choice") and !fits(entry,g.italic,35,1284,53,53):layout=false
+				if id=="cipher" and !fits(entry,g.roman,40,575,53,53):layout=false
+		for label in [book.ui.watch,book.ui.play,book.ui.miss]:
+			if !fits(label,g.italic,28,1740,44,44):layout=false
+		var headers=true
+		for title in book.titles:
+			if !fits(title,g.italic,33,593,48,48):headers=false
+		for title in [book.ui.buffer+"     3 / 4",book.bridge[0]+"     4 / 5"]:
+			if !fits(title,g.roman,39,1740,53,53):headers=false
+		verify(headers and fits(book.ui.keys,g.small,24,430,38,38),"Act III headers, control hints and score counters fit "+lang)
+		verify(layout,"Act III dialogue, choices, seals and prompts fit 1080p "+lang)
+		tap(KEY_G)
+		var links=s.reader.items(s)
+		var actions=links.map(func(link):return link[2])
+		verify(actions==["chapter","chapter","chapter","chapter","chapter","chapter","archive","room","back","act1","act2","act3"],"unchanged gallery indices and Act III at 11 "+lang)
+		var clear_leaf=true
+		for i in [6,7,9,10,11]:
+			var r=links[i][0]
+			if r.position.y<=586 or r.end.y>=860 or r.position.x<1020 or r.end.x>1640:clear_leaf=false
+			for j in links.size():
+				if i!=j and r.intersects(links[j][0]):clear_leaf=false
+			var width=r.size.x-(42 if i<8 else 70)
+			if !fits(links[i][1]+("    ✓" if i>8 else ""),g.italic,22,width,40,40):clear_leaf=false
+		verify(clear_leaf and links[6][0].position.y==links[7][0].position.y,"Act III gallery targets and completed labels fit below epigraph "+lang)
+		verify(links[11][1].contains(manifest.title_zh if lang=="zh_CN" else manifest.title_en) and s.point(links[11][0].get_center())==11,"Act III localized manifest title and click target "+lang)
+		tap(KEY_ESCAPE)
+	for bad in [null,"01",[0],[1,0,1],[1,1.5],[2,0],[false,1],[0,"1"]]:
+		s.load_progress({"act3_done":"yes","act3_choices":bad})
+		verify(!s.act3_done and s.act3_choices.is_empty(),"invalid Act III fields default safely "+str(bad))
+	s.load_progress({"keeps":[0,2,6],"paths":[1,3],"met":true,"done":true,
+		"act1_done":true,"act1_choices":[1,0],"act2_done":true,"act2_choices":[0,1]})
+	verify(!s.act3_done and s.act3_choices.is_empty() and s.act2_done and s.act1_done,"v3.1 collection opens with Act III unread")
+	var original=s.save_path
+	s.save_path=g.storehouse.prefix+"collection.json"
+	g.standalone=true
+	g.stage="lane"
+	g.act=5
+	var leaves={}
+	for slot in ["manual","return"]:
+		g.x+=211.
+		g.storehouse.write_slot(g,slot)
+		leaves[slot]=FileAccess.get_file_as_bytes(g.storehouse.file(slot))
+	g.stage="desk"
+	tap(KEY_G)
+	hit(11)
+	tap(KEY_SPACE)
+	s.tick(92.)
+	tap(KEY_F2)
+	verify(s.mode=="act3" and a.line==1 and a.words(g.locale).begins_with("雪石膏·彗星蹄博士|") and !g.lyra.visible,"Act III click and live F2 preserve the private journal")
+	tap(KEY_ESCAPE)
+	var t=a.clock
+	s.tick(60.)
+	verify(a.paused and a.clock==t,"Act III pause holds the archive")
+	click(a.view.option(0,true).get_center())
+	verify(!a.paused and a.line==1,"resume by pointer returns to the same page")
+	tap(KEY_ESCAPE)
+	tap(KEY_2)
+	verify(s.mode=="" and s.home() and !s.act3_done and !g.lyra.visible and a.view.kitten==null,"early Act III exit releases the scene")
+	for pair in [[0,0],[0,1],[1,1],[1,0]]:
+		act3_route(a,pair)
+		var saved=JSON.parse_string(FileAccess.get_file_as_string(s.save_path))
+		s.load_progress({})
+		s.load_progress(saved)
+		verify(s.act3_done and s.act3_choices==pair and saved.language==g.locale,"Act III completion survives reload "+str(pair))
+		verify(s.act1_done and s.act1_choices==[1,0] and s.act2_done and s.act2_choices==[0,1] and s.done and s.met and s.routes==[1,3] and s.treasures==[0,2,6],"Act III preserves earlier completions, choices and keepsakes "+str(pair))
+	tap(KEY_G)
+	verify(s.reader.items(s)[11][1].ends_with("✓"),"gallery marks the completed Act III after reload")
+	tap(KEY_ESCAPE)
+	s.open_act3()
+	verify(s.chapter()==a and a.part=="archive" and a.choices.is_empty(),"direct Act III entry starts a clean replay")
+	act3_read(a,"graniteChoice")
+	tap(KEY_1)
+	tap(KEY_F2)
+	tap(KEY_ESCAPE)
+	click(a.view.option(1,true).get_center())
+	s.load_progress(JSON.parse_string(FileAccess.get_file_as_string(s.save_path)))
+	verify(s.home() and s.mode=="" and s.act3_done and s.act3_choices==[1,0],"abandoning Act III after F2 keeps the completed pair")
+	for slot in leaves:
+		var path=g.storehouse.file(slot)
+		verify(!leaves[slot].is_empty() and FileAccess.get_file_as_bytes(path)==leaves[slot] and !FileAccess.file_exists(path+".bak"),"Act III preserves prologue bookmark "+slot)
+		DirAccess.remove_absolute(path)
+	g.standalone=false
+	DirAccess.remove_absolute(s.save_path)
+	s.save_path=original
+
+func act3_read(a,part):
+	for i in 40:
+		if s.mode!="act3" or a.part==part or a.choosing() or a.playing() or a.part=="comet":break
+		tap(KEY_SPACE)
+	verify(s.mode=="act3" and a.part==part,"Act III read to "+part)
+
+func act3_score(a,notes):
+	var id=a.part
+	g._process(.02)
+	g.lyra._process(.02)
+	verify(g.lyra.playing and g.lyra.current.rig is Skeleton2D and g.lyra.pose=="lyre_eyes_closed","articulated lyre in "+id)
+	for i in notes.size():
+		tap(KEY_1+(notes[i]+1)%5)
+		s.tick(90.)
+		tap(KEY_F2)
+		var drum=g.score.drum
+		tap(KEY_R)
+		verify(a.part==id and a.note==i and g.score.drum==drum+1 and a.ringing==1.,"miss, wait, language switch and replay preserve "+id+str(i))
+		tap(KEY_ESCAPE)
+		var t=a.clock
+		s.tick(50.)
+		tap(KEY_ESCAPE)
+		verify(!a.paused and a.clock==t and a.note==i,"pause freezes "+id+str(i))
+		match i%3:
+			0:tap(KEY_1+notes[i])
+			1:click(a.view.string_box(notes[i]).get_center())
+			2:tap(a.KEYS[notes[i]])
+		if id=="cipher":
+			var locked=a.part=="tomb" if i==3 else a.part=="cipher" and a.note==i+1
+			verify(locked and g.nocturne.active==7,"Movement VIII stabilizes seal "+str(i+1))
+		else:
+			verify(a.rings()==i+1 and (g.nocturne.active==8 if i==4 else g.nocturne.active!=8),"bridge weaves ring "+str(i+1))
+
+func act3_route(a,pair):
+	tap(KEY_G)
+	tap(KEY_3)
+	verify(s.mode=="act3" and a.part=="archive" and !g.lyra.visible and a.choices==[],"G then 3 begins a fresh archive "+str(pair))
+	act3_read(a,"granite")
+	s.tick(.02)
+	verify(g.lyra.visible and a.place==1,"Lyra returns beside Granite")
+	act3_read(a,"graniteChoice")
+	tap(KEY_1+pair[0])
+	verify(a.words(g.locale)==a.books[g.locale].reply[pair[0]],"Granite hears the chosen reply")
+	act3_read(a,"cipher")
+	act3_score(a,[1,3,2,4])
+	s.tick(60.)
+	verify(a.part=="tomb" and a.line==0 and !a.view.ink.visible,"the tomb remains legible when Movement VIII fades")
+	act3_read(a,"carry")
+	verify(a.words(g.locale)==a.books[g.locale].carry[pair[0]],"the adoption recalls Granite")
+	act3_read(a,"comet")
+	s.tick(60.)
+	click(Vector2(244,200))
+	verify(a.line==0 and a.cat.state=="watch" and a.cat!=s.comet,"Comet waits for direct contact")
+	tap(KEY_SPACE if pair[0] else KEY_C)
+	s.tick(60.)
+	verify(a.line==1 and a.cat.state=="wake_forget" and a.view.kitten.visible,"Comet blinks and waits through a long pause")
+	if pair[1]:tap(KEY_C)
+	else:click(a.view.kitten.to_global(a.cat.HOME))
+	s.tick(1.2)
+	verify(a.part=="nuzzle" and a.cat.state=="nuzzle" and a.cat.step>0. and a.purr.stream is AudioStreamWAV,"Comet approaches and purrs")
+	act3_read(a,"cometChoice")
+	click(a.view.option(pair[1],false).get_center())
+	verify(a.choices==pair and a.words(g.locale)==a.books[g.locale].nest[pair[1]],"ordered Comet and Granite choices")
+	act3_read(a,"theatre")
+	act3_read(a,"bridge")
+	act3_score(a,[0,2,4,3,1])
+	s.tick(60.)
+	verify(a.part=="answer" and a.line==0 and a.rings()==5 and a.view.aura.visible,"five rings remain while the echo waits")
+	act3_read(a,"graniteEcho")
+	verify(a.words(g.locale)==a.books[g.locale].graniteEcho[pair[0]],"the hearth recalls Granite")
+	tap(KEY_SPACE)
+	verify(a.words(g.locale)==a.books[g.locale].cometEcho[pair[1]],"the hearth recalls Comet")
+	tap(KEY_SPACE)
+	verify(a.last_page() and a.hearth(),"last page by the fire")
+	tap(KEY_SPACE)
+	verify(s.home() and s.mode=="" and s.act3_done and !g.lyra.visible and g.nocturne.active==-1 and a.view.aura==null and a.purr==null,"Act III returns to a clean desk")

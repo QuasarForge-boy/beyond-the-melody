@@ -119,43 +119,6 @@ func icing(g):
 			for j in 4:g.draw_circle(Vector2(j*3,-j*5),14-j*3,color,true,-1,true)
 	g.draw_set_transform(Vector2.ZERO)
 
-func table(g,y):
-	g.draw_texture_rect_region(g.images.desk,Rect2(0,y,1920,1080-y),Rect2(0,774,292,163),Color("a67166"))
-	g.draw_line(Vector2(0,y),Vector2(1920,y),Color("ffc07b"),3,true)
-	glow(g,g,Vector2(1290,y+29),870,176,Color("ff966680"))
-
-func candle(g,p,scale):
-	# Trace the existing wax, drips and brass socket in source coordinates.
-	# The wick and moving flame remain independent of the painted silhouette.
-	var outline = PackedVector2Array([
-		Vector2(1219,338),Vector2(1228,328),Vector2(1250,331),Vector2(1286,323),
-		Vector2(1296,329),Vector2(1297,365),Vector2(1302,386),Vector2(1294,391),
-		Vector2(1292,422),Vector2(1296,443),Vector2(1308,450),Vector2(1288,462),
-		Vector2(1287,487),Vector2(1276,496),Vector2(1279,518),Vector2(1290,529),
-		Vector2(1343,538),Vector2(1330,550),Vector2(1285,561),Vector2(1241,559),
-		Vector2(1216,545),Vector2(1211,531),Vector2(1244,527),Vector2(1250,498),
-		Vector2(1238,486),Vector2(1236,460),Vector2(1226,456),Vector2(1223,474),
-		Vector2(1218,455),Vector2(1211,448),Vector2(1226,441),Vector2(1224,424),
-		Vector2(1218,423),Vector2(1224,398),Vector2(1216,394),Vector2(1224,366)
-	])
-	var uv = PackedVector2Array()
-	for v in outline:uv.append(v/g.images.desk.get_size())
-	glow(g,g,p,130,23,Color("321120cc"))
-	g.draw_set_transform(p-Vector2(1261,558)*scale,0.,Vector2.ONE*scale)
-	g.draw_polygon(outline,[Color("ffd4bc")],uv,g.images.desk)
-	g.draw_line(Vector2(1259,333),Vector2(1259,308),INK,4,true)
-	var flame = Vector2(1259,301)
-	var lean = 5*sin(time*4.9)+2*sin(time*8.)
-	for i in 28:
-		var u = i/28.
-		var tip = flame+Vector2(lean*u,12-57*u)
-		g.draw_circle(tip,12*(1.-u*u),Color("fff1ab").lerp(Color("ffac45"),u),true,-1,true)
-	g.draw_set_transform(Vector2.ZERO)
-	flame = p+Vector2(-2,-264)*scale
-	g.light(g,flame,scale*(237+11*sin(time*7.)),Color("ff5c559f"))
-	g.light(g,flame,scale*73,Color("ffe580cc"))
-	glow(g,g,flame+Vector2(0,3),13*scale,33*scale,Color("fffdeb"))
-
 func sill(g,a,drift):
 	g.full(g,"valley",1.18,Vector2(drift,33))
 	g.draw_rect(g.Rect,Color("62274285"))
@@ -166,7 +129,7 @@ func sill(g,a,drift):
 	g.light(g,Vector2(412,148),749,Color("ffe596",.20+.44*a.warmth))
 	g.draw_rect(g.Rect,Color("ff7044",.145*a.warmth))
 	table(g,602)
-	candle(g,Vector2(1730,677),1.13)
+	candle(g,Vector2(1730,677),1.13,time)
 	glow(g,g,Vector2(1357,466),774,578,Color("ff5e6d",.18+.42*a.warmth))
 	glow(g,g,VASE,493,547,Color("57153599"))
 	for i in bloom_count:
@@ -247,7 +210,7 @@ func library(g,a,drift):
 	g.draw_texture_rect_region(g.images.desk,Rect2(-22+drift,0,1964,1080),Rect2(1083,0,585,394),Color("bb937e"))
 	g.draw_rect(g.Rect,Color("21112ca6"))
 	table(g,624)
-	candle(g,Vector2(897,669),1.02)
+	candle(g,Vector2(897,669),1.02,time)
 	glow(g,g,Vector2(1140,407),832,618,Color("eb884258"))
 	if a.part in ["frame","frameEcho"]:
 		photograph(g)

@@ -39,6 +39,12 @@ func _enter(next: String, seconds: float) -> void:
 func _nap() -> void:
 	_enter("nap", rng.randf_range(8, 15))
 
+# Chapter poses hold until the next reader input. Ambience keeps its own schedule.
+func story_pose(next: String) -> void:
+	_enter(next, INF)
+	lift = 1.0
+	if next == "wake_forget":_next_blink = clock + 0.08
+
 func pet() -> void:
 	_enter("petted", 3.6)
 
@@ -191,7 +197,7 @@ func _face(c, rim: Color) -> void:
 		_wash(c, cheek, 28, 20, Color("fff0d7ce"))
 		_wash(c, cheek + Vector2(side * 9, -4), 12, 6, Color("f3927677"))
 		var eye := Vector2(4 + side * 21, 1)
-		if state in ["wake_forget", "chase_ember"] and absf(clock - _next_blink) > 0.1:
+		if state in ["watch", "wake_forget", "chase_ember"] and absf(clock - _next_blink) > 0.1:
 			_wash(c, eye, 10, 13, INK)
 			_wash(c, eye + Vector2(0, 2), 8, 10, Color("efa33d"))
 			_wash(c, eye + gaze * 3, 5, 10, Color("381e31"))
@@ -206,10 +212,10 @@ func _face(c, rim: Color) -> void:
 		_stroke(c, Vector2(4, 17), Vector2(4 + side * 3, 26), Vector2(4 + side * 11, 20), INK, 1.7)
 	_wash(c, Vector2(4, 15), 5.5, 3.8, Color("a95350"))
 
-func draw(c, g) -> void:
+func draw(c, g, cushion := true) -> void:
 	var weights: Vector3 = g.collect.season_mix
 	var rim := Color("a7baff").lerp(Color("ffb449"), weights.y).lerp(Color("ffe2ab"), weights.z)
-	_cushion(c, g)
+	if cushion:_cushion(c, g)
 	var p := _body()
 	g.light(c, p, 179 + 12 * sin(clock * 2.1), Color("ffbb55", 0.18 + 0.23 * arch))
 	_tail(c, p, rim)

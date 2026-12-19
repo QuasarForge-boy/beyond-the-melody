@@ -186,6 +186,7 @@ func session():
 	s.back()
 	await act1_frames()
 	await act2_frames()
+	await act3_frames()
 	print("COLLECTOR FRAMES ",counts)
 	g.finish()
 
@@ -240,4 +241,39 @@ func act2_frames():
 		await get_tree().process_frame
 	if counts!=before+4 or !s.act2_done or !s.home() or s.mode!="":
 		push_error("Act II capture incomplete")
+		get_tree().quit(1)
+
+func act3_frames():
+	if g.locale!="zh_CN":s.toggle()
+	s.key(KEY_G)
+	s.key(KEY_3)
+	var a=s.act3
+	var before=counts
+	for step in 130:
+		if s.mode!="act3":break
+		match a.part:
+			"archive":
+				if a.line==3:await shot("act3-archive-zh",54)
+			"cemetery":
+				if a.line==1:await shot("act3-cemetery-zh",34)
+			"granite":
+				if a.line==0:await shot("act3-granite-zh",53)
+			"cipher":
+				if a.note==2:await shot("act3-magenta-zh",48)
+			"comet":
+				if a.line==1:await shot("act3-comet-zh",42)
+			"nuzzle":await shot("act3-nuzzle-zh",78)
+			"theatre":
+				if a.line==4:await shot("act3-theatre-zh",34)
+			"bridge":
+				if a.note==4:await shot("act3-sphere-zh",62)
+			"answer":
+				if a.line==1:await shot("act3-answer-zh",68)
+		if a.choosing():s.key(KEY_1)
+		elif a.playing():s.key(KEY_1+a.phrase()[a.note])
+		elif a.part=="comet":s.key(KEY_C)
+		else:s.key(KEY_SPACE)
+		await get_tree().process_frame
+	if counts!=before+9 or !s.act3_done or !s.home() or s.mode!="":
+		push_error("Act III capture incomplete")
 		get_tree().quit(1)
