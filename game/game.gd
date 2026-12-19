@@ -694,6 +694,10 @@ func travel(dt):
 func _process(dt):
 	dt=minf(dt,.07)
 	collect.tick(dt)
+	if collect.mode=="act1":
+		queue_redraw()
+		top.queue_redraw()
+		return
 	var frozen=paused or journal or collect.blocked()
 	for b in actors: b.process_mode=Node.PROCESS_MODE_DISABLED if frozen else Node.PROCESS_MODE_INHERIT
 	if !frozen:
@@ -1014,6 +1018,9 @@ func village(c):
 		c.draw_arc(Vector2.ZERO,3.+s*39.,0,TAU,24,Color(.81,.89,1.,.53*rain*(1.-s)),2.8,true)
 	c.draw_set_transform(Vector2.ZERO)
 func _draw():
+	if collect.mode=="act1":
+		collect.act1.view.background(self,collect.act1)
+		return
 	if journal: return
 	match stage:
 		"desk","coda":
@@ -1140,6 +1147,9 @@ func page_turn(c,u):
 				c.draw_polygon(pts,PackedColorArray([Color(tone,tone,tone)]),uv,images.book)
 		last=pair
 func foreground(c):
+	if collect.mode=="act1":
+		collect.act1.view.overlay(self,c,collect.act1)
+		return
 	if stage in TRAVEL and !journal:
 		lyra.atmosphere(c)
 		if !gallery:town.draw_cues(c,self)

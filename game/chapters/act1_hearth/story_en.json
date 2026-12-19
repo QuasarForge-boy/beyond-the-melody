@@ -1,0 +1,142 @@
+{
+  "titles": [
+    "Morning in Ponyville",
+    "Summer Sun Celebration",
+    "The abandoned barn",
+    "Sweet Apple Acres",
+    "Carousel Boutique",
+    "Golden Oak Library",
+    "The Everfree Forest",
+    "Waltz of the Stars"
+  ],
+  "morning": [
+    "The zip catches halfway up my grey hoodie. Every morning I swear I’ll mend it. Every morning I like having something to do with my hooves.",
+    "Spike|Hello! Nice hoodie!",
+    "Lyra Heartstrings|Thank you. Mind the step.",
+    "He gets the parcel up the library steps. On his way down, he holds the door for me, takes a breath and beams.",
+    "Spike|Hello! Nice hoodie!",
+    "Lyra Heartstrings|Thank you. Mind the—",
+    "This time he trips. We both laugh. For a moment he has to lean on me to do it.",
+    "By Sugarcube Corner, Dinky lifts a golden flute. The first note comes out sideways. Derpy looks ready to burst with pride.",
+    "I promise the little brass tooth at my throat I’ll be here to hear the second note tomorrow.",
+    "A spark flies off the flute. For half a breath it hangs above a different crowd, one midsummer night."
+  ],
+  "fire": [
+    "Caramel|Funny. You spend all day stacking wood for the Summer Sun Celebration. Then everypony wants the fire, and you can’t find a place to sit.",
+    "I scoot over. He sits so far out on the log that the bark gives a small, indignant crack."
+  ],
+  "campfireChoice": [
+    "Tell Caramel the fable of a forgotten madmare",
+    "Quietly build up the bonfire beside him"
+  ],
+  "fireReply": [
+    "Lyra Heartstrings|Once there was a madmare the whole world forgot. She saved a seat at every fire. One day a tired stallion sat down in it.",
+    "I lay a split log across the coals. He sets a smaller one against it. We keep taking turns until he’s sitting right beside me."
+  ],
+  "ashes": [
+    "Caramel|You staying for the sunrise?",
+    "I say yes. By moonset my hoofprints have already gone from the dust. He’s still left room on the log."
+  ],
+  "barn": [
+    "I knew that sound. Long before the bonfire, in the worst winter of my life, a beam in an empty barn had made the very same crack.",
+    "Snow sifted through the boards into my ears. Before I could finish asking for help, the eyes at the door slid past me.",
+    "Applejack|Hold on. That bit of green in the straw just sneezed.",
+    "Lyra Heartstrings|It’s all right. I can walk.",
+    "Applejack|Good. You take the first step. I’ll take the weight."
+  ],
+  "hearth": [
+    "She got me through the orchard with my chin on her shoulder. At Sweet Apple Acres she knelt and blew into a fistful of shavings.",
+    "Applejack|There. Tell me your name again, sugarcube.",
+    "Lyra Heartstrings|Lyra Heartstrings.",
+    "She said it back. The kettle came to a boil. She still knew which cup was mine."
+  ],
+  "hearthReply": [
+    "I wish I’d told Caramel this part. Even a madmare can sit long enough by a good fire to hear her name twice.",
+    "I’d laid the logs just the way Applejack did. Leave a space underneath, she said. Even fire needs to breathe."
+  ],
+  "hood": [
+    "Applejack|Try this one. Grey goes with anything. Give the zip a little tug halfway up.",
+    "Later, on the hillside, she held the boards straight while I drove the nails. I could find my cottage in the dark by the one crooked step.",
+    "The next day she asked who’d built it. I showed her the bruises on my hoof. She offered to fix the step.",
+    "Lyra Heartstrings|How come you stayed so long with me that night?",
+    "Applejack|Because the weather got a little warmer."
+  ],
+  "boutique": [
+    "Back in town, four stones knock together in my pocket. The bell at Carousel Boutique answers in exactly the same key.",
+    "Rarity|Sound Stones! Oh, do take them off the good silk. These little darlings sing straight through a seam.",
+    "Rarity|I’ll lay the enchantment around each one. You catch its note on your lyre. Listen for the little ring after I let go."
+  ],
+  "trade": [
+    "The fourth stone keeps humming under the velvet. Rarity winds a yellow scarf round my neck and shakes a red sweater out of a drift of tissue.",
+    "Lyra Heartstrings|I can pay for the stones. I don’t get many requests for an encore.",
+    "Rarity|Fame’s a marathon, darling. So is a life. If I made you a dress for the first hundred yards, what would you wear for the rest?",
+    "She has worked a spare length of red wool into the hem. Enough, she says, to mend the elbows years from now."
+  ],
+  "garmentChoice": [
+    "Fold the red sweater safely beside the journal",
+    "Wrap the yellow scarf tight against the winter wind"
+  ],
+  "gift": [
+    "The sweater fits the bottom of my journal chest exactly. I fold the sleeves across each other, as if they had something to hold.",
+    "I wind the scarf twice. The loose end tries to wave goodbye to Rarity all the way down the street."
+  ],
+  "library": [
+    "Dusk has caught in the branches of Golden Oak Library. Twilight Sparkle lends me a royal archive bound in cracked blue leather.",
+    "Twilight Sparkle|Did you want a fresh sheet? The one you’ve been staring at is blank.",
+    "It’s covered in my handwriting. I fold it away before she can offer me a pen.",
+    "I can make out seven movements of the Nocturne of the Firmament. I try the first, Overture of Shadows, by the lane lamp."
+  ],
+  "warning": [
+    "One wick. Ten times the light. Every branch throws a black hoof across the snow.",
+    "Lyra Heartstrings|Who said that?",
+    "The shadow at the wall leans closer when I lean away. Even the white in the flame is whispering.",
+    "I spend the next few evenings learning the way back. A racing heart, the slow pull of a tide, darkness. Then stars."
+  ],
+  "forest": [
+    "Tonight, on the edge of the Everfree Forest, snow slides off the pines in little sighs. I tuck my hooves beneath the strings.",
+    "The sixth movement was once a summons to an army. I count the bootbeats in the margin of the Lunar Dirge.",
+    "Lyra Heartstrings|If the cold takes hold, play the first five again. In order. Don’t leave one out."
+  ],
+  "retry": "My hooves froze stiff—breathe, and try this movement again.",
+  "after": [
+    "The last note of the Waltz of the Stars lets go. A snowflake lands on my wrist. I watch it turn to water.",
+    "For a moment I know exactly where every star belongs. A moment later I miss a sister I’ve never met."
+  ],
+  "giftEcho": [
+    "I pull my grey hood close. At home, the red sweater is waiting for a winter I hadn’t dared to plan for.",
+    "I pull the yellow scarf inside my grey hood. The fringe tickles my nose. I sneeze, and the whole forest politely echoes."
+  ],
+  "fireEcho": [
+    "I open the journal to the madmare’s story. In the margin I draw a log, with room for two.",
+    "I rub life into my hooves and draw two sticks of firewood in the journal. I leave a little white space between them."
+  ],
+  "finale": [
+    "Under my sketch, the seventh staff is a thin black shadow. Elegy of Night. I have a title. I don’t yet have a tune.",
+    "Lyra Heartstrings|Tomorrow I’ll mend the step. Then I’ll go into town and listen for Dinky’s second note.",
+    "By morning these words will still be blank to everypony else. I put a full stop after tomorrow, and carry it home."
+  ],
+  "ui": {
+    "pause": "A rest between pages",
+    "menu": [
+      "Resume",
+      "Return to Cottage"
+    ],
+    "stones": "Enchant the Sound Stones",
+    "listen": "Listen, then match the ringing stone. Click it or press R to hear it again.",
+    "play": "Pluck the gold string in order",
+    "miss": "Listen once more. The gold string is waiting.",
+    "frost": "Triple frost",
+    "thaw": "Thaw in order",
+    "retry": "Space   ·   Try again",
+    "home": "Return to Cottage",
+    "keys": "F2   Language       Esc   Pause",
+    "replay": "R   Listen",
+    "cost": [
+      "Every shadow whispers.",
+      "A heartbeat quickens.",
+      "Time ebbs away.",
+      "Hold steady in the dark.",
+      "The stars come home."
+    ]
+  }
+}

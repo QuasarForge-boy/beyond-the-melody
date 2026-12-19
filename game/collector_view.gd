@@ -47,8 +47,12 @@ func items(s):
 		"free":
 			var label=d.guideOff if s.guide<0 else d.tracks[s.guide]
 			return [link(311,1005,495,d.lampRoom if s.setting==0 else d.cottageRoom,"seat"),link(1702,1005,342,d.closePanel,"back"),link(1337,74,660,"Q    ·    "+label,"guide")]
-		"rain":return []
+		"rain","act1":return []
 	list.append(link(960,1008,680,d.closePanel,"back"))
+	if s.mode=="gallery" and g.dlc.has_dlc("act1_hearth"):
+		var manifest=g.dlc.mounted_dlcs.act1_hearth
+		var title=manifest.title_zh if g.locale=="zh_CN" else manifest.title_en
+		list.append(link(1302,822,569,"1   ·   "+title+("    ✓" if s.act1_done else ""),"act1"))
 	return list
 func fit(g,c,text,pos,w,f,sz,color,align=HORIZONTAL_ALIGNMENT_CENTER):
 	var px=sz

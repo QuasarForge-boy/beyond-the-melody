@@ -20,10 +20,26 @@ func shot(id,hold=6):
 		get_tree().quit(1)
 		return
 	var result=img.save_png(folder+id+".png")
-	if result!=OK:push_error(id)
+	if result!=OK:
+		push_error(id)
+		get_tree().quit(1)
+		return
 	print("FRAME ",id," ",result)
 	counts+=1
+static func icons(path):
+	var source=FileAccess.get_file_as_bytes("res://lyre.svg")
+	for px in [512,64]:
+		var icon=Image.new()
+		if icon.load_svg_from_buffer(source,px/512.)!=OK or icon.get_size()!=Vector2i(px,px):return false
+		if icon.save_png(path+"icon-%d.png"%px)!=OK:return false
+		print("ICON ",px)
+	return true
+
 func session():
+	if !icons(folder):
+		push_error("Hand-lyre render failed")
+		get_tree().quit(1)
+		return
 	seed(424)
 	g.age=7.
 	await shot("menu")
@@ -168,6 +184,36 @@ func session():
 	g.nocturne.trigger(7)
 	await shot("free-nocturne-zh",72)
 	s.back()
+	await act1_frames()
 	print("COLLECTOR FRAMES ",counts)
 	g.finish()
 
+
+# Follow the same page turns and score as the reader. Only the camera waits.
+func act1_frames():
+	s.open("gallery")
+	s.key(KEY_1)
+	var a=s.act1
+	for step in 120:
+		if s.mode!="act1":
+			if !s.act1_done or !s.home():
+				push_error("Chapter capture failed to complete")
+				get_tree().quit(1)
+			return
+		if a.line==0 and a.note==0:
+			match a.part:
+				"morning":await shot("act1-morning-zh",48)
+				"fire":await shot("act1-bonfire-zh",26)
+				"barn":await shot("act1-barn-zh",30)
+				"hearth":await shot("act1-hearth-zh",137)
+				"warning":await shot("act1-overture-zh",46)
+				"thaw":
+					if a.movement==0:await shot("act1-frost-zh",58)
+				"finale":await shot("act1-finale-zh",55)
+		if a.part=="stones" and a.note==1:await shot("act1-stones-zh",43)
+		if a.choosing():s.key(KEY_1)
+		elif a.playing():s.key(KEY_1+a.phrase()[a.note])
+		else:s.key(KEY_SPACE)
+		await get_tree().process_frame
+	push_error("Act I did not return to the desk")
+	get_tree().quit(1)

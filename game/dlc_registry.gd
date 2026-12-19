@@ -2,7 +2,7 @@ extends RefCounted
 ## A manifest advertises an installation. Only the game can make a slot playable.
 var chapters = [
 	{"id":"prologue", "order":0, "title_en":"A Little Light", "title_zh":"一点微光", "chapters_ref":"Prologue", "installed":true, "playable":true},
-	{"id":"act1_hearth", "order":1, "title_en":"Snow and Hearth", "title_zh":"风雪与壁炉", "chapters_ref":"1–5", "installed":false, "playable":false},
+	{"id":"act1_hearth", "order":1, "title_en":"Hearth & Snow", "title_zh":"风雪与壁炉", "chapters_ref":"1–5", "installed":false, "playable":false},
 	{"id":"act2_tulips", "order":2, "title_en":"Twenty Tulips", "title_zh":"二十朵郁金香", "chapters_ref":"6–10", "installed":false, "playable":false},
 	{"id":"act3_comet", "order":3, "title_en":"Stone and Comet", "title_zh":"石之音与彗星", "chapters_ref":"11–14", "installed":false, "playable":false},
 	{"id":"act4_discord", "order":4, "title_en":"Discord and the Firmament", "title_zh":"苍穹对峙与无序", "chapters_ref":"15–17", "installed":false, "playable":false},
@@ -47,6 +47,8 @@ func mount_manifest_dict(data: Dictionary) -> bool:
 		for chapter in chapters:
 			if chapter.id == data.get("chapter_id"):
 				chapter.installed = true
+				if chapter.id == "act1_hearth" and data.id == chapter.id:
+					chapter.playable = true
 	mounted_dlcs[data.id] = data.duplicate(true)
 	return true
 

@@ -31,7 +31,9 @@ func dual(a,b):
 	else:
 		if b.is_empty() or a.count("|")!=b.count("|"):return false
 		if "|" in a:
-			var cast={"Lyra":"天琴","Alder":"桤木","Honeycomb":"蜜糖","Stitch":"针脚","Folio":"书页"}
+			var cast={"Lyra":"天琴","Alder":"桤木","Honeycomb":"蜜糖","Stitch":"针脚","Folio":"书页",
+				"Lyra Heartstrings":"天琴心弦","Caramel":"焦糖","Applejack":"苹果杰克",
+				"Spike":"斯派克","Rarity":"瑞瑞","Twilight Sparkle":"暮光闪闪"}
 			if cast.get(a.get_slice("|",0))!=b.get_slice("|",0):return false
 	return true
 func run(checks):
@@ -264,6 +266,7 @@ func run(checks):
 	gait_checks()
 	town_ai_checks()
 	v24_checks()
+	act1_checks()
 	s.turn_home()
 	for suffix in ["",".bak"]:
 		DirAccess.remove_absolute(g.storehouse.file("collect")+suffix)
@@ -272,7 +275,9 @@ func run(checks):
 func v24_checks():
 	s.turn_home()
 	var registry=preload("res://dlc_registry.gd").new()
-	registry.scan_and_mount()
+	# Exercise the original companion-only installation before adding Act I.
+	registry.mount_manifest_dict(JSON.parse_string(FileAccess.get_file_as_string(
+		"res://dlc/comet_cottage/manifest.json")))
 	var chapters=registry.list_chapters()
 	verify(g.dlc.has_dlc("comet_cottage") and registry.has_dlc("comet_cottage") and registry.mounted_dlcs.comet_cottage.kind=="companion","bundled Comet manifest loads in the game and on rescan")
 	var ids=["prologue","act1_hearth","act2_tulips","act3_comet","act4_discord","act5_finale"]
@@ -612,3 +617,158 @@ func town_ai_checks():
 	tap(KEY_DOWN)
 	verify(s.gallery_chapter==5,"moving focus to keepsakes preserves selected chapter quote")
 	s.back()
+
+func act1_checks():
+	s.turn_home()
+	if g.locale!="en":tap(KEY_F2)
+	var registry=preload("res://dlc_registry.gd").new()
+	registry.scan_and_mount()
+	registry.scan_and_mount()
+	var slots=registry.list_chapters()
+	var ready=slots.filter(func(ch):return ch.installed and ch.playable)
+	verify(g.dlc.has_dlc("act1_hearth") and registry.has_dlc("act1_hearth") and registry.has_dlc("comet_cottage"),"bundled chapter and companion survive repeated scans")
+	verify(slots.size()==6 and ready.size()==2 and ready[0].id=="prologue" and ready[1].id=="act1_hearth" and slots==g.dlc.list_chapters(),"two of six chapters ready in order")
+	var a=s.act1
+	verify(dual(a.books.en,a.books.zh_CN),"Act I bilingual keys, speakers, choices and sequence lengths")
+	for locale in ["zh_CN","en"]:
+		if g.locale!=locale:tap(KEY_F2)
+		var layout=true
+		var px=44 if locale=="zh_CN" else 40
+		var book=a.books[locale]
+		for id in a.FLOW+["retry"]:
+			if id in ["stones","overture","dirge","thaw"]:continue
+			var entries=[book.retry] if id=="retry" else book[id]
+			for entry in entries:
+				var font=g.roman if "|" in entry else g.italic
+				if !fits(entry.split("|")[-1],font,px,1410.,159.,53.):layout=false
+				if id.ends_with("Choice") and !fits(entry,font,35,1190.,53.,53.):layout=false
+		verify(layout,"Act I dialogue including retries and both branches fits three rows at 1080p "+locale)
+	var icon=load("res://lyre.svg").get_image()
+	var ico=FileAccess.open("res://lyre.ico",FileAccess.READ)
+	verify(icon.get_size()==Vector2i(512,512) and icon.get_pixel(256,256).a>.95 and icon.get_pixel(0,0).a<.01,"Godot renders the hand-lyre with a transparent rounded frame")
+	verify(ico and ico.get_length()>118 and ico.get_16()==0 and ico.get_16()==1 and ico.get_16()==7,"Windows icon contains seven entries")
+	s.load_progress(JSON.parse_string('{"act1_done":true,"act1_choices":[1,1]}'))
+	verify(s.act1_done and s.act1_choices==[1,1],"identical decisions retain both ordered positions")
+	s.load_progress({"act1_done":"yes","act1_choices":[0,1.5]})
+	verify(!s.act1_done and s.act1_choices.is_empty(),"invalid chapter fields fall back without affecting the collection")
+	s.load_progress({"keeps":[1,2,6],"paths":[0,5],"done":true,"met":true})
+	verify(!s.act1_done and s.act1_choices==[] and s.treasures==[1,2,6] and s.routes==[0,5] and s.done and s.met,"v2.4 collector data defaults to an unread Act I")
+	# Enable the real writer only with the check suite's private filenames.
+	var original=s.save_path
+	s.save_path=g.storehouse.prefix+"collection.json"
+	g.standalone=true
+	g.stage="lane"
+	g.act=3
+	var leaves={}
+	for slot in ["manual","return"]:
+		g.x+=325.
+		g.storehouse.write_slot(g,slot)
+		leaves[slot]=FileAccess.get_file_as_bytes(g.storehouse.file(slot))
+	g.stage="desk"
+	tap(KEY_G)
+	verify(s.reader.items(s)[8][2]=="back" and s.reader.items(s)[9][2]=="act1","new link follows the entire legacy gallery including Back")
+	hit(9)
+	verify(s.mode=="act1" and a.part=="morning" and g.lyra.visible and !g.light_plane.visible,"click opens a fresh chapter with the painted rig")
+	tap(KEY_SPACE)
+	s.tick(75.)
+	verify(a.line==1 and a.words("en").begins_with("Spike|"),"reading time never consumes a page")
+	tap(KEY_F2)
+	verify(a.line==1 and g.locale=="zh_CN" and a.words(g.locale)=="斯派克|你好啊！帽衫够帅的！","F2 preserves Spike's line")
+	tap(KEY_ESCAPE)
+	var t=a.clock
+	s.tick(30.)
+	verify(a.paused and a.clock==t,"chapter pause stops its clocks")
+	click(a.view.option(1,true).get_center())
+	verify(s.home() and s.mode=="" and !s.act1_done and g.lyra.forced=="","early exit restores the desk without recording completion")
+	for branch in [0,1]:
+		act1_route(a,branch)
+		var saved=JSON.parse_string(FileAccess.get_file_as_string(s.save_path))
+		s.load_progress({})
+		s.load_progress(saved)
+		verify(s.act1_done and s.act1_choices==[branch,1-branch] and s.routes==[0,5] and s.treasures==[1,2,6] and s.done and s.met,"chapter outcome round-trips alongside old collection fields "+str(branch))
+	for slot in leaves:
+		var path=g.storehouse.file(slot)
+		verify(!leaves[slot].is_empty() and FileAccess.get_file_as_bytes(path)==leaves[slot] and !FileAccess.file_exists(path+".bak"),"prologue bookmark untouched: "+slot)
+		DirAccess.remove_absolute(path)
+	g.standalone=false
+	DirAccess.remove_absolute(s.save_path)
+	s.save_path=original
+
+func read_to(a,part):
+	for step in 45:
+		if s.mode!="act1" or a.part==part or a.choosing() or a.playing():break
+		tap(KEY_SPACE)
+	verify(a.part==part and s.mode=="act1","read to "+part)
+
+func act1_route(a,branch):
+	tap(KEY_G)
+	tap(KEY_1)
+	verify(s.mode=="act1" and a.part=="morning" and a.choices.is_empty(),"gallery shortcut starts a clean reading")
+	read_to(a,"campfireChoice")
+	tap(KEY_1+branch)
+	verify(a.words(g.locale)==a.books[g.locale].fireReply[branch],"bonfire reply follows choice")
+	read_to(a,"barn")
+	g._process(.02)
+	verify(g.lyra.forced=="boundary_cold_shiver" and is_equal_approx(g.veil.material.get_shader_parameter("chill"),.85),"blizzard drives shiver rig and frost shader")
+	read_to(a,"hearth")
+	s.tick(2.)
+	verify(a.warmth>.4 and a.frost_level<.5 and a.frost_level>.3,"hearth blooms as the frost recedes")
+	s.tick(3.)
+	verify(!g.veil.visible and a.line==0,"hearth thaws without advancing dialogue")
+	read_to(a,"hearthReply")
+	verify(a.words(g.locale)==a.books[g.locale].hearthReply[branch],"apple-farm memory answers the bonfire choice")
+	read_to(a,"stones")
+	g._process(.02)
+	g.lyra._process(.02)
+	verify(g.lyra.playing and g.lyra.pose=="lyre_eyes_closed" and g.lyra.current.rig is Skeleton2D,"tuning uses the articulated lyre pose")
+	var drum=g.score.drum
+	click(a.view.stone(a,0))
+	tap(KEY_1)
+	verify(a.note==0 and g.score.drum==drum+2,"replay stone by click and recover from a wrong note")
+	tap(KEY_D)
+	s.tick(.6)
+	click(a.view.string_box(0).get_center())
+	tap(KEY_G)
+	verify(a.note==3 and a.part=="stones","three distinct stones via letters and pointer")
+	tap(KEY_2)
+	verify(a.part=="trade","fourth sound stone attuned")
+	read_to(a,"garmentChoice")
+	click(a.view.option(1-branch,false).get_center())
+	verify(a.choices==[branch,1-branch] and a.words(g.locale)==a.books[g.locale].gift[1-branch],"garment chosen by pointer")
+	read_to(a,"overture")
+	for n in [0,3,2,4,1]:tap(KEY_1+n)
+	verify(a.part=="warning" and g.nocturne.active==0 and g.nocturne._intensity==1.,"first movement restores tenfold brilliance with its shadow cost")
+	read_to(a,"dirge")
+	var cold=a.frost_level
+	for n in [4,2,1,0]:tap(KEY_1+n)
+	verify(a.part=="thaw" and g.nocturne.active==5 and is_equal_approx(a.frost_level,3.*cold),"Lunar Dirge triples the chill immediately")
+	g._process(.03)
+	verify(g.veil.visible and g.cold>.89 and g.lyra.forced=="boundary_cold_shiver","curse reaches the shader and actor")
+	var phrases=[[0,3,2],[1,3,4],[4,2,0],[0,1,0],[2,4,3]]
+	for i in 5:
+		if i==1 and branch==0:
+			tap(KEY_2)
+			tap(KEY_ESCAPE)
+			s.tick(90.)
+			verify(a.note==1 and !a.retry,"paused frost cannot steal a note")
+			tap(KEY_ESCAPE)
+			s.tick(90.)
+			verify(a.retry and a.movement==1 and a.note==0 and is_equal_approx(a.frost_level,.62),"frozen hooves restore .62 and only reset the unfinished motif")
+			tap(KEY_F2)
+			s.tick(90.)
+			verify(a.retry and a.movement==1,"retry remains readable across F2 until acknowledged")
+			tap(KEY_SPACE)
+		var before=a.frost_level
+		tap(KEY_1+(phrases[i][0]+1)%5)
+		verify(a.movement==i and a.note==0,"out-of-order notes cannot skip motif "+str(i+1))
+		for n in phrases[i]:tap(KEY_1+n)
+		verify(g.nocturne.active==i and a.movement==i+1 and is_equal_approx(a.frost_level,0. if i==4 else maxf(.04,before-.2)),"ordered thaw and Nocturne effect "+str(i+1))
+	g._process(.02)
+	verify(a.part=="after" and !g.veil.visible and g.lyra.forced=="serene_acceptance","Waltz clears all ice")
+	read_to(a,"giftEcho")
+	verify(a.words(g.locale)==a.books[g.locale].giftEcho[1-branch],"finale remembers garment")
+	tap(KEY_SPACE)
+	verify(a.words(g.locale)==a.books[g.locale].fireEcho[branch],"journal remembers campfire")
+	read_to(a,"finale")
+	for i in a.books.en.finale.size():tap(KEY_SPACE)
+	verify(s.mode=="" and s.home() and g.nocturne.active==-1 and !g.lyra.visible and s.act1_done,"final line returns to the desk with effects cleared")

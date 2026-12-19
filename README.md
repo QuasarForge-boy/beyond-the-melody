@@ -1,11 +1,11 @@
 # Beyond the Melody
 
-<sub>《旋律之后》· Interactive Visual Journal &amp; Lyre Anthology · v2.4.0</sub>
+<sub>《旋律之后》· Interactive Visual Journal &amp; Lyre Anthology · v3.0.0</sub>
 
 > *“雨落小马镇：一盏修好的桥灯、几页留给明早的墨迹，和一段停留在风里的琴声。”*<br>
 > *“One rainy evening in Ponyville: a mended bridge lamp, a few pages kept for tomorrow morning, and a melody left lingering in the wind.”*
 
-An unofficial, single-evening interactive visual journal inspired by **shortskirtsandexplosions**'s classic *My Little Pony: Friendship is Magic* fanfic ***Background Pony***. Built with **Godot 4.7.2**, articulated painterly digital illustrations, real-time shaders, and an original synthesized lyre soundtrack.
+An unofficial bilingual interactive visual journal inspired by **shortskirtsandexplosions**'s classic *My Little Pony: Friendship is Magic* fanfic ***Background Pony***. Built with **Godot 4.7.2**, articulated painterly digital illustrations, real-time shaders, and an original synthesized lyre soundtrack.
 
 一部受 **shortskirtsandexplosions** 经典同人小说《背景小马》（*Background Pony*）启发的非营利交互式视觉日记游戏。使用 **Godot 4.7.2** 打造，融合骨骼驱动的水彩绘本美术、实时雨夜光影与水洼倒影着色器，以及完全原创合成的里拉琴原声音乐。
 
@@ -26,15 +26,24 @@ An unofficial, single-evening interactive visual journal inspired by **shortskir
 
 ## Download & Play / 下载与游玩
 
-Download the standalone Windows build and watch the 1080p promotional trailer from [**GitHub Releases**](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest):
+Find published Windows builds and the trailer on [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest). Check the version on the release page for Act I. Extract the entire Windows download and run `Beyond the Melody.exe` beside its `.pck` file.
 
-从 [**GitHub Releases**](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest) 直接下载独立可玩的 Windows 发行版及 1080p 宣传 PV：
-
-- **`Beyond-the-Melody-2-Windows.zip`** — Standalone Windows x64 build (extract and launch `Beyond the Melody.exe`, no installation or internet required).
-- **`Beyond-the-Melody-Trailer.mp4`** — 58-second 1080p real-gameplay promotional trailer (H.264 + AAC stereo).
-- **`SHA256-v2.txt`** — Checksums for all release deliverables.
+在 [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest) 查看已发布的 Windows 版本和预告片。第一幕从 v3.0.0 起收录。完整解压后，保留同目录下的 `.pck` 文件，运行 `Beyond the Melody.exe`。
 
 ---
+
+## Act I · Hearth & Snow / 第一幕 · 风雪与壁炉
+
+At the cottage desk, press **G** and then **1**, or choose **Act I · Hearth & Snow** in the Memory Gallery. A stuck zipper brings back a winter at Sweet Apple Acres. Follow Lyra from a summer bonfire to a midnight rehearsal in the snow. What you do beside Caramel and how you carry Rarity’s gifts change what Lyra writes that night.
+
+在木屋书桌前按 **G**，再按 **1**，或在记忆回廊点选 **第一幕 · 风雪与壁炉**。一枚卡住的拉链，牵出香甜苹果园的旧冬天。在夏至的篝火旁陪陪焦糖，听瑞瑞为音石附魔。你做的两次选择，会跟着天琴心弦走进雪夜的日记。
+
+- **Read and choose / 阅读与选择** — Space or a click turns each page. Choose with 1 or 2, or click a line. / 空格或点击翻页，按 1、2 或点击选项作答。
+- **Listen and play / 听音与拨弦** — Click the glowing stone or press R to hear its note again. Use 1–5, A S D F G, or click a string. / 点击发光的音石或按 R 重听，用 1–5、A S D F G 或鼠标拨弦。
+- **Survive the frost / 融霜** — After the Lunar Dirge, play I–V in order. If your hooves freeze, press Space to retry the current motif. Completed movements stay complete. / 奏完《月之挽歌》后，依次重奏前五个乐章。冻僵时按空格重试当前一段，已奏完的乐章仍然有效。
+- **Leave and revisit / 离开与重读** — Esc pauses the chapter. Return to Cottage ends the visit. Each visit begins on the first page. The latest completed pair of choices is saved in `collection.json`. Both prologue bookmarks stay in place. / 按 Esc 暂停，选择返回木屋可结束本次阅读。每次重读从头开始，最近一次通关的两个选择保存在 `collection.json`，序章的两枚书签均保留原位。
+
+The new icon shows a six-string hand-lyre above rainlit stone. The story instrument has five playable strings, and Free Lyre has eight.
 
 ## Fandom Collector's Edition Highlights / 典藏版核心特性
 
@@ -46,7 +55,7 @@ Download the standalone Windows build and watch the 1080p promotional trailer fr
 - **7 Keepsakes, Secret Letter & Memory Gallery** — Explore hidden fandom Easter eggs across Ponyville to unseal Lyra's hidden letter to the reader, revisit chapters without touching your story bookmark, and track all branching choices.
 - **Comet’s Rainy Cottage / 彗星的雨夜小屋** — The included companion expansion brings a kitten to the cottage desk in Ambience and Free Lyre. When Comet wakes, she studies you for a moment before leaning in for a rub. Watch her chase a spark as you play. Ambience cycles through Autumn Rain, Snowy Hearth and Morning Mist.
 - **Nocturne of the Firmament / 苍穹之夜曲** — Preview ten visual motifs, from a pulse of amber light to the first glow of dawn. Completing an eight-note guided phrase in Free Lyre calls up the motif paired with that recording.
-- **Player-Paced Storytelling** — Around 16–17 minutes per reading; dialogue never auto-advances on a timer.
+- **Player-Paced Storytelling** — Allow around 16–17 minutes for the prologue. Both stories wait for you to turn the page.
 
 ---
 
@@ -81,9 +90,9 @@ Saves and collector progress are stored locally under `%APPDATA%\Beyond the Melo
 
 ### Chapters and expansion packs / 篇章与扩展
 
-Story & Lore shows how many story slots are ready. *A Little Light* is playable in v2.4.0. The five main story arcs are planned. The six Memory Gallery visits revisit scenes within the prologue.
+Story & Lore shows **2 / 6** playable chapters. The prologue *A Little Light* and Act I *Hearth & Snow* are included. The six numbered memory visits still open scenes from the prologue.
 
-故事与设定页显示可游玩篇章数。当前开放序章《一点微光》，后续五幕仍在规划中。记忆回廊的六个入口可重访序章片段。
+剧情介绍页显示 **2 / 6** 篇章就绪，含序章《一点微光》和第一幕《风雪与壁炉》。记忆回廊左页的六个入口仍可重温序章片段，右页可开启第一幕。
 
 The game scans `dlc/` beside the Windows executable and `%APPDATA%\Beyond the Melody\dlc\` on startup. Each add-on pack supplies `res://dlc/<id>/manifest.json`. The included companion needs no separate download. Pack files cannot replace existing game resources.
 
@@ -102,7 +111,7 @@ godot --headless --path game -- --check
 godot --headless --path game --fixed-fps 30 -- --rehearse --story=en --choices=000
 godot --headless --path game --fixed-fps 30 -- --rehearse --story=zh_CN --choices=111
 
-# 4. Capture the 1080p collector frames in proof/collector/
+# 4. Capture collector and Act I frames at 1080p plus both icon sizes in proof/collector/
 godot --path game --fixed-fps 60 -- --collector-frames
 
 # 5. Launch the game in Godot
@@ -115,7 +124,7 @@ godot --path game
 - `source/` — Asset pipelines & build utilities (`score.py` & `folio.py` audio synthesis, `Bridge lamp.blend` & `lantern.py` Blender lamp asset, `slices.gd`, `notices.gd`, `package.py`, `review.py`).
 - `docs/NARRATIVE_BIBLE.md` — Complete 20-chapter *Background Pony* narrative & lore reference, including the full 10-movement *Nocturne of the Firmament* archive and adaptation guardrails.
 - `Development.md` — Engineering, art review, and benchmark notes.
-- `SHA256-v2.txt` — SHA-256 verification checksums for release packages.
+- `game/chapters/act1_hearth/` — Bilingual story, chapter controller, painter and flame shader. The bundled manifest lives in `game/dlc/act1_hearth/`.
 
 ---
 
@@ -142,8 +151,8 @@ Ben, Samrose, RazgrizS57, Demetrius, Melodia
 
 ### Production · 制作说明
 
-Beyond the Melody is an independent, non-commercial fan work, unaffiliated with Hasbro or the original author. The episode script and synthesized lyre score are original. The AI-assisted digital paintings were adapted from character references. The team used Godot Engine and Blender for the scenes and animation.
+Beyond the Melody is an independent, non-commercial fan work, unaffiliated with Hasbro or the original author. The prologue and synthesized lyre score are original. Act I adapts chapters 1–5 of Background Pony. The AI-assisted digital paintings were adapted from character references. The team used Godot Engine and Blender for the scenes and animation.
 
-《背景小马：旋律之后》是独立制作的非营利同人作品，与孩之宝及原作者均无隶属或合作关系。本篇剧本与合成里拉琴配乐均为原创。数字绘画以角色参考图为蓝本，借助人工智能绘制。场景与动画使用 Godot Engine 和 Blender 制作。
+《背景小马：旋律之后》是独立制作的非营利同人作品，与孩之宝及原作者均无隶属或合作关系。序章剧本与合成里拉琴配乐为原创，第一幕改编自《背景小马》第一至五章。数字绘画以角色参考图为蓝本，借助人工智能绘制。场景与动画使用 Godot Engine 和 Blender 制作。
 
 > *“一盏桥灯亮到天明，合上日记之前，愿你也听见那一小段留在雨声里的弦音。”*

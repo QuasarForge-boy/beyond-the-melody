@@ -10,6 +10,7 @@ const CHORD=[0,4,2,1,7]
 const IVORIES=[KEY_A,KEY_S,KEY_D,KEY_F,KEY_G,KEY_H,KEY_J,KEY_K]
 const PATHS=["bunChoice","wireChoice","finalChoice"]
 var g
+var save_path=SAVE
 var books={}
 var mirror={}
 var mode=""
@@ -18,6 +19,9 @@ var history=[]
 var treasures=[]
 var routes=[]
 var done=false
+var act1_done=false
+var act1_choices=[]
+var act1=preload("res://chapters/act1_hearth/act1_chapter.gd").new()
 var met=false
 var visit=false
 var writing=false
@@ -58,8 +62,8 @@ func prepare(game):
 	spark_rng.seed=24013
 	books.en=g.d
 	books.zh_CN=JSON.parse_string(FileAccess.get_file_as_string("res://story/zh_CN.json"))
-	if g.standalone and FileAccess.file_exists(SAVE):
-		var data=JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	if g.standalone and FileAccess.file_exists(save_path):
+		var data=JSON.parse_string(FileAccess.get_file_as_string(save_path))
 		if data is Dictionary:
 			load_progress(data)
 			if !Array(OS.get_cmdline_user_args()).any(func(arg):return arg.begins_with("--story=")):
@@ -73,6 +77,15 @@ func load_progress(data):
 	routes=indices(data.get("paths",[]),PATHS.size()*2)
 	done=data.get("done",false)==true
 	met=data.get("met",false)==true
+	act1_done=data.get("act1_done") is bool and data.act1_done
+	act1_choices=[]
+	var pair=data.get("act1_choices",[])
+	if pair is Array and pair.size()==2:
+		for value in pair:
+			if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or (value!=0 and value!=1):
+				act1_choices.clear()
+				break
+			act1_choices.append(int(value))
 
 func indices(values,limit):
 	var result=[]
@@ -94,9 +107,10 @@ func map_text(a,b):
 		mirror[b]=a
 func save():
 	if !g.standalone:return
-	var file=FileAccess.open(SAVE,FileAccess.WRITE)
+	var file=FileAccess.open(save_path,FileAccess.WRITE)
 	if file:
-		file.store_string(JSON.stringify({"keeps":treasures,"paths":routes,"done":done,"met":met,"language":g.locale}))
+		file.store_string(JSON.stringify({"keeps":treasures,"paths":routes,"done":done,"met":met,"language":g.locale,
+			"act1_done":act1_done,"act1_choices":act1_choices}))
 		file.close()
 func translate():
 	if mode=="secret":inscription()
@@ -111,7 +125,7 @@ func toggle():
 	g.locale="en" if g.locale=="zh_CN" else "zh_CN"
 	g.d=books[g.locale]
 	g.fonts()
-	translate()
+	if mode!="act1":translate()
 	save()
 func decide(k,i):
 	var idx=2*PATHS.find(k)+i
@@ -201,7 +215,23 @@ func poem(body):
 	for line in body.split("\n"):
 		lines.append_array(g.line_wrap(line,g.pen,30,580))
 	return "\n".join(lines)
+func open_act1():
+	if !home() or !g.dlc.has_dlc("act1_hearth") or mode=="act1":return
+	g.score.stop_piece()
+	open("act1")
+	act1.begin(g)
+
+func leave_act1(completed):
+	if completed:
+		act1_done=true
+		act1_choices=act1.choices.duplicate()
+		save()
+	turn_home()
+
 func back():
+	if mode=="act1":
+		leave_act1(false)
+		return
 	if mode=="":return
 	g.score.stop_piece()
 	if live():end_live()
@@ -272,6 +302,7 @@ func end_live():
 	g.lyra.playing=false
 	g.lyra.singing=0.
 func turn_home(gallery=false):
+	if mode=="act1":act1.finish(g)
 	if live():end_live()
 	if !visit and g.standalone and g.stage!="desk":g.storehouse.write_slot(g,"return")
 	g.resume_available=g.standalone and g.storehouse.exists("return")
@@ -386,6 +417,9 @@ func hear(i):
 	if g.score.track==i:g.score.stop_piece()
 	else:g.score.play_piece(i)
 func tick(dt):
+	if mode=="act1":
+		act1.tick(g,dt)
+		return
 	if g.paused:return
 	age+=dt
 	notice=maxf(notice-dt,0.)
@@ -458,6 +492,7 @@ func activate(i):
 		"piece":hear(n)
 		"listen":hear(item)
 		"chapter":jump(n)
+		"act1":open_act1()
 		"keep":item=n;age=0.
 		"turn":
 			item=1-item
@@ -468,6 +503,9 @@ func activate(i):
 		"desk":turn_home(true)
 		_:open(cmd)
 func mouse_press(p):
+	if mode=="act1":
+		act1.click(g,p)
+		return true
 	if with_comet() and comet.hit_test(p):
 		pet_comet()
 		return true
@@ -492,6 +530,12 @@ func mouse_press(p):
 			return true
 	return false
 func key(k):
+	if mode=="act1":
+		act1.key(g,k)
+		return true
+	if mode=="gallery" and k==KEY_1:
+		open_act1()
+		return true
 	if mode!="" and k==KEY_ESCAPE:back();return true
 	if live():
 		if k==KEY_F2:
