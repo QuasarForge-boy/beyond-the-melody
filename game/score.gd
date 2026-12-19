@@ -13,6 +13,9 @@ const TAKES = {
 }
 var catalogue=JSON.parse_string(FileAccess.get_file_as_string("res://story/repertoire.json"))
 var solo=AudioStreamPlayer.new()
+var outgoing=AudioStreamPlayer.new()
+var fade=0.
+var previous_gain=0.
 var track=-1
 var beat=-1
 var picked=-1
@@ -37,6 +40,7 @@ var release_frame = 0
 
 func _ready():
 	add_child(solo)
+	add_child(outgoing)
 	for id in range(10):
 		var key=("string"+str(id)) if id<8 else ["brook","humming"][id-8]
 		bank[key]=load("res://sound/"+key+".ogg")
@@ -64,20 +68,37 @@ func _ready():
 		players.append(voice)
 
 func stop_piece():
+	fade=0.
+	outgoing.stop()
 	solo.stop()
 	track=-1
 	beat=-1
 	picked=-1
 	playtime=0.
 func play_piece(i):
-	stop_piece()
+	if studio=="rain" and track>=0:
+		var spare=outgoing
+		outgoing=solo
+		solo=spare
+		solo.stop()
+		previous_gain=outgoing.volume_linear
+		fade=1.
+		beat=-1
+		picked=-1
+		playtime=0.
+	else:stop_piece()
 	track=i
 	solo.stream=load("res://sound/folio"+str(track)+".ogg")
-	solo.volume_db=-13. if studio=="rain" else -4.
+	solo.volume_db=-80. if fade>0. else (-13. if studio=="rain" else -4.)
 	solo.play()
 func advance_piece(dt):
 	picked=-1
 	if track<0 or closing:return
+	if fade>0.:
+		fade=maxf(0.,fade-dt*1.6)
+		outgoing.volume_linear=previous_gain*smoothstep(0.,1.,fade)
+		solo.volume_linear=db_to_linear(-13.)*smoothstep(0.,1.,1.-fade)
+		if fade<=0.:outgoing.stop()
 	var song=catalogue[track]
 	playtime+=dt
 	if DisplayServer.get_name()!="headless" and solo.playing:
@@ -213,8 +234,9 @@ func mix(delta,stage,rain,cold,act,playing):
 		target.glass=.064 if stage=="home" else .059*(1.-smoothstep(2.,10.,elapsed))
 	if studio!="" or track>=0:
 		for part in ["bow","air","lace","voices"]:target[part]=0.
-		target.glass=.35 if studio=="rain" else (.14 if inside else 0.)
-		target.water=rain*.067 if road else 0.
+		target.glass=(.35 if studio=="rain" else .14) if inside else 0.
+		target.water=rain*(.13 if studio=="rain" else .067) if road else 0.
+		if studio=="rain":target.wind=.092 if dream else 0.
 	for k in BEDS:
 		var rate = 1.02
 		if playing or cold>.02: rate=3.48

@@ -4,6 +4,16 @@ extends RefCounted
 
 static var grids: Dictionary = {}
 
+static func page_position(t: float) -> Vector2:
+	return Vector2(293 + sin(t * .17) * 80., 486 + cos(t * .25) * 101.)
+
+static func on_page(g, point: Vector2) -> bool:
+	var frame: Transform2D = g.back.global_transform * Transform2D(0., -g.back.texture.get_size() * .5)
+	var phase: float = g.age * .62 + .24 * g.pulse.max()
+	var local := frame * Transform2D(-.42 + .32 * sin(phase * .68), page_position(g.age))
+	var half_height := (252. + 53. * cos(.71 * phase)) * .275
+	return Rect2(-76, -half_height - 8., 152, half_height * 2. + 16.).has_point(local.affine_inverse() * point)
+
 static func paint(g) -> void:
 	if g.back.texture == null:
 		return
@@ -30,8 +40,10 @@ static func paint(g) -> void:
 		_filigree(g, Vector2(1117, 683), Vector2(498, 654), -1., t, pulse, .57)
 		_filigree(g, Vector2(1211, 634), Vector2(1543, 451), 1., t + 2., pulse, .63)
 	else:
+		if g.collect.mode=="rain":
+			g.light(g,Vector2(838,550),410.+35.*sin(t*.64),Color(1.,.67,.22,.115+.09*pulse))
 		# Two details mentioned in the narration. Their paths never cross Lyra.
-		_leaf(g, frame, Vector2(293 + sin(t * .17) * 80., 486 + cos(t * .25) * 101.), 121., -.42, t, 0, .93, pulse)
+		_leaf(g, frame, page_position(t), 121., -.42, t, 0, .93, pulse)
 		_leaf(g, frame, Vector2(1336 + cos(t * .19) * 116., 309 + sin(t * .26) * 82.), 107., .29, t, 1, .89, pulse)
 		_leaf(g, frame, Vector2(121 + sin(t * .23) * 65., 343 + sin(t * .3) * 154.), 55., -.82, t, 2, .58, pulse)
 		_leaf(g, frame, Vector2(1507 + cos(t * .27) * 71., 659 + sin(t * .24) * 139.), 73., -.51, t, 3, .67, pulse)

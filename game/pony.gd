@@ -91,11 +91,19 @@ func acting(g):
 func _process(dt):
 	if !visible:return
 	var g=get_parent()
-	dt=minf(dt,.05)
+	dt=clampf(dt,0.,.07)
 	clock+=dt
 	var t=clock+personal
-	stride=lerpf(stride,clampf(absf(speed)/(105. if !role else 48.),0,1),1.-exp(-dt*15.))
-	phase=fposmod(phase+absf(speed)*dt/((86. if !role else 73.)*size),1.)
+	var stride_amp=48.16 if !role else 28.0
+	var cycle_len=(stride_amp/0.56)*size
+	var moving=absf(speed)>=3.5
+	var settle=1.-exp(-dt*18.)
+	if moving:
+		stride=lerpf(stride,1.,1.-exp(-dt*15.))
+		phase=fposmod(phase+absf(speed)*dt/cycle_len,1.)
+	else:
+		stride=lerpf(stride,0.,settle)
+		if stride<.001:stride=0.
 	scale=Vector2(facing*size,size)
 	if !role:
 		var glance=0.
@@ -148,12 +156,20 @@ func _process(dt):
 	if !playing:
 		for i in 4:
 			var k=Rig.LIMBS[i]
+			if !moving:
+				var ease=settle if stride>0. else 1.
+				b[k].position=b[k].position.lerp(r[k],ease)
+				b[k+"Toe"].position=b[k+"Toe"].position.lerp(r[k+"Toe"],ease)
+				b[k+"Toe"].rotation=lerpf(b[k+"Toe"].rotation,0.,ease)
+				contacts[i]=contacts[i].lerp(current.foot[i],ease)
+				hooves[i]=false
+				continue
 			var f=fposmod(phase+[0.,.5,.72,.22][i],1.)
 			var fly=smoothstep(.0,1.,(f-.56)/.44)
 			var run=(.5-f/.56) if f<.56 else (fly-.5)
 			var lift=sin(fly*PI)
-			var stride_amp=28. if crowd else (48.16 if !role else 23.)
-			var shift=Vector2(run*stride_amp,-lift*(12.5 if !role else 8.))*stride
+			# Only lift eases in. Scaling stance by stride would slide slow feet.
+			var shift=Vector2(run*stride_amp*signf(speed)*facing,-lift*(12.5 if !role else 8.)*stride)
 			b[k].position=r[k]+Vector2(shift.x*.45,shift.y*.59)
 			b[k+"Toe"].position=r[k+"Toe"]+Vector2(shift.x*.55,shift.y*.41)
 			b[k+"Toe"].rotation=-.112*stride*lift

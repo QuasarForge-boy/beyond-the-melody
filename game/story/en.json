@@ -69,7 +69,7 @@
   "steps": [
     "A bun at Sugarcube Corner, to the left of the bridge.",
     "Stitch waits with the post by the bridge.",
-    "Find Folio at the library in the great oak.",
+    "Find Folio at Golden Oak Library.",
     "Look at the dark lamp beside the bridge.",
     "Honeycomb keeps a tin of oil at the bakery.",
     "Bring the oil back to the bridge lamp.",
@@ -343,15 +343,40 @@
   "creditButton": "Fan Tribute & Credits",
   "tribute": "To the ones who listened",
   "creditsTitle": "In gratitude",
-  "dedication": "For the readers who carried a mint unicorn into the margins of their own lives. For every drawing in a schoolbook, every piano cover recorded after midnight, every story passed quietly to a friend.\n\nA light in one window is enough to walk home by.",
-  "creditBody": "Inspired by Background Pony, written by shortskirtsandexplosions.\n\nWith love to the My Little Pony fandom, who kept listening for Lyra.\n\nAn independent fan-made episode with original writing and music, AI-assisted paintings, and animation built in Godot and Blender.",
+  "dedication": "For the readers of Background Pony who heard a lyre beneath the Night-Caller’s Lunar Dirge.\n\nYou drew a little mint unicorn in a margin. You played her tune for a friend. Each time, she came home.\n\nTo love and to be loved. Every one of us was born for love.",
+  "creditBody": [
+    [
+      "Background Pony  ·  Original story",
+      "shortskirtsandexplosions"
+    ],
+    [
+      "Fimfiction",
+      "fimfiction.net/story/19198/background-pony"
+    ],
+    [
+      "Chinese translation",
+      "PinkieSparle   ·   Nightscream"
+    ],
+    [
+      "Advisors",
+      "TNBi Lulamoon   ·   魔法师T_T"
+    ],
+    [
+      "Cover artists  ·  Column cover",
+      "Spotlight & Ramiras   ·   矽日锶钇"
+    ],
+    [
+      "FimTale archive  ·  Bilibili column",
+      "fimtale.com/t/2520   ·   灵鹏马尾鸢 (cv4711879)"
+    ]
+  ],
   "loreHead": "The pony at the window",
-  "loreText": "Lyra Heartstrings plays the lyre in Ponyville. A curse takes her out of other ponies’ memories. A friend can turn away for an afternoon and come back a stranger.\n\nOnly Lyra can read the journal she keeps. Tonight, you can read it with her.",
+  "loreText": "In Ponyville, Lyra Heartstrings plays the lyre. The Night-Caller’s Lunar Dirge takes her from memory. An old friend can meet her for the first time twice in a day.\n\nTo everypony else, each word she writes leaves a blank page. Tonight, you can read it with her.",
   "loreRight": "The last white stone",
-  "loreRoad": "Beneath Canterlot Mountain the road turns bitterly cold. Lyra has tried to leave many times. Her breath always fails before the bend.\n\nFollow a broken bell note to a little bridge. A kindness can stay here long after its maker has been forgotten.",
+  "loreRoad": "Below Canterlot, the road turns bitterly cold at the last white stone. Lyra always runs out of breath before the bend.\n\nDown in Ponyville a bell misses a note. Follow that little gap in the symphony of life to the bridge.",
   "preface": "For the morning",
-  "firstLeaf": "Yesterday I met an old friend\nfor the first time.\n\nShe asked me what I played.\nI told her. She smiled.\n\nI wrote it down here, where\nonly I can read it.",
-  "secondLeaf": "The road below Canterlot\nstill freezes under my hooves.\nSo I have a little time.\n\nTime to make the world\nmore beautiful, even when\nthe world cannot remember\nwho made it beautiful.",
+  "firstLeaf": "Yesterday I met an old friend\nfor the first time.\n\nShe asked what I played.\nI told her. She smiled.\n\nTo her this page is blank.\nI can still see her smile.",
+  "secondLeaf": "The road below Canterlot\nstill freezes under my hooves.\n\nEven a background pony can\nadd a note to the symphony\nof life.\n\nFor everypony.\nFor me, tomorrow morning.",
   "tracks": [
     "Before the Rain",
     "The Unremembered Lamp",
@@ -399,7 +424,8 @@
     "Warmth without memory",
     "Echo of a golden flute",
     "A star over Canterlot",
-    "The only reader"
+    "The only reader",
+    "Echo of the Lunar Dirge"
   ],
   "hints": [
     "A dry flower by the candle.",
@@ -407,7 +433,8 @@
     "Greet the pony in the checked cap twice.",
     "Touch the glint below the market bridge.",
     "Face the mountain and stand still in the cold for four seconds.",
-    "Look for five pencilled numbers."
+    "Look for five pencilled numbers.",
+    "Wait three seconds in the violet mist or pluck a string. Try B or touch the page with the little fish."
   ],
   "memories": [
     "Twenty tulips in the dust. Neither of us said a word. For a moment there was nowhere I ended and your embrace began.",
@@ -415,7 +442,8 @@
     "Twice he met me for the first time. Twice he made room for me in the sun.",
     "A golden flute answered from the brook. Even after the water stilled I could feel the last note in my teeth.",
     "For once, something crossed the boundary. I hummed until its silver thread was gone.",
-    "There is a page folded into the back cover. This time I know exactly whom I’m writing to."
+    "There is a page folded into the back cover. This time I know exactly whom I’m writing to.",
+    "Even if the Night-Caller’s Lunar Dirge takes every name, someone still carries the tune. I was here. I played it for her."
   ],
   "warm": "Alder|Well, a brand-new stranger! Come stand here, my dear. I’ve been keeping this patch of sunshine for you.",
   "greet": "Greet Alder",
@@ -441,5 +469,27 @@
   "rest": "An evening at home",
   "shelf": "Archive",
   "discovered": "Kept in the margin",
-  "keepMore": "Unfold a memory"
+  "keepMore": "Unfold a memory",
+  "special": "Special Thanks",
+  "backDedication": "Back to Dedication",
+  "thanks": [
+    "NightlySound   ·   Seattle_Lite",
+    "TheBrianJ   ·   Laichonious",
+    "Gamestop   ·   Spotlight",
+    "Ramiras   ·   theworstwriter",
+    "Props   ·   Daredevil",
+    "Warden   ·   VivaceCapriccioso",
+    "Ben   ·   Samrose",
+    "RazgrizS57   ·   Demetrius",
+    "Melodia"
+  ],
+  "production": "Production notes",
+  "productionNote": "This independent, non-commercial fan work is unaffiliated with Hasbro or the author of Background Pony.\n\nThe episode script and synthesized lyre score are original. The digital paintings were adapted from character references with AI assistance.\n\nMade with Godot Engine and Blender.",
+  "guideOff": "Play along  ·  Off",
+  "scenes": [
+    "Rainy Cottage",
+    "Rain-Lit Bridge",
+    "Violet String Sky"
+  ],
+  "ambHint": "Tab   Scene      N   Next piece      1–8 or ASDFGHJK   Play along      Esc   Return"
 }

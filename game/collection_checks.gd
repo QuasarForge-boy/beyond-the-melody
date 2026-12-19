@@ -30,6 +30,9 @@ func dual(a,b):
 			if !dual(a[i],b[i]):return false
 	else:
 		if b.is_empty() or a.count("|")!=b.count("|"):return false
+		if "|" in a:
+			var cast={"Lyra":"天琴","Alder":"桤木","Honeycomb":"蜜糖","Stitch":"针脚","Folio":"书页"}
+			if cast.get(a.get_slice("|",0))!=b.get_slice("|",0):return false
 	return true
 func run(checks):
 	q=checks
@@ -49,6 +52,7 @@ func run(checks):
 	var rows=g.line_wrap(text,g.roman,44,575.)
 	for line in rows:
 		if g.roman.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,44).x>575.:wide=false
+	chinese_layout()
 	verify(rows.size()>2 and "".join(rows)==text and wide,"long unspaced Chinese lines fit by measured width")
 	tap(KEY_ESCAPE)
 	g.selected=7
@@ -59,6 +63,20 @@ func run(checks):
 	verify(s.mode=="lore","open the premise from the painted desk")
 	hit(0)
 	verify(s.mode=="tribute","tribute leaf from story and lore")
+	var paper=g.score.drum
+	hit(0)
+	verify(s.item==1 and s.reader.items(s)[0][1]==g.d.backDedication and g.score.drum==paper+1,"second credit spread and paper sound")
+	tap(KEY_ENTER)
+	verify(s.item==0 and s.reader.items(s)[0][1]==g.d.special,"keyboard returns to dedication")
+	var credits_ok=true
+	for book in s.books.values():
+		for who in ["shortskirtsandexplosions","fimfiction.net/story/19198/background-pony","PinkieSparle","Nightscream","TNBi Lulamoon","魔法师T_T","Spotlight","Ramiras","矽日锶钇","fimtale.com/t/2520","灵鹏马尾鸢","cv4711879"]:
+			if !str(book.creditBody).contains(who):credits_ok=false
+		for who in ["NightlySound","Seattle_Lite","TheBrianJ","Laichonious","Gamestop","Spotlight","Ramiras","theworstwriter","Props","Daredevil","Warden","VivaceCapriccioso","Ben","Samrose","RazgrizS57","Demetrius","Melodia"]:
+			if !str(book.thanks).contains(who):credits_ok=false
+		for term in ["Godot Engine","Blender","Hasbro" if book==s.books.en else "孩之宝"]:
+			if !book.productionNote.contains(term):credits_ok=false
+	verify(credits_ok,"bilingual original, translation, archive, community and production credits")
 	tap(KEY_ESCAPE)
 	tap(KEY_ESCAPE)
 	hit(1)
@@ -86,11 +104,34 @@ func run(checks):
 	verify(keys_ok,"all eight letter and digit bindings")
 	click(Vector2(1395.,474.))
 	verify(s.item==4,"mouse maps to fifth free string")
+	verify(s.guide==-1,"guide starts off")
+	hit(2)
+	verify(s.guide==0 and s.guide_note(0)==g.score.catalogue[0].cues[0][1],"piece badge enables the score")
+	tap(KEY_8)
+	verify(s.next_note==0 and s.held[7]==1.,"improvised notes sound without disturbing the guide")
+	for i in 8:
+		var note=int(g.score.catalogue[0].cues[i][1])
+		if i%3==0:tap(KEY_1+note)
+		elif i%3==1:tap(s.IVORIES[note])
+		else:click(Vector2(935+115*note,510))
+	verify(s.next_note==0 and s.phrase_start==8 and s.shimmer==1. and s.notes.back()[3],"eight matched plucks via all bindings sparkle and advance the phrase")
+	s.tick(1.1)
+	for i in 7:tap(KEY_Q)
+	verify(s.shimmer==0. and s.guide==-1,"guide skips sealed track and returns to improvisation")
+	tap(KEY_Q)
 	tap(KEY_TAB)
 	g.travel(.016)
 	verify(s.setting==1 and g.lyra.playing and g.stage=="lane" and g.act==8,"turn from the desk to the rain-lit bridge")
 	for n in [1,5,3,2,8]:tap(KEY_1+n-1)
 	verify(s.unlocked() and 5 in s.treasures,"hidden motif unseals song and final letter")
+	for i in 7:tap(KEY_Q)
+	verify(s.guide==7 and s.guide_note(7)==g.score.catalogue[7].cues[7][1],"secret joins guide after motif")
+	s.phrase_start=40
+	verify(s.guide_note(7)==g.score.catalogue[7].cues[0][1],"short final phrase continues from the first cue")
+	tap(KEY_Q)
+	s.treasures.clear()
+	for n in s.CHORD:tap(KEY_1+n)
+	verify(s.guide==-1 and s.unlocked(),"motif also works without the guide")
 	tap(KEY_ESCAPE)
 	verify(g.stage=="desk" and !g.lyra.playing and g.rain==0.,"free play restores the previous location")
 	hit(2)
@@ -99,7 +140,7 @@ func run(checks):
 	tap(KEY_ESCAPE)
 	hit(1)
 	hit(6)
-	hit(6)
+	hit(s.KEEP_COUNT)
 	verify(s.mode=="secret" and g.ink[7].text.contains("Lyra Heartstrings"),"unsealed reader letter")
 	tap(KEY_F2)
 	verify(g.locale=="zh_CN" and g.ink[5].text.contains("手指"),"open letter changes language")
@@ -111,8 +152,29 @@ func run(checks):
 	g.score.advance_piece(73.)
 	s.tick(8.)
 	verify(g.score.track==1,"rain room cycles pieces")
+	tap(KEY_N)
+	verify(g.score.track==2 and g.score.fade>0. and s.hint_time==2.6,"N starts a gentle skip and displays controls")
+	s.tick(2.61)
+	verify(g.score.fade==0. and s.hint_time==0.,"music settles and hint disappears")
+	var mouse=InputEventMouseMotion.new()
+	g._input(mouse)
+	verify(s.hint_time==2.6,"pointer motion recalls the hint")
+	for i in [1,2,0]:
+		tap(KEY_TAB)
+		g._process(.016)
+		var bed=["glass","water","wind"][i]
+		for frame in 120:g.score.mix(.05,g.stage,g.rain,0.,g.act,false)
+		verify(s.setting==i and g.stage==["desk","lane","dream"][i] and g.score.envelopes[bed]>.08 and g.score.envelopes.values().max()==g.score.envelopes[bed] and s.hint_time>2.5 and s.scene_fade>0.,"ambience scene, transition and bed "+bed)
+		if i==1:verify(g.lyra.playing and g.act==8 and g.umber_dip==1. and g.rain==1.,"seated bridge solo without foreground crowd")
+		tap(KEY_8)
+		verify(s.held[7]==1. and g.score.track==2,"soft accompaniment preserves soundtrack "+bed)
+	tap(KEY_TAB)
+	tap(KEY_TAB)
 	tap(KEY_ESCAPE)
 	verify(g.stage=="desk" and s.mode=="" and g.score.track==-1,"escape leaves ambience cleanly")
+	s.open("free")
+	verify(s.setting==0 and g.stage=="desk" and s.guide==-1,"free play starts at the desk after violet ambience")
+	tap(KEY_ESCAPE)
 	s.treasures=[]
 	s.met=false
 	s.done=false
@@ -196,6 +258,170 @@ func run(checks):
 	tap(KEY_ESCAPE)
 	verify(g.journal and g.stage=="lane" and g.x==1090. and g.act==5,"free lyre round trip preserves road journal and progress")
 	s.turn_home()
+	lunar_checks()
+	gait_checks()
+	s.turn_home()
 	for suffix in ["",".bak"]:
 		DirAccess.remove_absolute(g.storehouse.file("collect")+suffix)
 
+
+func fits(text,font,sz,width,height,lead):
+	var used=0.
+	for block in text.split("\n"):
+		if block.is_empty():
+			used+=lead*.59
+			continue
+		for row in g.line_wrap(block,font,sz,width):
+			if font.get_string_size(row,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x>width:return false
+			used+=lead
+	return used<=height
+
+func chinese_layout():
+	var d=g.d
+	var corpus=JSON.stringify(d)
+	var ok=d.title=="旋律之后" and d.signature=="天琴心弦"
+	for term in ["小马镇","方糖角落","金橡树图书馆","坎特洛特","月之挽歌","唤夜者","存在之马","生命的交响","背景中的小马","写下的每一个字都会化作白纸"]:
+		if !corpus.contains(term):ok=false
+	for old in ["小马谷","方糖小屋","旋律之外","莱拉"]:
+		if corpus.contains(old):ok=false
+	verify(ok,"Chinese names, places and literary motifs")
+	ok=true
+	for key in ["entry","pageRight","ending","endingRight","firstLeaf","secondLeaf","journal","readerBody","readerEnd"]:
+		var body="\n".join(d.journal) if key=="journal" else d[key]
+		if key.begins_with("reader"):body=s.poem(body)
+		var px=30 if key.begins_with("reader") or key.ends_with("Leaf") else 31
+		var rows=body.split("\n")
+		if rows.size()*(g.pen.get_height(px)+9)>472.:ok=false
+		for row in rows:
+			if g.pen.get_string_size(row,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>590.:ok=false
+	verify(ok,"Chinese book, journal and unsealed letter fit handwritten leaf bounds")
+	ok=true
+	for key in ["props","bakery","post","library","oil","oilKnown","dark","mend","light","road","cold","after","near","dream","veil","final0","final1","answer","close","familiar","repeat","stranger","lit","vista","wire0","wire1","bun0","bun1","parting","crumb","riverReply","bagReply","windReply"]:
+		for entry in d[key]:
+			for line in (entry if entry is Array else [entry]):
+				if !fits(line.split("|")[-1],g.roman if "|" in line else g.italic,44,1410,159,53):ok=false
+	verify(ok,"Chinese dialogue and branch substitutions fit three rows at 1080p")
+	ok=true
+	for label in d.menu+[d.menu[4]+"    ·    "+d.levels[2],d.escape]:
+		if g.italic.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,41).x>612.:ok=false
+	verify(ok,"Chinese pause labels clear the selection ornaments")
+	ok=fits(d.loreText,g.roman,32,585,481,45) and fits(d.loreRoad,g.roman,31,575,438,45)
+	ok=ok and fits(d.dedication,g.roman,32,580,530,46) and fits(d.productionNote,g.roman,31,580,530,45)
+	for line in d.margins+[d.clue]:
+		if !fits(line,g.pen,28,546,175,42):ok=false
+	for line in d.memories+d.hints:
+		if !fits(line,g.pen,34,547,360,56):ok=false
+	verify(ok,"Chinese collector paragraphs clear buttons and leaf edges")
+
+func lunar_checks():
+	s.load_progress(JSON.parse_string('{"keeps":[0,1,2,3,4,5],"paths":[0,5],"done":true}'))
+	verify(s.treasures.size()==6 and s.unlocked() and s.routes==[0,5] and s.LUNAR not in s.treasures,"legacy six-item save retains reader letter and routes")
+	s.jump(4)
+	g.cut=0.
+	s.tick(2.99)
+	verify(s.LUNAR not in s.treasures,"violet vigil waits three full seconds")
+	s.tick(.02)
+	verify(s.treasures.size()==s.KEEP_COUNT and s.LUNAR==s.marked and s.visit,"gallery vigil discovers the seventh page")
+	s.treasures.clear()
+	g.back.draw_back(0.)
+	var center=preload("res://dream.gd").page_position(g.age)-g.back.texture.get_size()*.5
+	click(g.back.to_global(center))
+	verify(s.treasures==[s.LUNAR] and !s.unlocked() and g.reading==0.,"floating fish hit preserves dialogue and letter lock")
+	s.treasures.clear()
+	tap(KEY_3)
+	verify(s.LUNAR in s.treasures and g.pulse[2]==1. and g.index==0,"pluck during gallery narration preserves the line")
+	s.treasures.clear()
+	tap(KEY_B)
+	verify(s.LUNAR in s.treasures,"B finds the dream page")
+	s.turn_home()
+	for stage in ["dream","veil"]:
+		s.treasures.clear()
+		g.stage=stage
+		g.learn(3 if stage=="dream" else 4)
+		tap(KEY_1+g.TUNES[g.song][0])
+		verify(s.LUNAR in s.treasures and g.played==1,"story pluck discovers page and still plays in "+stage)
+	s.turn_home()
+	s.load_progress({"keeps":range(s.KEEP_COUNT)})
+	s.open("archive")
+	for i in 6:tap(KEY_DOWN)
+	verify(s.item==s.LUNAR and g.d.keepNames.size()==7 and g.d.hints.size()==7 and g.d.memories.size()==7,"archive reaches seventh reflection by keyboard")
+	s.turn_home()
+
+func gait_checks():
+	g.stage="lane"
+	g.rain=1.
+	g.x=750.
+	g.t=1.
+	g.travel(.016)
+	var fresh=true
+	for b in g.actors:
+		if b.speed!=0.:fresh=false
+	verify(fresh,"stage entry resets all world samples")
+	g.t+=.02
+	g.mem.moves[0]=-12.
+	g.travel(.02)
+	verify(absf(g.actors[4].speed-120.)<.1 and g.actors[4].size<.7,"distant passer uses world speed without size division")
+	verify(g.actors[1].speed< -6. and g.actors[1].facing==-1,"resident faces actual displacement")
+	g.actors[4].visible=false
+	g.t+=.4
+	g.travel(.02)
+	verify(g.actors[4].speed==0.,"reappearing actor discards previous sample")
+	var before=g.actors[4].position.x+g.cam
+	g.cam+=25.
+	g.t+=.02
+	g.travel(.02)
+	verify(absf(g.actors[4].speed-(g.actors[4].position.x+g.cam-before)/.02)<.05,"camera parallax uses actual crowd displacement")
+	g.travel(0.)
+	g.x+=122.
+	g.travel(.016)
+	verify(g.lyra.speed==0.,"zero delta cannot produce a teleport step")
+	g.x=750.
+	g.say(["wait"])
+	for i in 140:
+		g.t+=.016
+		g.travel(.016)
+		for b in [g.actors[4],g.actors[6]]:b._process(.016)
+	for id in [4,6]:
+		var b=g.actors[id]
+		verify(b.visible and b.speed==0. and b.stride<.02,"busy crowd comes to rest "+str(id))
+	g.lines=[]
+	for edge in [140.,g.ROAD-140.]:
+		g.x=edge
+		var dir=-1. if edge==140. else 1.
+		g.travel(.016)
+		g.lyra.stride=1.
+		for i in 40:
+			g.velocity=dir*176.
+			g.travel(.016)
+			g.lyra._process(.016)
+		verify(g.x==edge and g.velocity==0. and g.lyra.speed==0. and g.lyra.stride<.02,"blocked Lyra settles at "+str(edge))
+	for b in g.actors:
+		b.visible=true
+		b.playing=false
+		b.facing=-1
+		b.phase=0.
+		b.stride=.13
+		b.speed=-1.*(86. if b.role==0 else 50.)*b.size
+		b._process(0.)
+		var initial=b.contacts[0].x
+		for i in 11:b._process(.05)
+		var travel=(initial-b.contacts[0].x)*b.size
+		var stance=travel*.56/.55
+		verify(absf(stance/(-b.speed*.56)-1.)<.01 and absf(b.phase-.55)<.001,"planted hoof travels one stance at ground speed for "+str(b.role))
+		b.speed=0.
+		var phase=b.phase
+		for i in 36:b._process(.016)
+		var grounded=b.phase==phase and b.stride<.02
+		for k in b.Rig.LIMBS:
+			for part in [k,k+"Toe"]:
+				if b.current.bone[part].position.distance_to(b.current.rest[part])>.02:grounded=false
+		verify(grounded,"stationary legs and toes settle for "+str(b.role))
+	g.ground_speed(g.lyra,g.x,.02)
+	g.ground_speed(g.lyra,g.x+.06,.02)
+	verify(g.lyra.speed==0.,"sub-four-pixel ground jitter stays still")
+	g.storehouse.write_slot(g,"collect")
+	g.x=870.
+	g.travel(.02)
+	g.storehouse.restore(g,"collect")
+	g.travel(.02)
+	verify(g.lyra.speed==0. and g.actors[3].speed==0.,"bookmark restoration clears world history")

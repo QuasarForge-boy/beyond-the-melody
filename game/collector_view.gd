@@ -15,7 +15,7 @@ func items(s):
 	match s.mode:
 		"":
 			if g.journal:
-				return [link(412,1008,406,d.folio,"folio"),link(1460,1008,440,d.keep+"   "+str(s.treasures.size())+" / 6","archive")]
+				return [link(412,1008,406,d.folio,"folio"),link(1460,1008,440,d.keep+"   "+str(s.treasures.size())+" / "+str(s.KEEP_COUNT),"archive")]
 			if s.home():
 				var xs=[177,493,800,1075,1422,1770]
 				var ws=[292,331,264,245,425,215]
@@ -24,14 +24,16 @@ func items(s):
 			return list
 		"lore":
 			list.append(link(1304,800,594,d.creditButton,"tribute"))
+		"tribute":
+			return [link(1330,1008,620,d.backDedication if s.item else d.special,"turn"),link(553,1008,482,d.closePanel,"back")]
 		"gallery":
 			for i in 6:list.append(link(571,356+71*i,588,d.chapters[i],"chapter",i))
-			list.append(link(1330,678,604,d.keep+"    "+str(s.treasures.size())+" / 6","archive"))
+			list.append(link(1330,678,604,d.keep+"    "+str(s.treasures.size())+" / "+str(s.KEEP_COUNT),"archive"))
 			list.append(link(1330,757,604,d.soundRoom,"room"))
 		"archive":
-			for i in 6:
+			for i in s.KEEP_COUNT:
 				var title=d.keepNames[i] if i in s.treasures else "·   ·   ·"
-				list.append(link(558,342+i*72,590,title,"keep",i))
+				list.append(link(558,333+i*72,590,title,"keep",i))
 			if s.unlocked():list.append(link(1328,780,600,d.secretGo,"secret"))
 		"room","folio":
 			for i in 8:
@@ -43,7 +45,8 @@ func items(s):
 			list.append(link(245,1008,387,d.closePanel,"back"))
 			return list
 		"free":
-			return [link(311,1005,495,d.lampRoom if s.setting==0 else d.cottageRoom,"seat"),link(1702,1005,342,d.closePanel,"back")]
+			var label=d.guideOff if s.guide<0 else d.tracks[s.guide]
+			return [link(311,1005,495,d.lampRoom if s.setting==0 else d.cottageRoom,"seat"),link(1702,1005,342,d.closePanel,"back"),link(1337,74,660,"Q    ·    "+label,"guide")]
 		"rain":return []
 	list.append(link(960,1008,680,d.closePanel,"back"))
 	return list
@@ -81,7 +84,10 @@ func links(s,c):
 		var current=index and entry[2]!="chapter" and s.item==entry[3]
 		var footer=p.y>895 or (s.mode=="" and !g.journal)
 		var text=entry[1]
-		if footer:
+		if entry[2]=="guide":
+			fit(g,c,text,p+Vector2(0,10),625,g.italic,32,GOLD if active or s.guide>=0 else CREAM)
+			for side in [-1,1]:ornament(c,p+Vector2(side*322,0),GOLD,8. if active else 5.)
+		elif footer:
 			var tone=GOLD if active else CREAM
 			if s.mode=="" and !g.journal and s.home() and i>0:
 				ornament(c,Vector2(r.position.x-5,p.y),Color("cdaa6f"),4.4)
@@ -105,7 +111,14 @@ func links(s,c):
 func draw(s,c):
 	var g=s.g
 	var d=g.d
-	if s.mode=="rain":return
+	if s.mode=="rain":
+		if s.fading_scene:
+			c.draw_texture_rect(s.fading_scene,g.Rect,false,Color(1,1,1,smoothstep(0.,1.,s.scene_fade)))
+		if s.hint_time>0.:
+			var a=smoothstep(0.,.64,s.hint_time)
+			c.draw_texture_rect(g.floor_wash,Rect2(0,903,1920,177),false,Color(1,1,1,.68*a))
+			fit(g,c,d.scenes[s.setting]+"     ·     "+d.ambHint,Vector2(960,1011),1680,g.italic,26,Color(CREAM,.83*a))
+		return
 	if s.mode=="free":
 		strings(s,c)
 		links(s,c)
@@ -113,13 +126,27 @@ func draw(s,c):
 	g.full(c,"book")
 	c.draw_texture_rect(g.floor_wash,Rect2(0,902,1920,178),false)
 	match s.mode:
-		"lore","tribute":
-			var lore=s.mode=="lore"
-			header(g,c,d.loreHead if lore else d.tribute)
-			header(g,c,d.loreRight if lore else d.creditsTitle,1323.)
-			para(g,c,d.loreText if lore else d.dedication,282,350,585,32)
-			para(g,c,d.loreRoad if lore else d.creditBody,1040,350,575,31)
-			if lore:fit(g,c,d.signature,Vector2(677,796),377.,g.pen,36,RED)
+		"lore":
+			header(g,c,d.loreHead)
+			header(g,c,d.loreRight,1323.)
+			para(g,c,d.loreText,282,341,585,32)
+			para(g,c,d.loreRoad,1040,341,575,31)
+			fit(g,c,d.signature,Vector2(677,796),377.,g.pen,36,RED)
+		"tribute":
+			if s.item==0:
+				header(g,c,d.tribute)
+				header(g,c,d.creditsTitle,1323.)
+				para(g,c,d.dedication,282,344,580,32,g.roman,INK,46.)
+				for i in d.creditBody.size():
+					var y=326.+i*89.
+					fit(g,c,d.creditBody[i][0],Vector2(1327,y),587,g.italic,25,RED)
+					fit(g,c,d.creditBody[i][1],Vector2(1327,y+38.),591,g.roman,30,INK)
+			else:
+				header(g,c,d.special)
+				header(g,c,d.production,1323.)
+				for i in d.thanks.size():
+					fit(g,c,d.thanks[i],Vector2(563,351+i*56),581,g.roman,31,INK)
+				para(g,c,d.productionNote,1040,344,580,31,g.roman,INK,45.)
 		"gallery":
 			header(g,c,d.nav[1])
 			header(g,c,d.routes,1328.)
@@ -133,7 +160,7 @@ func draw(s,c):
 				ornament(c,Vector2(1328,406.+i*85),WINE,4.)
 			c.draw_line(Vector2(1092,615),Vector2(1562,615),WINE,1.5,true)
 		"archive":
-			header(g,c,d.keep+"    "+str(s.treasures.size())+" / 6")
+			header(g,c,d.keep+"    "+str(s.treasures.size())+" / "+str(s.KEEP_COUNT))
 			var known=s.item in s.treasures
 			header(g,c,d.keepNames[s.item] if known else d.keepMore,1325.,259.,599.,44)
 			para(g,c,d.memories[s.item] if known else d.hints[s.item],1049,383,547,34,g.pen if known else g.italic,INK,56.)
@@ -183,7 +210,18 @@ func strings(s,c):
 	c.draw_texture_rect(g.wash,Rect2(0,0,1920,280),false)
 	c.draw_texture_rect(g.floor_wash,Rect2(0,737,1920,343),false)
 	c.draw_texture_rect(g.halo,Rect2(548,-155,1622,1440),false,Color("100e29e3"))
-	g.text_at(c,d.nav[3],110,g.italic,59,CREAM)
+	fit(g,c,d.nav[3],Vector2(487,113),673,g.italic,55,CREAM)
+	if s.guide>=0:
+		c.draw_texture_rect(g.halo,Rect2(574,-90,1526,424),false,Color("100a27ed"))
+		c.draw_line(Vector2(930,186),Vector2(1745,186),Color(GOLD,.38),1.2,true)
+		for j in 8:
+			var at=Vector2(977+103*j,148)
+			var active=j==s.next_note
+			if active:
+				g.light(c,at,68.,Color("ffac33b3"))
+				ornament(c,at+Vector2(0,38),GOLD,8.)
+			var tint=GOLD if active else Color(CREAM,.67 if j<s.next_note else .96)
+			fit(g,c,str(s.guide_note(j)+1),at+Vector2(0,12),69,g.roman,46 if active else 35,tint)
 	var labels="ASDFGHJK"
 	var pts=PackedVector2Array()
 	for i in 81:
@@ -201,6 +239,12 @@ func strings(s,c):
 			path.append(Vector2(x+sin(PI*f)*a*sin(89.*s.age)*12.,lerpf(top,735.,f)))
 		c.draw_polyline(path,Color(.17,.10,.08,.65),5.,true)
 		c.draw_polyline(path,color,2.+a*3.,true)
+		if s.shimmer>0.:
+			var u=(1.-s.shimmer)*1.85-i*.12
+			if u>0. and u<1.:
+				var p=path[0].lerp(path[-1],u)
+				g.light(c,p,114.,Color(1.,.73,.25,.65*sin(PI*u)))
+				ornament(c,p,Color(GOLD,sin(PI*u)),15.)
 		ornament(c,path[0],color,6.)
 		ornament(c,path[-1],color,9.)
 		g.light(c,path[-1],52.+a*54.,Color(1.,.55,.11,.31+a*.54))
@@ -209,6 +253,13 @@ func strings(s,c):
 	for v in s.notes:
 		var t=v[1]/2.4
 		var from=Vector2(935.+115.*v[0],654.)
+		if v[3] and v[1]<.53:
+			var burst=v[1]/.53
+			var center=from-Vector2(0,187)
+			g.light(c,center,132.,Color(1.,.62,.12,.53*(1.-burst)))
+			for j in 12:
+				var ray=Vector2.from_angle(TAU*j/12.+v[2])
+				ornament(c,center+ray*sqrt(burst)*(57.+(j%3)*25.),Color(GOLD,1.-burst),8.-4.*burst)
 		var line=PackedVector2Array()
 		for j in 41:
 			var u=j/40.
@@ -258,7 +309,12 @@ func details(s,c):
 		var tip=place+axis*v
 		g.light(c,tip,67.,Color(1.,.95,.76,.81*sin(PI*v)))
 		ornament(c,tip,Color(1.,1.,1.,sin(PI*v)),13.)
-	if s.notice>0. and !s.live() and !g.handoff and g.stage!="end" and g.lines.is_empty() and g.msg_time<=0. and (s.star<0. or s.star>=3.):
+	if s.marked==s.LUNAR and s.notice>0. and g.stage in ["dream","veil"]:
+		var a=minf(1.,s.notice)
+		var p=Vector2(960,198 if g.song>=0 or s.visit else 116)
+		c.draw_texture_rect(g.halo,Rect2(p-Vector2(601,92),Vector2(1202,184)),false,Color(.09,.04,.15,.84*a))
+		fit(g,c,g.d.discovered+"    ·    "+g.d.keepNames[s.LUNAR],p+Vector2(0,10),1020,g.italic,31,Color(GOLD,a))
+	elif s.notice>0. and !s.live() and !g.handoff and g.stage!="end" and g.lines.is_empty() and g.msg_time<=0. and (s.star<0. or s.star>=3.):
 		c.draw_texture_rect(g.wash,Rect2(0,0,1920,227),false)
 		g.text_at(c,g.d.discovered+"    ·    "+g.d.keepNames[s.marked],100,g.italic,31,Color(GOLD,minf(1.,s.notice)))
 

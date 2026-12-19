@@ -3,6 +3,9 @@ extends RefCounted
 ## never displace the reader's return point, including on a window close.
 const View=preload("res://collector_view.gd")
 const SAVE="user://collection.json"
+const KEEP_COUNT=7
+const LETTER=5
+const LUNAR=6
 const CHORD=[0,4,2,1,7]
 const IVORIES=[KEY_A,KEY_S,KEY_D,KEY_F,KEY_G,KEY_H,KEY_J,KEY_K]
 const PATHS=["bunChoice","wireChoice","finalChoice"]
@@ -30,6 +33,14 @@ var seat={}
 var still=0.
 var star=-1.
 var passed=false
+var guide=-1
+var phrase_start=0
+var next_note=0
+var shimmer=0.
+var hint_time=0.
+var fading_scene
+var scene_fade=0.
+var lunar_time=0.
 var next_piece=0
 var rest=0.
 var hovered=-1
@@ -42,16 +53,29 @@ func prepare(game):
 	if g.standalone and FileAccess.file_exists(SAVE):
 		var data=JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 		if data is Dictionary:
-			for i in 6:
-				if i in data.get("keeps",[]): treasures.append(i)
-				if i in data.get("paths",[]): routes.append(i)
-			done=data.get("done",false)==true
-			met=data.get("met",false)==true
+			load_progress(data)
 			if !Array(OS.get_cmdline_user_args()).any(func(arg):return arg.begins_with("--story=")):
 				g.locale=data.get("language","en")
 	if !books.has(g.locale): g.locale="en"
 	g.d=books[g.locale]
 	map_text(books.en,books.zh_CN)
+func load_progress(data):
+	# JSON decodes indices as floats. Array membership is type-sensitive.
+	treasures=indices(data.get("keeps",[]),KEEP_COUNT)
+	routes=indices(data.get("paths",[]),PATHS.size()*2)
+	done=data.get("done",false)==true
+	met=data.get("met",false)==true
+
+func indices(values,limit):
+	var result=[]
+	if values is Array:
+		for value in values:
+			if typeof(value) not in [TYPE_INT,TYPE_FLOAT]:continue
+			if value>=0 and value<limit and value==int(value) and int(value) not in result:
+				result.append(int(value))
+	result.sort()
+	return result
+
 func map_text(a,b):
 	if a is Dictionary:
 		for key in a: map_text(a[key],b[key])
@@ -89,16 +113,17 @@ func discover(i):
 	treasures.append(i)
 	marked=i
 	notice=4.
-	if i==5:g.score.sound("string7",-14.)
-	if done and treasures.size()>=3 and 5 not in treasures:discover(5)
+	if i==LETTER:g.score.sound("string7",-14.)
+	if done and treasures.size()>=3 and !unlocked():discover(LETTER)
+	if i==LUNAR:marked=LUNAR
 	save()
 func complete():
 	if done or visit:return
 	done=true
-	if treasures.size()>=3:discover(5)
+	if treasures.size()>=3:discover(LETTER)
 	save()
 func unlocked():
-	return 5 in treasures
+	return LETTER in treasures
 func greeting():
 	g.say([g.d.warm])
 	if met:discover(2)
@@ -132,11 +157,17 @@ func open(screen,which=0):
 	history.clear()
 	if mode=="archive" and treasures.size()>0:item=treasures[0];focus=item
 	if mode=="free" or mode=="rain":
+		setting=which
+		item=0
+		guide=-1
+		shimmer=0.
+		hint_time=0.
 		start_live()
 		if mode=="rain":
 			next_piece=0
 			rest=2.2
 			setting=0
+			hint_time=2.6
 		seat_at(setting)
 	if mode=="secret":
 		g.score.sound("quill",-18.)
@@ -165,7 +196,7 @@ func back():
 	if !live():g.score.sound("paper",-17.)
 func start_live():
 	seat={}
-	for k in ["stage","x","t","age","cam","act","rain","cold","velocity","target","focus","journal","msg_time","desk_focus","lockout"]:
+	for k in ["stage","x","t","age","cam","act","rain","cold","velocity","target","focus","journal","msg_time","desk_focus","lockout","umber_dip"]:
 		seat[k]=g.get(k)
 	seat.face=g.lyra.facing
 	seat.life=g.mem
@@ -180,10 +211,11 @@ func start_live():
 	for letter in g.ink:letter.visible=false
 func seat_at(n):
 	setting=n
-	g.stage="desk" if n==0 else "lane"
+	g.stage=["desk","lane","dream"][n]
+	g.reset_motion()
 	g.age=0.
 	g.cold=0.
-	g.rain=0. if n==0 else 1.
+	g.rain=1. if n==1 else 0.
 	g.x=g.LAMP_SPOT
 	g.cam=g.x-738.
 	g.act=8 if n else 0
@@ -193,7 +225,16 @@ func seat_at(n):
 	g.director.stage=""
 	g.score.studio=mode
 	notes.clear()
+func cycle_scene():
+	hint_time=2.6
+	scene_fade=1.
+	if DisplayServer.get_name()!="headless":
+		fading_scene=ImageTexture.create_from_image(g.get_viewport().get_texture().get_image())
+	seat_at((setting+1)%3)
 func end_live():
+	fading_scene=null
+	scene_fade=0.
+	g.reset_motion()
 	g.score.studio=""
 	g.lyra.facing=seat.face
 	g.mem=seat.life
@@ -211,6 +252,7 @@ func turn_home(gallery=false):
 	if !visit and g.standalone and g.stage!="desk":g.storehouse.write_slot(g,"return")
 	g.resume_available=g.standalone and g.storehouse.exists("return")
 	visit=false
+	lunar_time=0.
 	notice=0.
 	mode=""
 	stack.clear()
@@ -254,6 +296,25 @@ func jump(n):
 		5:
 			g.act=10
 			g.change("coda",1.4)
+func track_count():
+	return g.score.catalogue.size() if unlocked() else g.score.catalogue.size()-1
+func cycle_guide():
+	guide+=1
+	if guide>=track_count():guide=-1
+	phrase_start=0
+	next_note=0
+	shimmer=0.
+func guide_note(i):
+	var cues=g.score.catalogue[guide].cues
+	return int(cues[(phrase_start+i)%cues.size()][1])
+func next_song():
+	g.score.play_piece(next_piece)
+	next_piece=(next_piece+1)%track_count()
+	rest=7.
+func lunar_page():
+	if LUNAR in treasures:return
+	discover(LUNAR)
+	g.score.sound("paper",-21.)
 func pluck(n):
 	item=n
 	g.score.sound("string"+str(n),-11. if mode=="rain" else -5.)
@@ -261,11 +322,18 @@ func pluck(n):
 	g.pulse[n%5]=1.
 	g.lyra.instrument_note=roundi(float(n)*4./7.)
 	g.lyra.singing=1.
-	notes.append([n,0.,randf_range(-.6,.6)])
+	var match_note=mode=="free" and guide>=0 and n==guide_note(next_note)
+	notes.append([n,0.,randf_range(-.6,.6),match_note])
+	if match_note:
+		next_note+=1
+		if next_note==8:
+			shimmer=1.
+			next_note=0
+			phrase_start=(phrase_start+8)%g.score.catalogue[guide].cues.size()
 	if notes.size()>35:notes.pop_front()
 	history.append(n)
 	if history.size()>5:history.pop_front()
-	if history==CHORD:discover(5)
+	if history==CHORD:discover(LETTER)
 func hear(i):
 	if i==7 and !unlocked():return
 	item=i
@@ -280,15 +348,20 @@ func tick(dt):
 	for i in 8:held[i]=maxf(0.,held[i]-dt*1.22)
 	for n in notes:n[1]+=dt
 	while notes.size()>0 and notes.front()[1]>2.4:notes.pop_front()
+	shimmer=maxf(0.,shimmer-dt)
 	if mode=="rain":
+		hint_time=maxf(0.,hint_time-dt)
+		scene_fade=maxf(0.,scene_fade-dt*1.25)
+		if scene_fade<=0.:fading_scene=null
 		if g.score.track<0:
 			rest-=dt
-			if rest<=0.:
-				g.score.play_piece(next_piece)
-				next_piece=(next_piece+1)%(8 if unlocked() else 7)
-				rest=7.
+			if rest<=0.:next_song()
 		elif g.score.picked>=0:g.pulse[g.score.picked%5]=.67
 	if mode!="":return
+	if g.stage in ["dream","veil"] and g.cut<=0. and !g.journal:
+		lunar_time+=dt
+		if lunar_time>=3. and LUNAR not in treasures:lunar_page()
+	else:lunar_time=0.
 	if g.stage=="pass" and g.active() and g.x>1870. and g.lyra.facing>0 and absf(g.velocity)<1.:
 		still+=dt
 		if still>=4. and !passed:
@@ -324,12 +397,20 @@ func activate(i):
 		"listen":hear(item)
 		"chapter":jump(n)
 		"keep":item=n;age=0.
+		"turn":
+			item=1-item
+			g.score.sound("paper",-16.)
+		"guide":cycle_guide()
 		"seat":seat_at(1-setting)
-		"free":setting=n;open("free")
+		"free":open("free",n)
 		"desk":turn_home(true)
 		_:open(cmd)
 func mouse_press(p):
 	if mode=="rain":return true
+	if mode=="" and !g.paused and g.stage in ["dream","veil"]:lunar_time=0.
+	if mode=="" and !g.paused and g.stage=="dream" and preload("res://dream.gd").on_page(g,p):
+		lunar_page()
+		return true
 	if mode!="" or available():
 		var i=point(p)
 		if i>=0:activate(i);return true
@@ -338,9 +419,10 @@ func mouse_press(p):
 		if mode!="":return true
 	if !g.paused and !g.journal and g.active() and g.stage=="lane":
 		var at=g.to_local(p)
-		if at.distance_to(spot())<76.:flute();return true
 		var a=g.actors[4]
-		if a.visible and absf(a.position.x-at.x)<77. and at.y>625. and at.y<873.:
+		var greeting_hit=a.visible and absf(a.position.x-at.x)<77. and at.y>625. and at.y<873.
+		if at.distance_to(spot())<(55. if greeting_hit else 76.):flute();return true
+		if greeting_hit:
 			greeting()
 			return true
 	return false
@@ -352,15 +434,30 @@ func key(k):
 		if n>=0:pluck(n)
 		elif k in [KEY_LEFT,KEY_RIGHT]:item=posmod(item+(1 if k==KEY_RIGHT else -1),8)
 		elif k in [KEY_SPACE,KEY_ENTER]:pluck(item)
-		elif k in [KEY_TAB,KEY_R] and mode=="free":seat_at(1-setting)
+		elif mode=="free":
+			if k in [KEY_TAB,KEY_R]:seat_at(1-setting)
+			elif k==KEY_Q:cycle_guide()
+		elif k==KEY_TAB:cycle_scene()
+		elif k==KEY_N:
+			next_song()
+			hint_time=2.6
 		return true
 	if g.paused:return false
 	if k==KEY_F2:toggle();return true
+	if mode=="" and g.stage in ["dream","veil"]:
+		lunar_time=0.
+		if k==KEY_B:
+			lunar_page()
+			return true
+		if !g.lines.is_empty() and k>=KEY_1 and k<=KEY_5:
+			g.chime(k-KEY_1)
+			lunar_page()
+			return true
 	if visit and k==KEY_G:turn_home(true);return true
 	if mode=="" and available():
 		if k==KEY_M:open("folio");return true
 		if k==KEY_K:open("archive");return true
-		if k==KEY_L:setting=int(g.stage=="lane" and g.rain>.4);open("free");return true
+		if k==KEY_L:open("free",int(g.stage=="lane" and g.rain>.4));return true
 		if home() and k==KEY_G:open("gallery");return true
 		if !g.journal and g.stage=="lane":
 			var a=g.actors[4]
@@ -373,7 +470,7 @@ func key(k):
 			if mode=="":focus=posmod(focus+1+step,total+1)-1
 			else:focus=posmod(focus+step,total)
 			if mode in ["folio","room"] and focus<8:item=focus
-			if mode=="archive" and focus<6:item=focus
+			if mode=="archive" and focus<KEEP_COUNT:item=focus
 			return true
 		if focus>=0 and k in [KEY_ENTER,KEY_SPACE,KEY_E]:activate(focus);return true
 		if mode=="" and k==KEY_ESCAPE and focus>=0:focus=-1

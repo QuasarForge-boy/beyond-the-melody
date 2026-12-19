@@ -1,7 +1,8 @@
-# Background Pony · Beyond the Melody
-### 《背景小马：旋律之后》— Fandom Collector's Edition
+# Beyond the Melody
 
-> *“我叫莱拉·心弦，而你不会记住我。”*  
+<sub>《旋律之后》· Interactive Visual Journal &amp; Lyre Anthology · v2.2.0</sub>
+
+> *“我叫天琴心弦，而你不会记住我。”*<br>
 > *“My name is Lyra Heartstrings, and you will not remember me.”*
 
 An unofficial, single-evening interactive visual journal inspired by **shortskirtsandexplosions**'s classic *My Little Pony: Friendship is Magic* fanfic ***Background Pony***. Built with **Godot 4.7.2**, articulated painterly digital illustrations, real-time shaders, and an original synthesized lyre soundtrack.
@@ -37,11 +38,11 @@ Download the standalone Windows build and watch the 1080p promotional trailer fr
 
 ## Fandom Collector's Edition Highlights / 典藏版核心特性
 
-- **Full Bilingual Support (`EN` / `简体中文`) with Live Switching** — 130 synchronized catalogue entries; press **`F2`** (or switch from the desk / pause menu) anytime, even mid-dialogue, without losing your place.
-- **Articulated Painterly Cast & Living 2.5D Book** — 6 hand-painted Lyra expressions + 6 Ponyville residents bound to Godot `Skeleton2D` rigs with dynamic rim lighting, wet-ground reflections, a 4-landmark unfolding pop-up journal, and glyph-by-glyph dissolving ink shaders.
+- **Full Bilingual Support (`EN` / `简体中文`) with Live Switching** — Press **`F2`** (or switch from the desk / pause menu) anytime, even mid-dialogue, without losing your place.
+- **Articulated Painterly Cast & Living 2.5D Book** — 6 painted Lyra expressions + 6 Ponyville residents bound to Godot `Skeleton2D` rigs with dynamic rim lighting, wet-ground reflections, a 4-landmark unfolding pop-up journal, and glyph-by-glyph dissolving ink shaders.
 - **8 Original Synthesized Melodies & Free Lyre Mode** — Complete interactive **Folio / 手抄乐谱集** and **Soundtrack Room / 原声聆听室** with synchronized visual score playback, plus an 8-string **Free Lyre / 自由弹奏** mode (`1–8` or `A–K`) at both the cottage desk and rain-lit bridge.
-- **6 Keepsakes, Secret Letter & Memory Gallery** — Explore hidden fandom Easter eggs across Ponyville to unseal Lyra's hidden letter to the reader, revisit chapters without touching your story bookmark, and track all branching choices.
-- **Cottage Ambience Mode / 听雨伴读** — Relax with rain on glass, candle flicker, and gentle rotating lyre accompaniment.
+- **7 Keepsakes, Secret Letter & Memory Gallery** — Explore hidden fandom Easter eggs across Ponyville to unseal Lyra's hidden letter to the reader, revisit chapters without touching your story bookmark, and track all branching choices.
+- **Cottage Ambience Mode / 听雨伴读** — Listen to rain on glass, sit beside the bridge lamp or watch handwritten pages drift through a violet sky.
 - **Player-Paced Storytelling** — Around 16–17 minutes per reading; dialogue never auto-advances on a timer.
 
 ---
@@ -56,8 +57,14 @@ Download the standalone Windows build and watch the 1080p promotional trailer fr
 | Road Journal / 旅途日记 | `J` | `Y` |
 | Story Lyre (5 strings) / 剧情拨弦 | `1`–`5`, click strings (`R` replay) | D-pad + `A` (`X` replay) |
 | Free Lyre (8 strings) / 自由弹奏 | `1`–`8` or `A`–`K` (`Tab` switch scene) | — |
+| Play-along score / 跟奏谱 | In Free Lyre, press `Q` or click the piece badge to cycle unlocked scores and Off. Follow the gold note. | — |
+| Ambience / 听雨伴读 | `Tab` 换景 / scene · `N` 下一曲 / next piece · `1–8` or `ASDFGHJK` 伴奏 / play along | — |
 | Folio / Keepsakes / Gallery / 快捷页 | `M` / `K` / `G` (`L` Free Lyre) | — |
 | Pause, Bookmark & Settings / 菜单与书签 | `Esc` (`F5` save · `F9` load · `F11` fullscreen) | `Start` / `B` |
+
+In the violet dream, linger for three seconds, pluck a string, press **B** or click the page with the fish to find *Echo of the Lunar Dirge*. The Memory Gallery works too. The Reader Letter still opens with the hidden five notes, or by finishing the story and collecting any three keepsakes.
+
+自由弹奏时，按 **Q** 或点击曲名切换跟奏谱，跟着金色音符拨弦。再切一轮即可关谱。在紫雾琴境静候三秒、拨弦、按 **B** 或轻触画着小鱼的书页，都能拾得《月之挽歌的残页》。也可从记忆回廊重访。弹出隐藏的五个音，或读完故事并集齐任意三件拾遗，即可展开给读者的信。
 
 Saves and collector progress are stored locally under `%APPDATA%\Beyond the Melody`.
 
@@ -71,7 +78,7 @@ Requires **Godot 4.7.2** (Mobile Vulkan renderer, zero C# dependencies).
 # 1. Import resources
 godot --headless --path game --import
 
-# 2. Run the full 75-assertion automated test suite (base + collector's edition)
+# 2. Run the full automated test suite (base + collector's edition)
 godot --headless --path game -- --check
 
 # 3. Run full-route automated rehearsals (English & Simplified Chinese)
@@ -93,8 +100,29 @@ godot --path game
 
 ## Credits & Disclaimer / 致谢与同人声明
 
-- Inspired by ***Background Pony*** by **shortskirtsandexplosions**, and dedicated to the *My Little Pony* fandom.
-- Story text and synthesized music are original to this fan work; digital paintings are AI-assisted and adapted from character reference sheets; animated and assembled with Godot Engine and Blender.
-- This is a free, non-commercial, independent fan work unaffiliated with Hasbro or the original fanfic author.
+### [Background Pony · 原作《背景小马》](https://www.fimfiction.net/story/19198/background-pony)
+
+**shortskirtsandexplosions**
+
+### Chinese community edition · 中文社区译本
+
+- Translation / 译者 — PinkieSparle, Nightscream
+- Advisors / 顾问 — TNBi Lulamoon, 魔法师T_T
+- Cover artists / 封面绘制 — Spotlight, Ramiras
+- Column cover / 专栏封面 — 矽日锶钇
+- FimTale archive / 中文存档 — [FimTale](https://fimtale.com/t/2520)
+- Bilibili column / 哔哩哔哩专栏 — [灵鹏马尾鸢 (cv4711879)](https://www.bilibili.com/read/cv4711879)
+
+### Special thanks · 特别鸣谢
+
+NightlySound, Seattle_Lite, TheBrianJ, Laichonious, Gamestop, Spotlight,
+Ramiras, theworstwriter, Props, Daredevil, Warden, VivaceCapriccioso,
+Ben, Samrose, RazgrizS57, Demetrius, Melodia
+
+### Production · 制作说明
+
+Beyond the Melody is an independent, non-commercial fan work, unaffiliated with Hasbro or the original author. The episode script and synthesized lyre score are original. The AI-assisted digital paintings were adapted from character references. The team used Godot Engine and Blender for the scenes and animation.
+
+《背景小马：旋律之后》是独立制作的非营利同人作品，与孩之宝及原作者均无隶属或合作关系。本篇剧本与合成里拉琴配乐均为原创。数字绘画以角色参考图为蓝本，借助人工智能绘制。场景与动画使用 Godot Engine 和 Blender 制作。
 
 > *“让世界变得更美，哪怕世界不会记得是谁让它变得更美。”*

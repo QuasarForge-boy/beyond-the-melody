@@ -45,6 +45,7 @@ func restore(g,slot):
 		g.demo=0.
 		g.phrase_gap=1.6
 	g.collect.visit=data.get("visit",false)
+	g.reset_motion()
 	g.lyra.facing=data.facing
 	g.velocity=0.
 	g.target=-1.

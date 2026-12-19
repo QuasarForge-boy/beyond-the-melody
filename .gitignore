@@ -2,6 +2,7 @@ game/.godot/
 *.blend1
 *.avi
 *.mp4
+*.rar
 *.zip
 *.log
 build/

@@ -26,6 +26,8 @@ func session():
 	await shot("lore")
 	s.open("tribute")
 	await shot("credits")
+	s.activate(0)
+	await shot("tribute2")
 	s.back()
 	s.back()
 	g.action()
@@ -59,14 +61,17 @@ func session():
 	s.back()
 	s.open("rain")
 	s.rest=0.
-	await shot("ambience",43)
+	await shot("ambience",167)
+	for scene in ["bridge","dream"]:
+		s.key(KEY_TAB)
+		await shot("ambience-"+scene,166)
 	s.back()
 	s.open("folio")
 	s.hear(7)
 	s.focus=7
 	await shot("folio",14)
 	s.back()
-	for i in [0,1,2,3,4]:s.discover(i)
+	for i in [0,1,2,3,4,6]:s.discover(i)
 	for i in 3:s.decide(s.PATHS[i],i%2)
 	s.open("gallery")
 	await shot("routes")
@@ -97,6 +102,18 @@ func session():
 		if key=="archive":s.item=0;s.focus=0
 		if key=="free":s.pluck(3)
 		await shot(key+"-zh",8)
+		if key=="tribute":
+			s.activate(0)
+			await shot("tribute2-zh")
+		if key=="free":
+			s.key(KEY_TAB)
+			s.key(KEY_Q)
+			for i in 3:s.pluck(s.guide_note(s.next_note))
+			await shot("free-guide-zh",12)
+		if key=="archive":
+			s.item=s.LUNAR
+			s.focus=s.item
+			await shot("lunar-zh")
 		s.back()
 	g.action()
 	g.cut=0.

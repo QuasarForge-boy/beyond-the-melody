@@ -38,6 +38,8 @@ var top
 var light_plane=Node2D.new()
 var tag_plane=Node2D.new()
 var umber_dip=0.
+var ground_x={}
+var ground_stage=""
 var crowd_drift=[0.,0.,0.]
 const LAMP_SPOT=LIGHT+192.
 var director=preload("res://direction.gd").new()
@@ -127,7 +129,18 @@ func fonts():
 		pen=typeface(["Segoe Script","Lucida Handwriting","Gabriola","Georgia"])
 		small=typeface(["Palatino Linotype","Georgia","DejaVu Serif"])
 	DisplayServer.window_set_title(d.kicker.replace(" ","")+"   •   "+d.title)
+func reset_motion():
+	collect.lunar_time=0.
+	ground_x.clear()
+	ground_stage=stage
+	crowd_drift.fill(0.)
+	for b in actors:
+		b.speed=0.
+		b.stride=0.
+		b.visible=false
+
 func story_reset():
+	reset_motion()
 	age=0.
 	x=230.
 	cam=0.
@@ -165,7 +178,6 @@ func story_reset():
 	collect.still=0.
 	collect.passed=false
 	director.stage=""
-	for b in actors:b.visible=false
 func _ready():
 	testing=OS.get_cmdline_user_args().has("--capture")
 	DisplayServer.window_set_title("Background Pony   •   Beyond the Melody")
@@ -328,6 +340,7 @@ func change(next,seconds=1.65,fx="wash"):
 	cut_total=seconds
 	transition=fx
 	stage=next
+	reset_motion()
 	age=0.
 	target=-1.
 	focus=-1
@@ -408,6 +421,7 @@ func proceed():
 			set_act(6)
 			talk("light")
 		"thaw":
+			reset_motion()
 			x=1110.
 			cam=150.
 			set_act(7)
@@ -485,6 +499,7 @@ func chime(n):
 	lyra.instrument_note=n
 func pluck(n):
 	if song<0 or phrase_gap>0 or played>=TUNES[song].size(): return
+	if stage in ["dream","veil"]:collect.lunar_page()
 	demo=0.
 	chime(n)
 	var notes=TUNES[song]
@@ -526,7 +541,24 @@ func axis():
 		if Input.is_joy_button_pressed(id,JOY_BUTTON_DPAD_LEFT): dir=-1.
 		if Input.is_joy_button_pressed(id,JOY_BUTTON_DPAD_RIGHT): dir=1.
 	return dir
+# Sample after camera motion, blocking, and all scripted position overrides.
+func ground_speed(b,world_x,dt):
+	var actual_vx=0.
+	if b.visible and dt>0.:
+		if ground_x.has(b):actual_vx=(world_x-ground_x[b])/dt
+		ground_x[b]=world_x
+	else:ground_x.erase(b)
+	b.speed=0. if absf(actual_vx)<4. else actual_vx
+	if b.role and absf(b.speed)>6.:b.facing=1 if b.speed>0. else -1
+
 func travel(dt):
+	if stage!=ground_stage:reset_motion()
+	dt=maxf(0.,dt)
+	for b in actors:
+		if !b.visible:
+			ground_x.erase(b)
+			b.stride=0.
+	lyra.visible=true
 	var lane=stage=="lane"
 	var stop=ROAD if lane else END
 	var dir=axis()
@@ -548,6 +580,7 @@ func travel(dt):
 	if after=="thaw":velocity=0.
 	velocity=move_toward(velocity,dir*(233. if Input.is_key_pressed(KEY_SHIFT) else 176.),dt*1330.)
 	x=clampf(x+velocity*dt,140.,stop-140.)
+	if x<=140. or x>=stop-140.:velocity=0.
 	if !lane:
 		cold=move_toward(cold,smoothstep(1280.,2490.,x),dt*.85)
 		if x>2490. and act==6 and lines.is_empty():
@@ -557,56 +590,57 @@ func travel(dt):
 			var last_x=x
 			x=move_toward(x,1110.,dt*168.)
 			velocity=(x-last_x)/maxf(.001,dt)
-		if x<149 and dir<0 and act==7: interact(5)
+		if x<149 and dir<0 and act==7:
+			interact(5)
+			return
 	elif x>=ROAD-147 and dir>0 and act==6:
 		change("pass")
 		return
 	else: cold=move_toward(cold,0.,dt)
-	if collect.mode=="free":cam=x-537.
+	if collect.live():cam=x-(537. if collect.mode=="free" else 950.)
 	else: cam=lerpf(cam,clampf(x-945.+velocity*.74,0.,stop-1920.),1.-exp(-4.*dt))
 	if lane and (song==2 or after in ["oil","wireChoice","kind"] or options=="wireChoice" or lines==d.light):
 		x=move_toward(x,LAMP_SPOT,dt*170.)
 		lyra.facing=1 if song==2 else -1
 	var center=x-cam
 	lyra.position=Vector2(center,933. if lane else 877.)
-	lyra.speed=velocity
+	ground_speed(lyra,x,dt)
 	if absf(velocity)>5: lyra.facing=1 if velocity>0 else -1
 	lyra.size=1.32
 	lyra.wet=rain>.54
-	lyra.playing=song>=0 or collect.mode=="free"
+	lyra.playing=song>=0 or collect.live()
 	lyra.modulate=Color.WHITE
 	lyra.watching=.08*cold-.08*int(station() in [0,1,2])
 	for i in 3:
 		var b=actors[i+1]
 		var px=HOMES[i]+mem.moves[i]
 		var gap=absf(x-px)
-		b.visible=lane and px-cam>-200 and px-cam<2120
+		b.visible=lane and !collect.live() and px-cam>-200 and px-cam<2120
 		var room=signf(px-x) if absf(px-x)>50 else lyra.facing
 		var lean=room*maxf(0,[344.,317.,332.][i]-gap) if !lines.is_empty() or options else 0.
-		b.position=Vector2(lerpf(b.position.x,px-cam+lean,1.-exp(-dt*12)) if b.visible and absf(b.position.x-(px-cam))<330 else px-cam,877+sin(i*3.8)*9)
+		var previous=ground_x.get(b,px+lean)
+		var world_x=lerpf(previous,px+lean,1.-exp(-dt*12.))
+		b.position=Vector2(world_x-cam,877+sin(i*3.8)*9)
 		b.size=[1.12,1.21,1.08][i]
-		b.speed=0. if gap<460 else cos(mem.era*(.45+i*.08)+i)*56.
-		b.facing=(1 if x>px else -1) if gap<460 else (1 if b.speed>0 else -1)
 		b.calm=mem.comfort[i]
 		b.watching=0.1*sin(t*2+i) if gap<420 else 0.
 		b.modulate=Color.WHITE
-		if gap<50 and lean!=0.: b.facing=-lyra.facing
 		if act>=9 and i==1 and lane:
 			b.position=Vector2(1511.-cam,874.)
-			b.facing=-1
-			b.speed=0.
 			b.watching=.08+.05*cos(3.*t)
+		ground_speed(b,b.position.x+cam,dt)
+		if b.visible and gap<460 and (!lines.is_empty() or options):
+			b.facing=1 if center>b.position.x else -1
 	for i in 3:
 		var b=actors[4+i]
 		var front=i==1
 		var pace=(120.+i*9.)*(-1 if i%2 else 1)
 		var sx=fposmod(t*pace+[704.,2500.,1224.][i],4350.)-473.-cam*(1.12 if front else .91)
-		b.visible=lane and sx>-430 and sx<2390 and (i==0 or rain>.4)
+		b.visible=lane and !collect.live() and sx>-430 and sx<2390 and (i==0 or rain>.4)
 		b.size=1.84 if front else (.69+i*.054)
 		b.position=Vector2(sx,1230. if front else 860.+i*4)
 		b.wet=rain>.45
-		b.speed=pace/b.size
-		b.facing=signf(pace)
+		if !ground_x.has(b):b.facing=1 if pace>0. else -1
 		b.z_index=4 if front else 0
 		b.modulate=Color('666289',.98) if front else Color.WHITE.lerp(Color('aaaedb'),rain*.85)
 		if i==2 and lane and act>=9:
@@ -615,8 +649,7 @@ func travel(dt):
 			b.visible=true
 			b.position=Vector2(712.+arrival*551.-cam,862.)
 			b.size=.97
-			b.speed=77. if arrival<.993 else 0.
-			b.facing=1
+			if !ground_x.has(b):b.facing=1
 			b.modulate=Color("dfdbed")
 			b.watching=.051*sin(3.4*t)
 		var busy=collect.live() or song>=0 or !lines.is_empty() or options!=""
@@ -636,7 +669,7 @@ func travel(dt):
 					offset=(limits.y if side>0 else limits.x)-sx
 			crowd_drift[i]=lerpf(crowd_drift[i],offset,1.-exp(-dt*3.2))
 			b.position.x+=crowd_drift[i]
-			if busy and absf(offset)>1.: b.speed=0.
+		ground_speed(b,b.position.x+cam,dt)
 func _process(dt):
 	dt=minf(dt,.07)
 	collect.tick(dt)
@@ -672,13 +705,12 @@ func _process(dt):
 			melody(dt)
 		if act>=3 and stage in TRAVEL: rain=move_toward(rain,1.,dt*.11)
 		if stage in TRAVEL:
-			lyra.visible=true
 			mem.tick(dt,x,HOMES,rain,cold,stage!="lane")
 			travel(dt)
-			if collect.mode=="free":
-				for n in range(1,actors.size()):actors[n].visible=false
 		else:
-			for b in actors: b.visible=false
+			for b in actors:
+				b.visible=false
+				b.speed=0.
 			if stage in ["dream","veil"]: mem.tick(dt,x,HOMES,1.,.8,true)
 		director.sound_cues(self)
 	director.compose(self,dt if !frozen else 0.)
@@ -799,6 +831,7 @@ func click(pos):
 func _input(e):
 	if e is InputEventMouseMotion:
 		mouse=e.position
+		if collect.mode=="rain":collect.hint_time=2.6
 		collect.hovered=collect.point(e.position) if !paused else -1
 		return
 	if cut>0: return
