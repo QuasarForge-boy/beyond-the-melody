@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode skip_vertex_transform;
 #include "res://lid.gdshaderinc"
+#include "res://paint_blend.gdshaderinc"
 
 // Work in stage units. A flipped rig should never flip the lamp or sun.
 // xy is the world-space hoof line, z is the rendered size of one drawing
@@ -11,12 +12,32 @@ uniform vec4 weather = vec4(0.); // rain, frost, atmospheric distance, lyre
 uniform vec2 instrument = vec2(0.);
 uniform bool shadow_pass = false;
 uniform float rime = 0.;
+varying vec2 bowed_uv;
 varying vec4 pigment;
+
+// The playing portrait is the bind pose for the change of expression.
+// Register its muzzle (626,403) to (637,361) and turn the crest around
+// that point. Keep the instrument straight and the base of the neck still.
+// Only Aria supplies a second painting to this stage material.
+vec2 raised_offset(vec2 px) {
+	vec2 v = px - vec2(626.,403.);
+	vec2 turn = vec2(-.029*v.x - .239*v.y, .239*v.x - .029*v.y);
+	vec2 lift = vec2(11.,-42.) + turn * (1.-smoothstep(306.,404.,px.y));
+	lift *= (1.-smoothstep(670.,818.,px.x)) * (1.-smoothstep(472.,610.,px.y));
+	return lift * clamp(px.y/150.,0.,1.) * clamp(px.x/24.,0.,1.);
+}
 varying vec2 on_stage;
 varying vec2 on_pony;
 
 void vertex() {
 	pigment = COLOR;
+	bowed_uv = UV;
+	if (pose_mix > 0.) {
+		vec2 size = vec2(1440.,940.);
+		vec2 lift = raised_offset(UV*size);
+		UV += lift/size;
+		VERTEX += lift*(foot.z*340./size.y)*(1.-smoothstep(0.,.82,pose_mix));
+	}
 	VERTEX = (MODEL_MATRIX * vec4(VERTEX, 0., 1.)).xy;
 	on_stage = VERTEX;
 	on_pony = (VERTEX - foot.xy) / max(.01, foot.z);
@@ -32,7 +53,7 @@ void vertex() {
 #define RIM(ray) clamp(1.0-OCCLUSION(ray),0.,1.)
 
 void fragment() {
-	vec4 paint = texture(TEXTURE,UV);
+	vec4 paint = blend_paint(texture(TEXTURE,UV),bowed_uv,smoothstep(.19,.91,pose_mix));
 	float wet = weather.x;
 	float cold = weather.y;
 	float distance_haze = weather.z;

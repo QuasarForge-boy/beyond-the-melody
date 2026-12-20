@@ -2,16 +2,14 @@ extends "res://chapters/chapter_view.gd"
 ## Desk fragments form the wood, shelf and candle. The two moving paint
 ## layers sit below the skeleton, so the frost pass sees the whole tableau.
 const MINT = Color("a0ffe0")
-const VASE = Vector2(1284,491)
-const FLOWERS = [
-	Vector2(-10,-293),Vector2(-113,-264),Vector2(104,-264),Vector2(-212,-191),
-	Vector2(211,-186),Vector2(-111,-175),Vector2(104,-165),
-	Vector2(-306,-137),Vector2(310,-128),Vector2(-199,-92),Vector2(204,-88),
-	Vector2(0,-191),Vector2(-63,-84),Vector2(52,-78),
-	Vector2(-239,-285),Vector2(227,-279),Vector2(-162,-360),Vector2(168,-349),
-	Vector2(55,-372),Vector2(-60,-385)
+const BLOOMS = [
+	preload("res://art/props/tulips_01.png"),preload("res://art/props/tulips_07.png"),
+	preload("res://art/props/tulips_14.png"),preload("res://art/props/tulips_20.png")
 ]
-var petals: Node2D
+var petals: Sprite2D
+var previous_stage = 0
+var stage = 0
+var opened = 0.
 var mist: ColorRect
 var iron: Node2D
 var bloom_count = 0
@@ -19,10 +17,18 @@ var time = 0.
 var fall = 0.
 
 func setup(g):
-	petals = Node2D.new()
+	invite(g,"rainbow",preload("res://art/cast_canon/rainbow.png"),Vector2(1394,749),676.,Vector3(867,238,.36))
+	invite(g,"twilight",preload("res://art/cast_canon/twilight.png"),Vector2(1570,746),678.,Vector3(1110,335,.65))
+	invite(g,"pinkie",preload("res://art/cast_canon/pinkie.png"),Vector2(1386,752),677.,Vector3(825,365,.82))
+	petals = Sprite2D.new()
+	petals.position = Vector2(1284,373)
+	petals.scale = Vector2.ONE*.703
+	stage = 0
+	bloom_count = 0
+	previous_stage = 0
+	opened = -1.
 	petals.material = ShaderMaterial.new()
 	petals.material.shader = preload("res://chapters/act2_tulips/petals.gdshader")
-	petals.draw.connect(buds.bind(g.images.keepsake))
 	g.add_child(petals)
 	mist = ColorRect.new()
 	mist.size = g.Rect.size
@@ -35,6 +41,7 @@ func setup(g):
 	g.add_child(iron)
 
 func clear():
+	clear_cast()
 	for layer in [petals,mist,iron]:
 		layer.hide()
 		layer.queue_free()
@@ -44,11 +51,28 @@ func clear():
 
 func animate(a):
 	time = a.clock
+	var who = ""
+	if a.part=="hill":who = "rainbow"
+	elif a.part in ["conduit","boundary","frame","frameEcho","tome"]:
+		who = "twilight"
+		var library_light = a.place==3
+		cast.twilight.lamp = Vector3(1075,450,.96) if library_light else Vector3(1040,388,.38)
+		cast.twilight.rain = 0. if library_light else .48
+	elif a.place==5:who = "pinkie"
+	feature(who,time,.79 if a.part=="frame" else 0.)
 	petals.visible = a.place==2
 	if petals.visible:
-		bloom_count = a.blooms
-		if a.part=="farewell" and a.choices[1]==0:bloom_count -= 1
-		petals.queue_redraw()
+		if bloom_count!=a.blooms:
+			previous_stage = stage
+			stage = a.DAYS.find(a.blooms)
+			opened = time
+			bloom_count = a.blooms
+		var t = smoothstep(0.,.57,time-opened)
+		petals.texture = BLOOMS[stage if t>=1. else previous_stage]
+		petals.material.set_shader_parameter("second_paint",BLOOMS[stage])
+		petals.material.set_shader_parameter("pose_mix",t if t<1. else 0.)
+		petals.material.set_shader_parameter("first_light",0. if !bloom_count else t if stage==0 else 1.)
+		petals.material.set_shader_parameter("pressed",a.part=="farewell" and a.choices[1]==0)
 	mist.visible = a.part=="abyss"
 	iron.visible = mist.visible
 	if mist.visible:
@@ -89,7 +113,7 @@ func background(g,a):
 
 func conduit(g,a):
 	g.draw_rect(g.Rect,Color("19123699" if a.part=="conduit" else "143063c4"))
-	var center = Vector2(1355,444)
+	var center = Vector2(988,423)
 	var tint = Color("9decff") if a.part=="boundary" else GOLD
 	glow(g,g,center,557,585,Color(tint,.41))
 	for j in 2:
@@ -131,99 +155,38 @@ func sill(g,a,drift):
 	table(g,602)
 	candle(g,Vector2(1730,677),1.13,time)
 	glow(g,g,Vector2(1357,466),774,578,Color("ff5e6d",.18+.42*a.warmth))
-	glow(g,g,VASE,493,547,Color("57153599"))
-	for i in bloom_count:
-		var p = flower(i)
-		var foot = VASE+Vector2(FLOWERS[i].x*.105,54)
-		var stem = PackedVector2Array()
-		for k in 15:
-			var u = k/14.
-			stem.append(foot.lerp(p,u)+Vector2(13.*sin(i)*sin(u*PI),0))
-		g.draw_polyline(stem,Color("354228"),8,true)
-		g.draw_polyline(stem,Color("bfbb57"),2,true)
-		g.light(g,p,98,Color("ffbf36",.36+.27*a.warmth))
-	for side in [-1,1]:
-		for i in 3:
-			var stem = VASE+Vector2(14*side,51)
-			var tip = stem+Vector2(side*(88+i*90),-217+i*65)
-			var edge = PackedVector2Array()
-			var vein = PackedVector2Array()
-			for j in 21:
-				var u = j*.05
-				var bend = stem.lerp(tip,u)+Vector2(side*26,37-i*27)*sin(u*PI)
-				var normal = (tip-stem).normalized().orthogonal()*sin(PI*u)*(26.+6*sin(u*TAU))
-				vein.append(bend)
-				edge.append(bend+normal)
-				edge.insert(0,bend-normal)
-			g.draw_colored_polygon(edge,Color("536330").lerp(Color("748741"),i*.33))
-			g.draw_polyline(vein,Color("cac46d"),2,true)
-	vase(g)
+	glow(g,g,Vector2(1284,695),240,28,Color("210f29ee"))
+	var shimmer = .47+.05*sin(time*8.)+.025*sin(time*11.)
+	glow(g,g,Vector2(1537,658),243,37,Color("ff9b88",shimmer))
+	g.light(g,Vector2(1250,248),395,Color("ffdf6c",.37*a.warmth))
+	for i in 38:
+		var u = fposmod(i*.143+time*(.043+.012*sin(i)),1.)
+		var at = Vector2(1284+357*sin(i*13.)+26*sin(time+i),651.-u*554.)
+		g.light(g,at,12.+5.*sin(i),Color(GOLD,sin(PI*u)*a.warmth*.75))
 	if a.part in ["dust","tulipChoice","farewell"]:
 		g.draw_rect(g.Rect,Color("56294070"))
 		for i in 160:
 			var v = g.drops[i]
 			g.light(g,Vector2(v.x,fposmod(v.y+v.z*36*time,855.)),v.z*24,Color("ffe8b58a"))
 
-func flower(i):
-	return VASE+FLOWERS[i]+Vector2(sin(time*.85+i)*4.,sin(i+time*.54)*2.)
-
-func buds(texture):
-	for i in bloom_count:
-		var p = flower(i)
-		var scale = .91+.067*sin(i*21.)
-		petals.draw_set_transform(p,FLOWERS[i].x*.0017+.19*sin(i*7.),Vector2(scale,scale))
-		petals.draw_texture_rect_region(texture,Rect2(-50,-52,100,104),Rect2(1175,21,326,304))
-	petals.draw_set_transform(Vector2.ZERO)
-
-func vase(g):
-	glow(g,g,VASE+Vector2(0,216),213,37,Color("210f29d9"))
-	g.draw_set_transform(VASE)
-	# Joined horizontal washes give the enamel a curved shoulder and a foot.
-	var rim = PackedVector2Array()
-	var stops = [0.,.09,.23,.42,.68,.89,1.]
-	var tones = ["274859","479795","daf6cf","72c3ac","328487","285263","f4c781"]
-	for j in 51:
-		var y = j*4.
-		var w = 58.-16.*sin(y*.054)+35.*sin(PI*j/50.)
-		rim.append(Vector2(w,y))
-		if j==0:continue
-		var prev = rim[j-1]
-		for k in 6:
-			var l = stops[k]*2.-1.
-			var r = stops[k+1]*2.-1.
-			var shade = .86+.08*sin(y*1.73)+.06*cos(y*.045)
-			var left = Color(tones[k])*Color(shade,shade,shade,.95)
-			var right = Color(tones[k+1])*Color(shade,shade,shade,.95)
-			g.draw_polygon([Vector2(prev.x*l,y-4),Vector2(prev.x*r,y-4),Vector2(w*r,y),Vector2(w*l,y)],[left,right,right,left])
-	for side in [-1,1]:
-		g.draw_set_transform(VASE,0,Vector2(side,1))
-		g.draw_polyline(rim,GOLD,2,true)
-	for y in [0,9,182,200]:
-		var w = rim[roundi(y*.25)].x
-		g.draw_line(Vector2(-w,y),Vector2(w,y),GOLD,4,true)
-	for i in 7:
-		var p = Vector2((i-3)*29,110+12*cos(i*PI))
-		g.collect.reader.ornament(g,p,GOLD,8 if i!=3 else 19)
-	g.draw_set_transform(Vector2.ZERO)
-
 func library(g,a,drift):
 	g.draw_texture_rect_region(g.images.desk,Rect2(-22+drift,0,1964,1080),Rect2(1083,0,585,394),Color("bb937e"))
 	g.draw_rect(g.Rect,Color("21112ca6"))
 	table(g,624)
-	candle(g,Vector2(897,669),1.02,time)
+	candle(g,Vector2(680,669),1.02,time)
 	glow(g,g,Vector2(1140,407),832,618,Color("eb884258"))
 	if a.part in ["frame","frameEcho"]:
 		photograph(g)
 	elif a.place==3:
-		g.draw_set_transform(Vector2(1360,428),-.067)
+		g.draw_set_transform(Vector2(971,428),-.067,Vector2.ONE*.78)
 		book(g,true)
 		g.draw_set_transform(Vector2.ZERO)
 	else:
 		g.draw_rect(g.Rect,Color("1413298a"))
 
 func photograph(g):
-	glow(g,g,Vector2(1354,686),512,52,Color("200e20ed"))
-	g.draw_set_transform(Vector2(1350,423),.026)
+	glow(g,g,Vector2(998,663),371,52,Color("200e20ed"))
+	g.draw_set_transform(Vector2(995,481),.026,Vector2.ONE*.7)
 	var outer = Rect2(-392,-246,784,492)
 	g.draw_texture_rect_region(g.images.desk,outer,Rect2(15,773,268,164),Color("b66a39"))
 	for i in [0,6,22,31,39]:
@@ -243,9 +206,9 @@ func photograph(g):
 	var friends = [preload("res://art/cast/folio.png"),preload("res://art/cast/honeycomb.png")]
 	for i in 2:
 		var scale = Vector2(1 if i==0 else -1,1)
-		g.draw_set_transform(Vector2(1350,423)+Vector2(-215+i*212,8).rotated(.026),.026,scale)
+		g.draw_set_transform(Vector2(995,481)+Vector2(-215+i*212,8).rotated(.026)*.7,.026,scale*.7)
 		g.draw_texture_rect(friends[i],Rect2(-122,-150,244,296),false,Color("ffdeb4"))
-	g.draw_set_transform(Vector2(1350,423),.026)
+	g.draw_set_transform(Vector2(995,481),.026,Vector2.ONE*.7)
 	g.draw_rect(photo,Color("ffca8130"))
 	g.draw_rect(photo,Color("823e26"),false,3,true)
 	for j in 2:

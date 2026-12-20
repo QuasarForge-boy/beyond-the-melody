@@ -110,3 +110,28 @@ func candle(g,p,scale,time):
 	g.light(g,flame,scale*(237+11*sin(time*7.)),Color("ff5c559f"))
 	g.light(g,flame,scale*73,Color("ffe580cc"))
 	glow(g,g,flame+Vector2(0,3),13*scale,33*scale,Color("fffdeb"))
+
+# A chapter owns its guests for one visit. Stage positions are in canvas pixels.
+const CAST_RIG = preload("res://chapters/act4_discord/guest_rig.gd")
+var cast = {}
+
+func invite(g,id,texture,at,height,lamp,wet=0.):
+	var guest = CAST_RIG.new()
+	g.add_child(guest)
+	guest.z_index = 2
+	guest.hide()
+	guest.bind_art(id,texture,height)
+	guest.position = at
+	guest.light_stage(g.halo,lamp,wet)
+	cast[id] = guest
+
+func feature(id,clock,accent=0.):
+	for guest in cast.values():
+		guest.visible = guest.role==id
+		if guest.visible:guest.pose(clock,accent)
+
+func clear_cast():
+	for guest in cast.values():
+		guest.hide()
+		guest.queue_free()
+	cast.clear()

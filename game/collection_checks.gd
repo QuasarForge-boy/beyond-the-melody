@@ -283,6 +283,7 @@ func run(checks):
 	act4_checks()
 	g.dlc=installed
 	act5_checks()
+	v35_cast_checks()
 	s.turn_home()
 	for suffix in ["",".bak"]:
 		DirAccess.remove_absolute(g.storehouse.file("collect")+suffix)
@@ -1151,6 +1152,8 @@ func act4_checks():
 		var tex=load("res://art/act4/"+name+".png")
 		var sprite=name in ["aria","discord","filly"]
 		var valid=tex is Texture2D and tex.get_width()>=1024
+		# The approved portrait is narrower than the original landscape artwork.
+		if name=="discord":valid=tex is Texture2D and tex.get_size()==Vector2(680,960)
 		if valid and sprite:
 			var pixels=tex.get_image()
 			valid=pixels.get_pixel(0,0).a<.01 and pixels.get_pixelv(pixels.get_size()/2).a>.9
@@ -1534,3 +1537,106 @@ func act5_route(a,pair):
 	verify(a.last_page() and a.hearth() and a.choices==pair and a.view.winter.texture==a.view.HEARTH,"no timed cut from the final sentence")
 	tap(KEY_SPACE)
 	verify(s.home() and s.mode=="" and !g.lyra.visible and g.nocturne.active==-1 and a.purr==null and a.room==null and a.view.layers.is_empty(),"Act V clean return to desk")
+
+# Visit real chapter nodes, including intermediate frames of both dissolves.
+func v35_cast_checks():
+	var sizes = {
+		"act4/aria":Vector2(1440,940),"act5/aria_flute":Vector2(1440,940),
+		"act4/discord":Vector2(680,960),"cast_canon/granite_shuffle":Vector2(790,900),
+		"cast_canon/applejack":Vector2(697,880),"cast_canon/rarity":Vector2(784,860),
+		"cast_canon/twilight":Vector2(744,860),"cast_canon/pinkie":Vector2(763,860),
+		"cast_canon/fluttershy":Vector2(811,860),"cast_canon/rainbow":Vector2(782,860)
+	}
+	for id in ["sleep","alert","nuzzle"]:sizes["cast_canon/comet_"+id]=Vector2(480,420)
+	for day in ["01","07","14","20"]:sizes["props/tulips_"+day]=Vector2(960,960)
+	for path in sizes:
+		var art=load("res://art/"+path+".png")
+		verify(art is Texture2D and art.get_size()==sizes[path],"approved painting dimensions "+path)
+		var image=art.get_image()
+		verify(image.get_pixel(0,0).a==0. and image.get_pixel(image.get_width()-1,image.get_height()-1).a==0.,"clear margins "+path)
+	var cat=preload("res://comet_cat.gd").new()
+	for pose in ["nap","sleep","wake_forget","watch","chase_ember","pounce","wake","forget","nuzzle","purr","petted"]:
+		cat.story_pose(pose)
+		cat.tick(.8)
+		var id="sleep" if pose in ["nap","sleep"] else "nuzzle" if pose in ["nuzzle","purr","petted"] else "alert"
+		verify(cat.painting()==load("res://art/cast_canon/comet_"+id+".png") and cat.pose_weights[cat.COATS.find(cat.painting())]>.99,"Comet paint "+pose)
+	cat.react_music()
+	verify(cat.twitch_time==cat.clock and cat.hit_test(cat.HOME),"pluck reaches the ears and pet target remains active")
+	var source=FileAccess.get_file_as_string("res://chapters/act3_comet/act3_view.gd")
+	verify(!source.is_empty() and !source.contains("alder.png"),"retire the substitute in Act III")
+	s.turn_home()
+	var pages=[
+		[["hearth","applejack"],["stones","rarity"]],
+		[["hill","rainbow"],["conduit","twilight"],["frame","twilight"],["sugar","pinkie"]],
+		[["granite","granite_shuffle"],["sanctuary","fluttershy"],["comet","fluttershy"]],
+		[["noon","twilight"],["listen","twilight"]],
+		[["storm","rainbow",2],["lullaby","fluttershy"],["embrace","pinkie",1]]
+	]
+	for i in 5:
+		tap(KEY_G)
+		tap(KEY_1+i)
+		var a=[s.act1,s.act2,s.act3,s.act4,s.act5][i]
+		verify(s.mode=="act"+str(i+1),"cast visit "+str(i+1))
+		a.choices=[0,0]
+		for page in pages[i]:
+			if page[0]=="granite":a.enter(g,"cemetery")
+			if page[0]=="stones":a.enter(g,"boutique")
+			a.enter(g,page[0])
+			if page.size()>2:a.line=page[2]
+			s.tick(.35)
+			var guest=a.view.cast[page[1]]
+			verify(guest.surface.is_visible_in_tree() and guest.surface.texture==load("res://art/cast_canon/"+page[1]+".png"),"staged "+str(page))
+			verify(guest.surface.get_node(guest.surface.skeleton) is Skeleton2D and guest.surface.get_bone_count()>=5 and guest.lighting.shader==guest.LIGHT,"weighted stage lighting "+str(page))
+			var head=guest.bones[1].rotation
+			s.tick(.21)
+			verify(!is_equal_approx(head,guest.bones[1].rotation) and guest.bones[0].transform==guest.bones[0].rest,"moving head, planted feet "+str(page))
+			verify(guest.position.x+guest.w*.5<1920 and guest.position.y-guest.h*.97>55 and guest.position.y<810,"cast inside page "+str(page))
+			if page[0]=="stones":
+				for j in 4:verify(a.view.stone(a,j).x+110<guest.position.x-guest.w*.5,"unobstructed stone "+str(j))
+		if i==1:
+			a.enter(g,"sill")
+			a.enter(g,"mornings")
+			var vase=a.view.petals
+			var registered=vase.transform
+			for day in ["01","07","14","20"]:
+				tap(KEY_SPACE)
+				s.tick(.02)
+				s.tick(.24)
+				verify(vase.material.get_shader_parameter("pose_mix")>0. and vase.material.get_shader_parameter("pose_mix")<1.,"morning dissolve "+day)
+				s.tick(.41)
+				verify(vase.is_visible_in_tree() and vase.texture==load("res://art/props/tulips_"+day+".png") and registered==vase.transform,"registered vessel "+day)
+		if i==3:
+			a.enter(g,"descent")
+			a.enter(g,"aria")
+			s.tick(.5)
+			verify(a.view.aria.visible and a.view.aria.bones.size()==6 and a.view.aria.local_point(Vector2(744,929)).is_zero_approx(),"Aria's six influences share the hoof anchor")
+			a.enter(g,"storm")
+			a.enter(g,"obelisk")
+			s.tick(.7)
+			verify(a.view.host.surface.is_visible_in_tree() and a.view.host.surface.texture==a.view.HOST and a.view.host.rain>.7,"canon Discord under rain")
+		if i==4:
+			a.line=2
+			s.tick(.1)
+			verify(a.embrace() and !a.view.cast.pinkie.visible,"preserve the embrace close-up")
+			a.enter(g,"origin")
+			a.enter(g,"sphere")
+			s.tick(2.)
+			var aria=a.view.aria
+			var base=aria.global_transform
+			verify(aria.visible and aria.surface.texture==a.view.ARIA and aria.flute_mix==0.,"standing before IX")
+			a.enter(g,"duet")
+			s.tick(.21)
+			verify(aria.flute_mix>0. and aria.flute_mix<1. and aria.global_transform==base,"flute rise is continuous")
+			s.tick(.5)
+			for j in 5:
+				verify(aria.surface.texture==a.view.FLUTE and aria.global_transform==base and aria.flute_point(Vector2(25,466)).x>690.,"flute registered on call "+str(j))
+				tap(KEY_1+a.phrase()[a.note])
+				s.tick(.6)
+			verify(a.part=="answer" and aria.flute_mix==1.,"hold the final silver note")
+			a.enter(g,"price")
+			s.tick(.2)
+			verify(aria.flute_mix>0. and aria.flute_mix<1.,"lowering flute")
+			s.tick(.6)
+			verify(aria.visible and aria.surface.texture==a.view.ARIA and aria.flute_mix==0. and aria.global_transform==base,"standing for the unplayed movement")
+		s.turn_home()
+		verify(a.view.cast.is_empty(),"guest nodes released "+str(i+1))

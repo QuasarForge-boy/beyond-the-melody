@@ -6,9 +6,8 @@ const VIOLET = Color("d397ff")
 const ROSE = Color("ff68d2")
 const SKY = Vector2(960,383)
 const LEAF = Rect2(850,100,600,650)
-const ELDER = preload("res://art/cast/alder.png")
 const PORTRAIT = preload("res://art/cast/honeycomb.png")
-const PLAYERS = [preload("res://art/cast/folio.png"), PORTRAIT, ELDER, preload("res://art/cast/stitch.png")]
+const PLAYERS = [preload("res://art/cast/folio.png"), PORTRAIT, preload("res://art/cast/umber.png"), preload("res://art/cast/stitch.png")]
 var aura: ColorRect
 var flame: ColorRect
 var kitten: Node2D
@@ -22,6 +21,8 @@ func paint_layer(g,layer,shader):
 	return layer
 
 func setup(g):
+	invite(g,"granite_shuffle",preload("res://art/cast_canon/granite_shuffle.png"),Vector2(1152,750),680.,Vector3(846,235,.58))
+	invite(g,"fluttershy",preload("res://art/cast_canon/fluttershy.png"),Vector2(1510,741),683.,Vector3(1109,355,.44))
 	aura = paint_layer(g,ColorRect.new(),preload("res://chapters/act3_comet/archive_glow.gdshader"))
 	aura.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aura.size = g.Rect.size
@@ -38,6 +39,7 @@ func setup(g):
 	kitten.draw.connect(g.collect.act3.cat.draw.bind(kitten,g,false))
 
 func clear():
+	clear_cast()
 	for layer in [aura,flame,ink,kitten]:
 		layer.hide()
 		layer.queue_free()
@@ -47,11 +49,11 @@ func clear():
 	kitten = null
 
 func cat_transform(a):
-	var p = Vector2(1115,665) if a.part=="sanctuary" else Vector2(1050,495)
+	var p = Vector2(958,689) if !a.hearth() else Vector2(995,504)
 	if a.cat.state=="nuzzle":
 		var u = smoothstep(0.,.92,a.cat.age)
-		p += Vector2(-159*u,-8*absf(sin(TAU*u)))
-	var scale = Vector2(-1.43,1.43)
+		p += Vector2(-126*u,-8*absf(sin(TAU*u)))
+	var scale = Vector2(-1.01,1.01)
 	return Transform2D(0.,scale,0.,p-a.cat.HOME*scale)
 
 func cat_hit(a,p):
@@ -59,6 +61,10 @@ func cat_hit(a,p):
 
 func animate(a):
 	time = a.clock
+	var adoption = a.part in ["sanctuary","carry","comet"]
+	var elder = a.part in ["granite","graniteChoice","reply"]
+	feature("granite_shuffle" if elder else "fluttershy" if adoption else "",time,.62 if adoption else .27)
+	cast.fluttershy.lamp = Vector3(1235,571,.84) if a.hearth() else Vector3(1109,355,.44)
 	aura.visible = a.sphere() or a.place in [0,2]
 	if aura.visible:
 		aura.material.set_shader_parameter("sphere",a.sphere())
@@ -71,7 +77,7 @@ func animate(a):
 		ink.queue_redraw()
 	flame.visible = a.hearth()
 	if flame.visible:flame.material.set_shader_parameter("clock",time)
-	kitten.visible = a.hearth() or a.part=="sanctuary"
+	kitten.visible = a.hearth() or a.part in ["sanctuary","carry"]
 	if kitten.visible:
 		kitten.transform = cat_transform(a)
 		kitten.queue_redraw()
@@ -244,10 +250,6 @@ func autumn(g,a):
 					g.collect.reader.ornament(g,p,Color("fff7dc"),6)
 	g.draw_set_transform(Vector2.ZERO)
 	table(g,559)
-	glow(g,g,Vector2(1223,699),439,96,Color("180e249e"))
-	g.draw_set_transform(Vector2(1445,154),0,Vector2(-1,1))
-	g.draw_texture_rect(ELDER,Rect2(0,0,527,584),false,Color("f2d4b3"))
-	g.draw_set_transform(Vector2.ZERO)
 	# A framed portrait and unanswered envelopes on the bedside table.
 	g.draw_set_transform(Vector2(1585,510),.08)
 	var frame = Rect2(-114,-149,228,294)
@@ -258,7 +260,7 @@ func autumn(g,a):
 	g.draw_rect(frame.grow(-23),Color("c57f4735"))
 	g.draw_set_transform(Vector2.ZERO)
 	for j in 3:
-		g.draw_set_transform(Vector2(921+49*j,684-j*6),-.18+j*.15)
+		g.draw_set_transform(Vector2(786+34*j,684-j*6),-.18+j*.15)
 		g.draw_texture_rect_region(g.images.book,Rect2(-128,-40,256,80),LEAF,Color("ffd69c"))
 		g.draw_polyline([Vector2(-126,-39),Vector2(0,17),Vector2(126,-39)],Color("bd895a"),2,true)
 		g.draw_circle(Vector2(0,15),12,Color("9c3b37"))
@@ -269,9 +271,6 @@ func sanctuary(g):
 	g.full(g,"valley",1.27,Vector2(-203,-48))
 	g.draw_texture_rect(g.images.meadow,Rect2(-649,492,3700,686),false)
 	g.light(g,Vector2(1204,291),875,Color("fffbb7a8"))
-	g.draw_set_transform(Vector2(1682,238),0,Vector2(-1,1))
-	g.draw_texture_rect(PORTRAIT,Rect2(0,0,393,486),false,Color("ffe5a2"))
-	g.draw_set_transform(Vector2.ZERO)
 	for i in 7:
 		g.draw_texture_rect_region(g.images.keepsake,Rect2(64+i*314,624+i%2*42,104,232),Rect2(1165,12,339,921),Color("fffab0"))
 

@@ -10,8 +10,11 @@ func setup(g):
 	flame.material = ShaderMaterial.new()
 	flame.material.shader = preload("res://chapters/act1_hearth/hearth.gdshader")
 	g.add_child(flame)
+	invite(g,"applejack",preload("res://art/cast_canon/applejack.png"),Vector2(1547,765),687.,Vector3(1315,564,.64))
+	invite(g,"rarity",preload("res://art/cast_canon/rarity.png"),Vector2(1571,741),677.,Vector3(1060,390,.76))
 
 func animate(a):
+	feature("applejack" if a.place==3 else "rarity" if a.place==4 else "",a.clock,a.ringing)
 	flame.visible = a.place in [1,3]
 	if !flame.visible:return
 	flame.position = (Vector2(1305,685) if a.place==1 else Vector2(1330,707))-Vector2(245,399)
@@ -19,12 +22,13 @@ func animate(a):
 	flame.material.set_shader_parameter("warmth",.87 if a.place==1 else .12+.88*smoothstep(0.,1.,a.warmth))
 
 func clear():
+	clear_cast()
 	flame.visible = false
 	flame.queue_free()
 	flame = null
 
 func stone(a,i):
-	return Vector2(898+i*224,468-45*sin(i*PI/3)+10*sin(a.clock*1.6+i*1.7))
+	return Vector2(660+i*158,443-45*sin(i*PI/3)+10*sin(a.clock*1.6+i*1.7))
 
 func background(g,a):
 	var t = a.weather_time
@@ -191,9 +195,9 @@ func boutique(g,a):
 			if i==0:g.draw_polyline(fold,GOLD,4,true)
 	g.light(g,Vector2(1059,278),324,Color("ff9a4759"))
 	glow(g,g,Vector2(1331,654),898,487,Color("a954de69"))
-	g.draw_rect(Rect2(705,633,1215,447),Color("381536"))
-	g.draw_texture_rect_region(g.images.desk,Rect2(705,633,1215,410),Rect2(10,776,280,158),Color("9e519a"))
-	g.draw_line(Vector2(705,633),Vector2(1920,633),Color("f2bd79"),5,true)
+	g.draw_rect(Rect2(602,633,1318,447),Color("381536"))
+	g.draw_texture_rect_region(g.images.desk,Rect2(602,633,1318,410),Rect2(10,776,280,158),Color("9e519a"))
+	g.draw_line(Vector2(602,633),Vector2(1920,633),Color("f2bd79"),5,true)
 	for i in 4:
 		var p = stone(a,i)
 		var lit = a.part not in ["boutique","stones"] or i<a.note

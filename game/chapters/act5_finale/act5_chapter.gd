@@ -142,12 +142,13 @@ func enter(g,next):
 			room.stream = sounds.chains()
 			room.volume_db = -18.
 			room.play()
+		"finale":cat.story_pose("sleep")
 		"hearth":
 			room.stop()
 			room.stream = sounds.fire()
 			room.volume_db = -15.
 			room.play()
-			cat.story_pose("watch")
+			cat.story_pose("sleep")
 			purr.stream = g.collect.act3.make_purr()
 			purr.stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			purr.stream.loop_end = purr.stream.data.size() >> 1
@@ -277,10 +278,13 @@ func stage_actor(g):
 	b.modulate = Color("ffe4bd")
 	var pose = 1
 	if place==1:
-		b.position = Vector2(323,849) if playing() else Vector2(875,803)
-		b.size = 1.27
+		var company = part!="storm" or line==2 or line>=4
+		b.position = Vector2(478,778) if company else Vector2(875,803)
+		b.size = 2.07 if company else 1.27
 		b.modulate = Color("c4d5ff")
-		if playing():b.size = 1.54
+		if playing():
+			b.position = Vector2(356,797)
+			b.size = 2.13
 		if part=="embrace":pose = 2
 	elif place in [2,3]:
 		b.position = Vector2(454,765)

@@ -258,6 +258,7 @@ func stage_actor(g):
 	if part=="hill":
 		b.position.x = 354.+minf(age,2.)*96.
 		if age<2.:b.speed = 96.
+	if part in ["frame","frameEcho","tome"]:b.position.x = 366.
 	if place==4:b.position = Vector2(960,693)
 	if part=="sonata":b.position = Vector2(553,694)
 	b.modulate = Color("fff0d5").lerp(Color("b2c8fb"),frost_level)

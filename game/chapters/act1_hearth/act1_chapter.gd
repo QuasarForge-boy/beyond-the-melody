@@ -265,7 +265,7 @@ func stage_actor(g):
 	b.playing = pose==3
 	b.size = 2.24 if b.playing else 2.
 	b.position = Vector2(490 if place==4 or playing() else 636,774)
-	if place==4:b.position.y = 720
+	if place==4:b.position = Vector2(337,720)
 	if place==0 or place==5:b.position.y = 795
 	b.speed = 0.
 	if place==0:

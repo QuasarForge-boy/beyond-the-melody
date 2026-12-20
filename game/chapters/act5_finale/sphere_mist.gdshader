@@ -3,6 +3,7 @@ render_mode unshaded;
 uniform float clock;
 uniform float light;
 uniform float reveal;
+uniform float dawn;
 
 // Register the moving highlights to the painted holes and their projected fans.
 float rays(vec2 p, vec2 hole, float slope, float width) {
@@ -23,5 +24,10 @@ void fragment(){
 	paint += vec3(.44,.39,.84)*(shafts*.46+bank*(.065+.016*roll));
 	vec2 sheet = (p-vec2(.497,.585))*vec2(12.,15.);
 	paint += vec3(.9,.59,.22)*exp(-dot(sheet,sheet))*(.045+light*.65);
+	// A silent ring of light travels out across the engraved stone.
+	vec2 stone = (p-vec2(.5,.577))*vec2(4.04,17.9);
+	float radius = length(stone);
+	float edge = 1.-smoothstep(.0,.033,abs(radius-dawn));
+	paint += vec3(.98,.66,.34)*dawn*(.27*edge+.38*exp(-dot(sheet,sheet)));
 	COLOR = vec4(mix(vec3(.018,.012,.067),paint,reveal),1.);
 }

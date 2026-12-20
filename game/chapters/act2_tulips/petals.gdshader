@@ -1,12 +1,25 @@
 shader_type canvas_item;
+#include "res://paint_blend.gdshaderinc"
+uniform float first_light = 0.;
+uniform bool pressed = false;
 
-// Preserve the brushwork and transparent edges of the pressed keepsake.
 void fragment() {
-	vec4 ink = texture(TEXTURE, UV);
-	float wash = dot(ink.rgb, vec3(.65,.25,.1));
-	vec3 honey = mix(vec3(.41,.12,.024), vec3(1.,.68,.045), smoothstep(.1,.48,wash));
-	vec3 paper = mix(honey, vec3(1.,1.,.74), smoothstep(.45,.87,wash));
-	// The lower left corner of the source region also contains a leaf tip.
-	float leaf = (1.-step(.789+.47*(UV.y-.25),UV.x))*step(.247,UV.y);
-	COLOR = vec4(paper,ink.a*(1.-leaf));
+	vec4 paint = blend_paint(texture(TEXTURE,UV),UV,pose_mix);
+	vec2 px = UV*960.;
+	// Before the first delivery, show just the glazed vessel. Sample the
+	// empty side of the mouth behind the stem, retaining the gold front lip.
+	if (first_light < 1. && px.y < 612.) {
+		float rim = 588.7+.00097*pow(abs(px.x-480.),2.);
+		vec4 empty = paint;
+		if (abs(px.x-480.)<21. && px.y>587.) {
+			empty = texture(TEXTURE,vec2((px.x+36.)/960.,UV.y+0.0013));
+		}
+		empty.a *= smoothstep(rim-1.,rim+1.,px.y);
+		paint = mix(empty,paint,first_light);
+	}
+	// The journal choice takes the outermost bloom above the left leaf.
+	if (pressed && px.x<208. && px.y<173.) {
+		paint.a *= smoothstep(168.,173.,px.y);
+	}
+	COLOR = paint;
 }

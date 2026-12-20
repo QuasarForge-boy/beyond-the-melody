@@ -50,10 +50,13 @@ func setup(g):
 	steam = layer(g,ColorRect.new(),4,preload("res://chapters/act4_discord/steam.gdshader"))
 	aria = layer(g,Guest.new(),2)
 	aria.bind_art("aria",ARIA,641.)
-	aria.position = Vector2(1336,707)
+	aria.position = Vector2(1210,699)
+	aria.light_stage(g.halo,Vector3(867,312,.28),.68)
 	aria.modulate = Color("e0daff")
 	host = layer(g,Guest.new(),2)
-	host.bind_art("host",HOST,674.)
+	host.bind_art("host",HOST,663.)
+	host.light_stage(g.halo,Vector3(1039,423,.37),.86)
+	invite(g,"twilight",preload("res://art/cast_canon/twilight.png"),Vector2(1390,744),665.,Vector3(733,192,.87),.22)
 	host.position = Vector2(1474,746)
 	filly = layer(g,Guest.new(),2)
 	filly.bind_art("filly",CHILD,253.)
@@ -62,6 +65,7 @@ func setup(g):
 	kitten.draw.connect(g.collect.act4.cat.draw.bind(kitten,g,false))
 
 func clear():
+	clear_cast()
 	for node in layers:
 		node.hide()
 		node.queue_free()
@@ -79,6 +83,7 @@ func clear():
 
 func animate(a):
 	time = a.clock
+	feature("twilight" if a.sunlit() else "",time,.5+.33*a.warmth)
 	mist.visible = a.place==0
 	iron.visible = mist.visible
 	if iron.visible:iron.queue_redraw()
@@ -102,9 +107,9 @@ func animate(a):
 	steam.visible = a.part=="station"
 	kitten.visible = a.hearth()
 	if kitten.visible:
-		var at = Vector2(1067,681)
+		var at = Vector2(1058,711)
 		if a.cat.state=="nuzzle":at.x -= 129*smoothstep(0.,1.3,a.cat.age)
-		var scale = Vector2(-1.29,1.29)
+		var scale = Vector2(-1.06,1.06)
 		kitten.transform = Transform2D(0.,scale,0.,at-a.cat.HOME*scale)
 		kitten.queue_redraw()
 	for plane in [mist,chaos,frost,steam]:
@@ -112,7 +117,6 @@ func animate(a):
 
 func on_paving(g):
 	g.Ground.draw(shadows,g.lyra,g,g.lyra.contacts)
-	if host.visible:glow(g,shadows,Vector2(1474,769),219,24,Color("080f29db"))
 	if filly.visible:
 		var p = Vector2(filly.position.x,701)
 		glow(g,shadows,p,135,23,Color("091422d9"))
@@ -127,9 +131,6 @@ func ironwork(g):
 		iron.draw_circle(p,1.32*v.z,Color(MINT,.67),true,-1,true)
 	glow(g,iron,Vector2(1320,348),475,501,Color("69429375"))
 	glow(g,iron,Vector2(514,682),205,29,Color("081331dc"))
-	if aria.visible:
-		for x in [1195,1253,1316,1412]:
-			glow(g,iron,Vector2(x,695),62,14,Color("130c2acf"))
 
 func background(g,a):
 	if a.place==0 or a.place==2:

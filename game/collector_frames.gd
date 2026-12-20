@@ -82,7 +82,7 @@ func session():
 	s.back()
 	s.open("free")
 	s.pluck(0)
-	await shot("free-cottage",19)
+	await shot("free-cottage",42)
 	s.pluck(4)
 	s.seat_at(1)
 	s.pluck(2)
@@ -134,7 +134,7 @@ func session():
 		if key=="secret":s.age=8.
 		if key=="archive":s.item=0;s.focus=0
 		if key=="free":s.pluck(3)
-		await shot(key+"-zh",8)
+		await shot(key+"-zh",42 if key=="free" else 8)
 		if key=="tribute":
 			s.activate(0)
 			await shot("tribute2-zh")
@@ -188,6 +188,8 @@ func session():
 	s.turn_home()
 	if g.locale!="zh_CN":s.toggle()
 	s.open("rain")
+	s.pluck(2)
+	await shot("ambience-zh",95)
 	s.key(KEY_S)
 	s.key(KEY_C)
 	await shot("ambience-snow-comet",75)
@@ -244,6 +246,9 @@ func act2_frames():
 		if s.mode!="act2":break
 		if a.line==0:
 			match a.part:
+				"hill","conduit","sugar","tome","sill","farewell":await shot("act2-"+a.part+"-zh",52)
+				"mornings":
+					if a.note>0:await shot("act2-day-"+str(a.blooms)+"-zh",44)
 				"bouquet":await shot("act2-tulips-zh",66)
 				"frame":await shot("act2-frame-zh",46)
 				"sonata":
@@ -253,7 +258,7 @@ func act2_frames():
 		elif a.playing():s.key(KEY_1+a.phrase()[a.note])
 		else:s.key(KEY_SPACE)
 		await get_tree().process_frame
-	if counts!=before+4 or !s.act2_done or !s.home() or s.mode!="":
+	if counts!=before+13 or !s.act2_done or !s.home() or s.mode!="":
 		push_error("Act II capture incomplete")
 		get_tree().quit(1)
 
@@ -274,6 +279,8 @@ func act3_frames():
 				if a.line==0:await shot("act3-granite-zh",53)
 			"cipher":
 				if a.note==2:await shot("act3-magenta-zh",48)
+			"sanctuary":
+				if a.line==0:await shot("act3-sanctuary-zh",42)
 			"comet":
 				if a.line==1:await shot("act3-comet-zh",42)
 			"nuzzle":await shot("act3-nuzzle-zh",78)
@@ -288,7 +295,7 @@ func act3_frames():
 		elif a.part=="comet":s.key(KEY_C)
 		else:s.key(KEY_SPACE)
 		await get_tree().process_frame
-	if counts!=before+9 or !s.act3_done or !s.home() or s.mode!="":
+	if counts!=before+10 or !s.act3_done or !s.home() or s.mode!="":
 		push_error("Act III capture incomplete")
 		get_tree().quit(1)
 
@@ -302,8 +309,8 @@ func act4_frames():
 	var pages={
 		"aria:1":"aria", "choir:2":"stand", "dusk:3":"dusk",
 		"alley:1":"alley", "guardianChoice:0":"guardian",
-		"rescue:1":"rescue", "obelisk:4":"discord",
-		"noon:1":"frost", "requiem:2":"thaw", "requiem:3":"slip",
+		"rescue:1":"rescue", "obelisk:0":"arrival", "obelisk:4":"discord",
+		"listen:2":"confession","noon:1":"frost", "requiem:2":"thaw", "requiem:3":"slip",
 		"wedding:1":"wedding", "station:3":"station", "hearth:2":"hearth"
 	}
 	for step in 132:
@@ -330,16 +337,23 @@ func act5_frames():
 	var before=counts
 	var pages={
 		"hall:1":"aisle", "petition:1":"hall", "name:1":"name",
-		"storm:3":"chariot", "lullaby:1":"lullaby", "embrace:6":"smile",
+		"storm:2":"rainbow","storm:3":"chariot", "embrace:1":"pinkie", "hearth:0":"sleep", "answer:0":"echo", "lullaby:1":"lullaby", "embrace:6":"smile",
 		"armorChoice:0":"armor", "sphere:4":"sphere", "duet:3":"duet",
 		"price:6":"price", "dawnChoice:0":"choice", "gift:0":"gift", "bow:1":"bow",
 		"journal:2":"lantern", "snow:0":"snow", "hearth:1":"comet", "hearth:3":"hearth",
 		"confession:0":"confession", "finale:0":"finale"
 	}
-	var english=["armorChoice:0","duet:2","dawnChoice:0","journal:3","finale:0"]
+	var english=["lullaby:1","armorChoice:0","duet:2","dawnChoice:0","journal:3","finale:0"]
 	for step in 155:
 		if s.mode!="act5":break
 		var id=a.part+":"+str(a.note if a.playing() else a.line)
+		if id=="duet:0":
+			await shot("act5-flute-bow-zh",6)
+			await shot("act5-flute-rise-zh",8)
+			await shot("act5-flute-call-zh",9)
+		if id=="price:0":
+			await shot("act5-flute-lower-zh",13)
+			await shot("act5-flute-rest-zh",25)
 		if pages.has(id):
 			var hold=107 if a.part in ["sphere","hearth","name","bow"] else 42 if a.playing() else 56
 			await shot("act5-"+pages[id]+"-zh",hold)
@@ -351,6 +365,6 @@ func act5_frames():
 		elif a.playing():s.key(KEY_1+a.phrase()[a.note])
 		else:s.key(KEY_SPACE)
 		await get_tree().process_frame
-	if counts!=before+pages.size()+english.size() or !s.act5_done or !s.home() or s.mode!="":
+	if counts!=before+pages.size()+english.size()+5 or !s.act5_done or !s.home() or s.mode!="":
 		push_error("Act V capture incomplete")
 		get_tree().quit(1)

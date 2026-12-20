@@ -1,10 +1,15 @@
 extends RefCounted
 ## Comet always greets a stranger. Keep her clock local to the cottage desk.
 const HOME := Vector2(350, 852)
-const CREAM := Color("ffebca")
-const HONEY := Color("e59c61")
-const SHADE := Color("967082")
-const INK := Color("59333b")
+const SLEEP = preload("res://art/cast_canon/comet_sleep.png")
+const ALERT = preload("res://art/cast_canon/comet_alert.png")
+const NUZZLE = preload("res://art/cast_canon/comet_nuzzle.png")
+const COATS = [SLEEP,ALERT,NUZZLE]
+const GRID = 20
+var pose_weights := Vector3(1,0,0)
+var indices := PackedInt32Array()
+var uvs := PackedVector2Array()
+var twitch_time := -1.
 var rng := RandomNumberGenerator.new()
 var state := "nap"
 var remaining := 0.0
@@ -28,8 +33,20 @@ func _init() -> void:
 	for i in 156:
 		var p := Vector2.from_angle(brush.randf() * TAU) * sqrt(brush.randf())
 		_fur.append(Vector3(p.x, p.y, brush.randf_range(0.35, 1.0)))
+	for j in GRID+1:
+		for i in GRID+1:
+			var k := uvs.size()
+			uvs.append(Vector2(i,j)/float(GRID))
+			if i<GRID and j<GRID:
+				indices.append_array([k,k+1,k+GRID+2,k,k+GRID+2,k+GRID+1])
 	rng.seed = 13020
 	_nap()
+
+func painting() -> Texture2D:
+	match state:
+		"nap","sleep":return SLEEP
+		"nuzzle","petted","purr","groom":return NUZZLE
+	return ALERT
 
 func _enter(next: String, seconds: float) -> void:
 	state = next
@@ -42,7 +59,10 @@ func _nap() -> void:
 # Chapter poses hold until the next reader input. Ambience keeps its own schedule.
 func story_pose(next: String) -> void:
 	_enter(next, INF)
-	lift = 1.0
+	lift = 0.0 if painting()==SLEEP else 1.0
+	if clock==0.:
+		pose_weights = Vector3.ZERO
+		pose_weights[COATS.find(painting())] = 1.
 	if next == "wake_forget":_next_blink = clock + 0.08
 
 func pet() -> void:
@@ -52,6 +72,7 @@ func react_music() -> void:
 	react_ember(Vector2(543, 683))
 
 func react_ember(pos: Vector2) -> void:
+	twitch_time = clock
 	if state == "petted":
 		return
 	target = pos
@@ -75,10 +96,14 @@ func tick(dt: float) -> void:
 		dt -= delta
 		if clock > _next_blink + 0.15:
 			_next_blink = clock + rng.randf_range(2.7, 5.4)
-		if clock > _next_twitch + 0.28:
+		if clock >= _next_twitch:
+			twitch_time = clock
 			_next_twitch = clock + rng.randf_range(3.7, 6.8)
 		var fade := 1.0 - exp(-delta * 4.8)
-		lift = lerpf(lift, 0.0 if state == "nap" else 1.0, fade)
+		var target_pose := Vector3.ZERO
+		target_pose[COATS.find(painting())] = 1.
+		pose_weights = pose_weights.lerp(target_pose,1.-exp(-delta*10.))
+		lift = lerpf(lift, 0.0 if painting()==SLEEP else 1.0, fade)
 		arch = lerpf(arch, 1.0 if state == "petted" else 0.0, fade)
 		step = lerpf(step, 32.0 * smoothstep(0.0, 0.85, age) if state == "nuzzle" else 0.0, fade)
 		var rub := 12 * sin(age * 3.0) if state == "nuzzle" else 0.0
@@ -113,6 +138,8 @@ func _head() -> Vector2:
 	return HOME + head_offset + Vector2(57 + step - 15 * lift, -12 - 70 * lift - 5 * arch - 1.8 * sin(clock * 2.1))
 
 func hit_test(pos: Vector2) -> bool:
+	# Retain the original interaction zones and include the taller ears.
+	if painting()!=SLEEP and ((pos-HOME-Vector2(45+step,-121))/Vector2(75,67)).length()<1.:return true
 	return ((pos - _body()) / Vector2(96, 63)).length() < 1 or ((pos - _head()) / Vector2(62, 64)).length() < 1
 
 # Uneven, translucent edges and small overlapping washes keep the silhouette soft.
@@ -162,89 +189,41 @@ func _cushion(c, g) -> void:
 	_wash(c, p - Vector2(0, 4), 139, 24, Color("421d36a8"))
 	_texture(c, p, Vector2(165, 28))
 
-func _tail(c, p: Vector2, rim: Color) -> void:
-	var sway := sin(clock * 1.65) * (4 + lift * 14)
-	var path := PackedVector2Array()
-	for i in 37:
-		var t := i / 36.0
-		path.append(p + Vector2(-51, 11).bezier_interpolate(Vector2(-162, 100), Vector2(-167, -57), Vector2(-113 + sway, -17 - 27 * lift), t))
-	for layer in [[32, SHADE], [27, HONEY], [17, Color("ffc48699")]]:
-		c.draw_polyline(path, layer[1], layer[0], true)
-	for i in [13, 19, 25, 31]:
-		c.draw_line(path[i], path[i + 2], Color("ad584488"), 26, true)
-	_wash(c, path[-1], 14, 15, CREAM)
-	_wash(c, path[-1] - Vector2(4, 6), 9, 7, Color(rim, 0.35))
-
-func _face(c, rim: Color) -> void:
-	var twitch := sin(PI * clampf((clock - _next_twitch) / 0.28, 0, 1))
-	for side in [-1, 1]:
-		var tip := Vector2(side * (47 + 7 * twitch), -49 - lift * 15 - (7 if state == "chase_ember" else 0))
-		var root := Vector2(12 * side, -23)
-		var base := Vector2(51 * side, 4)
-		c.draw_colored_polygon(PackedVector2Array([root, tip, base]), HONEY)
-		c.draw_colored_polygon(PackedVector2Array([root + Vector2(side * 8, 1), tip + Vector2(-side * 4, 12), base - Vector2(side * 4, 0)]), Color("c56f6c"))
-		c.draw_line(root, tip, rim, 3, true)
-	_wash(c, Vector2(0, 2), 55, 44, SHADE)
-	_wash(c, Vector2(1, -1), 54, 43, Color("ffdaa5"))
-	_wash(c, Vector2(-11, -16), 40, 27, Color("e39358cc"))
-	_wash(c, Vector2(7, -1), 12, 39, Color("fff0cbbe"), 0.05)
-	for i in [-1, 0, 1]:
-		_wash(c, Vector2(-12 + i * 12, -31), 3.4, 10 - 2 * absf(i), Color("a84d398c"), -i * 0.27)
-	_texture(c, Vector2.ZERO, Vector2(52, 41))
-	_stroke(c, Vector2(-45, -21), Vector2(-6, -60), Vector2(39, -27), Color(rim, 0.74), 2)
-	for side in [-1, 1]:
-		var cheek := Vector2(side * 23, 19)
-		_wash(c, cheek, 28, 20, Color("fff0d7ce"))
-		_wash(c, cheek + Vector2(side * 9, -4), 12, 6, Color("f3927677"))
-		var eye := Vector2(4 + side * 21, 1)
-		if state in ["watch", "wake_forget", "chase_ember"] and absf(clock - _next_blink) > 0.1:
-			_wash(c, eye, 10, 13, INK)
-			_wash(c, eye + Vector2(0, 2), 8, 10, Color("efa33d"))
-			_wash(c, eye + gaze * 3, 5, 10, Color("381e31"))
-			c.draw_circle(eye + Vector2(2, -5), 3.1, Color.WHITE, true, -1, true)
-			c.draw_circle(eye + Vector2(-3, 6), 1.6, CREAM)
-		else:
-			var curve := 9 if state == "nap" else -11
-			_stroke(c, eye + Vector2(-10, 3), eye + Vector2(0, curve), eye + Vector2(10, 3), INK, 3)
-		for j in 3:
-			var start := Vector2(side * 29, 17 + j * 4)
-			_stroke(c, start, start + Vector2(side * 21, -6 + j * 4), start + Vector2(side * (43 - j * 4), -7 + j * 8), Color("ffefdabb"), 1.4)
-		_stroke(c, Vector2(4, 17), Vector2(4 + side * 3, 26), Vector2(4 + side * 11, 20), INK, 1.7)
-	_wash(c, Vector2(4, 15), 5.5, 3.8, Color("a95350"))
+# The desk faces right. Story layers mirror this coordinate system to face
+# Lyra. The seated tail hangs 29 source pixels below the supporting paws.
+func _paint(c, index: int, alpha: float, tint: Color) -> void:
+	var anchor := [Vector2(240,395), Vector2(225,381), Vector2(235,406)][index] as Vector2
+	var size := .56
+	var rise := sin(clock*2.1)
+	var twitch := sin(PI*clampf((clock-twitch_time)/.28,0.,1.))
+	var points := PackedVector2Array()
+	var foot := HOME+Vector2(step,30.)
+	for uv in uvs:
+		var p := uv*Vector2(480,420)
+		var head := (1.-smoothstep(.32,.57,uv.x))*(1.-smoothstep(.27,.52,uv.y))
+		var ear := head*(1.-smoothstep(.085,.22,uv.y))
+		var v := (p-anchor)*Vector2(-size,size)
+		v.y *= 1.+rise*.014+arch*.024
+		if index!=0:
+			v += head*(head_offset*.38+Vector2(-tilt*24.,4.*sin(clock*1.76)))
+			v += Vector2(5.,-8.)*ear*twitch
+			if index==1:
+				var bat := (1.-smoothstep(.04,.13,absf(uv.x-.4)))*smoothstep(.66,.89,uv.y)
+				v += paw*bat*.47
+			else:
+				v.x += 8.*sin(clock*2.)*smoothstep(.6,.86,uv.x)*(1.-smoothstep(.16,.45,uv.y))
+		points.append(foot+v)
+	RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(),indices,points,PackedColorArray([Color(tint,alpha)]),uvs,PackedInt32Array(),PackedFloat32Array(),COATS[index].get_rid())
 
 func draw(c, g, cushion := true) -> void:
 	var weights: Vector3 = g.collect.season_mix
-	var rim := Color("a7baff").lerp(Color("ffb449"), weights.y).lerp(Color("ffe2ab"), weights.z)
-	if cushion:_cushion(c, g)
-	var p := _body()
-	g.light(c, p, 179 + 12 * sin(clock * 2.1), Color("ffbb55", 0.18 + 0.23 * arch))
-	_tail(c, p, rim)
-	_wash(c, p, 88, 51 + 17 * lift, SHADE)
-	_wash(c, p + Vector2(2, -5), 86, 48 + 17 * lift, HONEY)
-	_wash(c, p + Vector2(12, 1), 71, 45 + 15 * lift, Color("ffda9ace"))
-	_wash(c, p + Vector2(34, 13), 46, 37 + 12 * lift, CREAM)
-	_wash(c, p + Vector2(-40, 19), 46, 32, Color("bc665964"))
-	_wash(c, p + Vector2(-44, 16), 40, 29, Color("ffcb8faf"))
-	for i in 4:
-		_wash(c, p + Vector2(-61 + 16 * i, -30 - lift * 11 + absf(i - 2) * 4), 5, 16, Color("b0533f88"), -0.45 + i * 0.13)
-	_stroke(c, p + Vector2(-84, -9), p + Vector2(-58, -66 - 23 * lift), p + Vector2(1, -53 - 17 * lift), Color(rim, 0.78), 4)
-	_texture(c, p, Vector2(84, 48 + 17 * lift))
-	g.light(c, p + Vector2(-45, 26), 91, Color("76496053"))
-	g.light(c, p + Vector2(19, -34), 88, Color("ffdd9b47"))
-	c.draw_set_transform(_head(), tilt)
-	_face(c, rim)
-	c.draw_set_transform(Vector2.ZERO)
-	for side in [-1, 1]:
-		var foot := HOME + Vector2(43 + step + side * 22, 25)
-		if state == "nuzzle" and age < 1:
-			foot.y -= 9 * maxf(0, side * sin(age * TAU * 2))
-		if side == 1:
-			_stroke(c, foot - Vector2(16, 13), foot - Vector2(1, 5), foot + paw, Color("ffddaf"), 21)
-			foot += paw
-		_wash(c, foot + Vector2(0, 2), 20, 12, SHADE)
-		_wash(c, foot, 19, 11, CREAM)
-		for i in [-1, 1]:
-			c.draw_line(foot + Vector2(i * 5, 4), foot + Vector2(i * 6, 10), Color("b48b81"), 1.4, true)
+	if cushion:_cushion(c,g)
+	var warmth := Color("ffe8ce").lerp(Color("fffbec"),weights.z if cushion else .4)
+	var p := HOME+Vector2(step,30.)
+	g.light(c,p-Vector2(0,69),181.,Color("ffae4d",.14+.21*arch))
+	c.draw_texture_rect(g.halo,Rect2(p-Vector2(152,23),Vector2(304,52)),false,Color("210f28dd"))
+	for i in 3:
+		if pose_weights[i]>.001:_paint(c,i,pose_weights[i],warmth)
 	if state in ["petted", "nuzzle", "wake_forget"]:
 		var mist := state == "wake_forget"
 		for i in (2 if mist else 12):

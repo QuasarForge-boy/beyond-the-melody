@@ -1,9 +1,9 @@
 # Beyond the Melody
 
-<sub>《旋律之后》· Interactive Visual Journal &amp; Lyre Anthology · v3.4.0</sub>
+<sub>《旋律之后》· Interactive Visual Journal &amp; Lyre Anthology · v3.5.0</sub>
 
-> *“雨落小马镇：一盏修好的桥灯、几页留给明早的墨迹，和一段停留在风里的琴声。”*<br>
-> *“One rainy evening in Ponyville: a mended bridge lamp, a few pages kept for tomorrow morning, and a melody left lingering in the wind.”*
+*雨敲着木屋的窗。翻开天琴的日记，试着用琴弦接住雨点的节奏。*<br>
+*Rain taps against the cottage window. Open Lyra’s journal and try picking out the rhythm on her strings.*
 
 An unofficial bilingual interactive visual journal inspired by **shortskirtsandexplosions**'s classic *My Little Pony: Friendship is Magic* fanfic ***Background Pony***. Built with **Godot 4.7.2**, articulated painterly digital illustrations, real-time shaders, and an original synthesized lyre soundtrack.
 
@@ -26,21 +26,31 @@ An unofficial bilingual interactive visual journal inspired by **shortskirtsande
 
 ## Download & Play / 下载与游玩
 
-Find published Windows builds and the trailer on [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest). Choose v3.4.0 or later for Act V. Extract the entire Windows download and run `Beyond the Melody.exe` beside its `.pck` file.
+Find published Windows builds and the trailer on [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest). Look for v3.5.0 or later to play with the new cast. Extract the entire Windows download and run `Beyond the Melody.exe` beside its `.pck` file.
 
-在 [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest) 查看已发布的 Windows 版本和预告片。第五幕从 v3.4.0 起收录。完整解压后，保留同目录下的 `.pck` 文件，运行 `Beyond the Melody.exe`。
+在 [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest) 查看已发布的 Windows 版本和预告片。如需体验新版角色演出，请选择 v3.5.0 或更新版本。完整解压后，保留同目录下的 `.pck` 文件，运行 `Beyond the Melody.exe`。
 
 ---
 
+## A closer look at the cast / v3.5.0 角色与演出
+
+Seventeen new paintings bring the Mane Six into Lyra’s travels. Applejack waits by the fire, Rarity listens beside the Sound Stones, and Twilight pauses over an empty place in a photograph. Watch the same blue vase fill over four mornings. At the rest home, look for the stitches in Granite Shuffle’s vest. In the rain, Discord brings a microphone with nowhere to plug it in.
+
+At the cottage, pluck a string to wake Comet. Give him a moment to look around, then press **C** to see him lean into your hand. You can revisit any act from the gallery. Your bookmarks and completed choices carry over.
+
+本次新增十七幅水彩画。苹果杰克守在炉旁，瑞瑞陪你听音石，暮光闪闪在相框前望着那处空位。四个清晨过去，蓝釉花瓶里渐渐盛满金色郁金香。到养老院时，看看花岗岩·曳步背心上的补丁。再往前走，雨中的无序正举着一支没插线的话筒。
+
+回到木屋，拨一根弦唤醒彗星。等他仰起脸，再按 **C** 摸摸他。原有书签和通关选择都能沿用，想重看哪一幕，随时可以从记忆回廊进去。
+
 ## Act V · Finale in the Snow / 第五幕 · 雪夜曲终
 
-Press **G** then **5** at the desk, or choose the last entry on the right page of the Memory Gallery. Follow Lyra from a crowded hotel to a winter window. In the storm, three notes steady a lullaby. In the stone sphere, listen for Aria’s low call and answer it five times on the gold string.
+Press **G** then **5** at the desk, or choose the last entry on the right page of the Memory Gallery. Follow Lyra from a crowded hotel to a winter window. In the storm, three notes steady a lullaby. When Aria raises her silver flute, follow the thread of light to Lyra’s strings. Answer each of her five calls on the string marked in gold.
 
 - Use **1–5**, **A S D F G** or a click to play. **R** repeats the cue. You can linger on any page or retry a note without losing your place.
 - Choose with **1** or **2**. The two decisions shape Lyra’s farewell and the memories she takes home. Both paths keep her three years intact.
 - Press **Space** or click to turn a page. **F2** switches languages in place. **Esc** pauses the story. Leaving the last page saves both decisions separately from the other acts and the prologue bookmarks.
 
-在木屋书桌前按 **G** 再按 **5**，或点选记忆回廊右页的最后一幕。从人声鼎沸的旅馆，到雪夜里的一扇窗，陪天琴心弦走完这段路。风暴中，拨响三个音托住摇篮曲。到了石球王座厅，听阿丽娅的低音，用金弦回应五次。
+在木屋书桌前按 **G** 再按 **5**，或点选记忆回廊右页的最后一幕。从人声鼎沸的旅馆，到雪夜里的一扇窗，陪天琴心弦走完这段路。风暴中，拨响三个音托住摇篮曲。阿丽娅举起银笛时，沿着光弧找到天琴的琴弦。听完一个音，就拨一下亮起的金弦，一共回应五次。
 
 - 按 **1–5**、**A S D F G** 或点击琴弦演奏。按 **R** 重听提示音。每一页都能停留，弹错了可以从当前音继续。
 - 用 **1** 或 **2** 选择。两次选择会改变告别的方式和炉边的回忆。无论走哪条路，天琴都会留下那三年。
@@ -180,6 +190,7 @@ godot --path game
 - `source/` — Asset pipelines & build utilities (`score.py` & `folio.py` audio synthesis, `Bridge lamp.blend` & `lantern.py` Blender lamp asset, `slices.gd`, `notices.gd`, `package.py`, `review.py`).
 - `docs/NARRATIVE_BIBLE.md` — Complete 20-chapter *Background Pony* narrative & lore reference, including the full 10-movement *Nocturne of the Firmament* archive and adaptation guardrails.
 - `Development.md` — Engineering, art review, and benchmark notes.
+- `game/chapters/act4_discord/guest_rig.gd` — The five acts share a weighted Skeleton2D rig and stage lighting. `game/art/cast_canon/` holds the new ponies and Comet. The four registered vase paintings live in `game/art/props/`.
 - `game/chapters/act1_hearth/` — Bilingual story, chapter controller, painter and flame shader. The bundled manifest lives in `game/dlc/act1_hearth/`.
 - `game/chapters/act2_tulips/` — Bilingual story, chapter controller, painter and shaders for the blooms and the Firmament. See `game/dlc/act2_tulips/` for the manifest.
 - `game/chapters/act5_finale/` — Chapters XVIII–XX in both languages, Aria’s duet and the winter cottage. The new paintings are in `game/art/act5/` and the manifest is in `game/dlc/act5_finale/`.
@@ -214,5 +225,3 @@ Ben, Samrose, RazgrizS57, Demetrius, Melodia
 Beyond the Melody is an independent, non-commercial fan work, unaffiliated with Hasbro or the original author. The prologue and synthesized lyre score are original. Acts I–V adapt chapters 1–20 of Background Pony. The AI-assisted digital paintings were adapted from character references. The team used Godot Engine and Blender for the scenes and animation.
 
 《背景小马：旋律之后》是独立制作的非营利同人作品，与孩之宝及原作者均无隶属或合作关系。序章剧本与合成里拉琴配乐为原创，第一至五幕改编自《背景小马》第一至二十章。数字绘画以角色参考图为蓝本，借助人工智能绘制。场景与动画使用 Godot Engine 和 Blender 制作。
-
-> *“一盏桥灯亮到天明，合上日记之前，愿你也听见那一小段留在雨声里的弦音。”*
