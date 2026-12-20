@@ -41,6 +41,12 @@ func session():
 		get_tree().quit(1)
 		return
 	seed(424)
+	if OS.get_cmdline_user_args().has("--act5-only"):
+		g.cut=0.
+		s.turn_home()
+		await act5_frames()
+		g.finish()
+		return
 	if OS.get_cmdline_user_args().has("--act4-only"):
 		g.cut=0.
 		s.turn_home()
@@ -194,6 +200,7 @@ func session():
 	await act2_frames()
 	await act3_frames()
 	await act4_frames()
+	await act5_frames()
 	print("COLLECTOR FRAMES ",counts)
 	g.finish()
 
@@ -313,4 +320,37 @@ func act4_frames():
 		await get_tree().process_frame
 	if counts!=before+pages.size()+4 or !s.act4_done or !s.home() or s.mode!="":
 		push_error("Act IV capture incomplete")
+		get_tree().quit(1)
+
+func act5_frames():
+	if g.locale!="zh_CN":s.toggle()
+	s.key(KEY_G)
+	s.key(KEY_5)
+	var a=s.act5
+	var before=counts
+	var pages={
+		"hall:1":"aisle", "petition:1":"hall", "name:1":"name",
+		"storm:3":"chariot", "lullaby:1":"lullaby", "embrace:6":"smile",
+		"armorChoice:0":"armor", "sphere:4":"sphere", "duet:3":"duet",
+		"price:6":"price", "dawnChoice:0":"choice", "gift:0":"gift", "bow:1":"bow",
+		"journal:2":"lantern", "snow:0":"snow", "hearth:1":"comet", "hearth:3":"hearth",
+		"confession:0":"confession", "finale:0":"finale"
+	}
+	var english=["armorChoice:0","duet:2","dawnChoice:0","journal:3","finale:0"]
+	for step in 155:
+		if s.mode!="act5":break
+		var id=a.part+":"+str(a.note if a.playing() else a.line)
+		if pages.has(id):
+			var hold=107 if a.part in ["sphere","hearth","name","bow"] else 42 if a.playing() else 56
+			await shot("act5-"+pages[id]+"-zh",hold)
+		if id in english:
+			s.key(KEY_F2)
+			await shot("act5-"+a.part+"-en",41 if a.playing() else 9)
+			s.key(KEY_F2)
+		if a.choosing():s.key(KEY_1 if a.part=="dawnChoice" else KEY_2)
+		elif a.playing():s.key(KEY_1+a.phrase()[a.note])
+		else:s.key(KEY_SPACE)
+		await get_tree().process_frame
+	if counts!=before+pages.size()+english.size() or !s.act5_done or !s.home() or s.mode!="":
+		push_error("Act V capture incomplete")
 		get_tree().quit(1)

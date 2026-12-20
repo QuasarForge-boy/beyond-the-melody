@@ -31,6 +31,9 @@ var act3=preload("res://chapters/act3_comet/act3_chapter.gd").new()
 var act4_done=false
 var act4_choices=[]
 var act4=preload("res://chapters/act4_discord/act4_chapter.gd").new()
+var act5_done=false
+var act5_choices=[]
+var act5=preload("res://chapters/act5_finale/act5_chapter.gd").new()
 var met=false
 var visit=false
 var writing=false
@@ -94,6 +97,8 @@ func load_progress(data):
 	act3_choices=choice_pair(data.get("act3_choices"))
 	act4_done=data.get("act4_done") is bool and data.act4_done
 	act4_choices=choice_pair(data.get("act4_choices"))
+	act5_done=data.get("act5_done") is bool and data.act5_done
+	act5_choices=choice_pair(data.get("act5_choices"))
 
 func choice_pair(pair):
 	if !(pair is Array) or pair.size()!=2:return []
@@ -127,7 +132,8 @@ func save():
 			"act1_done":act1_done,"act1_choices":act1_choices,
 			"act2_done":act2_done,"act2_choices":act2_choices,
 			"act3_done":act3_done,"act3_choices":act3_choices,
-			"act4_done":act4_done,"act4_choices":act4_choices}))
+			"act4_done":act4_done,"act4_choices":act4_choices,
+			"act5_done":act5_done,"act5_choices":act5_choices}))
 		file.close()
 func translate():
 	if mode=="secret":inscription()
@@ -238,6 +244,7 @@ func chapter():
 		"act2":return act2
 		"act3":return act3
 		"act4":return act4
+		"act5":return act5
 	return null
 
 func open_act1():
@@ -289,6 +296,19 @@ func leave_act4(completed):
 	if completed:
 		act4_done=true
 		act4_choices=act4.choices.duplicate()
+		save()
+	turn_home()
+
+func open_act5():
+	if !home() or !g.dlc.has_dlc("act5_finale") or mode not in ["","gallery"]:return
+	g.score.stop_piece()
+	open("act5")
+	act5.begin(g)
+
+func leave_act5(completed):
+	if completed:
+		act5_done=true
+		act5_choices=act5.choices.duplicate()
 		save()
 	turn_home()
 
@@ -560,6 +580,7 @@ func activate(i):
 		"act2":open_act2()
 		"act3":open_act3()
 		"act4":open_act4()
+		"act5":open_act5()
 		"keep":item=n;age=0.
 		"turn":
 			item=1-item
@@ -605,6 +626,9 @@ func key(k):
 		return true
 	if mode=="gallery" and k==KEY_4:
 		open_act4()
+		return true
+	if mode=="gallery" and k==KEY_5:
+		open_act5()
 		return true
 	if mode=="gallery" and k==KEY_3:
 		open_act3()

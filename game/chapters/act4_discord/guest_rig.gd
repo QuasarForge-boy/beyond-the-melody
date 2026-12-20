@@ -12,14 +12,14 @@ const PIVOTS = {
 	"filly":[Vector2(.33,.49),Vector2(.36,.58),Vector2(.67,.54)]
 }
 
-func bind_art(id,texture,height):
+func bind_art(id,texture,height,pivots=[]):
 	role = id
 	h = height
 	w = h*texture.get_width()/float(texture.get_height())
 	var skeleton = Skeleton2D.new()
 	add_child(skeleton)
 	var bind_points = [Vector2(.5,.98)]
-	bind_points.append_array(PIVOTS[id])
+	bind_points.append_array(PIVOTS[id] if pivots.is_empty() else pivots)
 	var weights = []
 	for i in 4:
 		var bone = Bone2D.new()

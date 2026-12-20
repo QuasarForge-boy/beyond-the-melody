@@ -1,6 +1,6 @@
 # Beyond the Melody
 
-<sub>《旋律之后》· Interactive Visual Journal &amp; Lyre Anthology · v3.3.0</sub>
+<sub>《旋律之后》· Interactive Visual Journal &amp; Lyre Anthology · v3.4.0</sub>
 
 > *“雨落小马镇：一盏修好的桥灯、几页留给明早的墨迹，和一段停留在风里的琴声。”*<br>
 > *“One rainy evening in Ponyville: a mended bridge lamp, a few pages kept for tomorrow morning, and a melody left lingering in the wind.”*
@@ -26,11 +26,25 @@ An unofficial bilingual interactive visual journal inspired by **shortskirtsande
 
 ## Download & Play / 下载与游玩
 
-Find published Windows builds and the trailer on [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest). Choose v3.3.0 or later for Act IV. Extract the entire Windows download and run `Beyond the Melody.exe` beside its `.pck` file.
+Find published Windows builds and the trailer on [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest). Choose v3.4.0 or later for Act V. Extract the entire Windows download and run `Beyond the Melody.exe` beside its `.pck` file.
 
-在 [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest) 查看已发布的 Windows 版本和预告片。第四幕从 v3.3.0 起收录。完整解压后，保留同目录下的 `.pck` 文件，运行 `Beyond the Melody.exe`。
+在 [GitHub Releases](https://github.com/QuasarForge-boy/beyond-the-melody/releases/latest) 查看已发布的 Windows 版本和预告片。第五幕从 v3.4.0 起收录。完整解压后，保留同目录下的 `.pck` 文件，运行 `Beyond the Melody.exe`。
 
 ---
+
+## Act V · Finale in the Snow / 第五幕 · 雪夜曲终
+
+Press **G** then **5** at the desk, or choose the last entry on the right page of the Memory Gallery. Follow Lyra from a crowded hotel to a winter window. In the storm, three notes steady a lullaby. In the stone sphere, listen for Aria’s low call and answer it five times on the gold string.
+
+- Use **1–5**, **A S D F G** or a click to play. **R** repeats the cue. You can linger on any page or retry a note without losing your place.
+- Choose with **1** or **2**. The two decisions shape Lyra’s farewell and the memories she takes home. Both paths keep her three years intact.
+- Press **Space** or click to turn a page. **F2** switches languages in place. **Esc** pauses the story. Leaving the last page saves both decisions separately from the other acts and the prologue bookmarks.
+
+在木屋书桌前按 **G** 再按 **5**，或点选记忆回廊右页的最后一幕。从人声鼎沸的旅馆，到雪夜里的一扇窗，陪天琴心弦走完这段路。风暴中，拨响三个音托住摇篮曲。到了石球王座厅，听阿丽娅的低音，用金弦回应五次。
+
+- 按 **1–5**、**A S D F G** 或点击琴弦演奏。按 **R** 重听提示音。每一页都能停留，弹错了可以从当前音继续。
+- 用 **1** 或 **2** 选择。两次选择会改变告别的方式和炉边的回忆。无论走哪条路，天琴都会留下那三年。
+- 按 **空格** 或点击翻页，**F2** 原地切换语言，**Esc** 暂停。读完最后一页返回书桌时，两次选择会单独存档，其他各幕的记录和序章书签原样保留。
 
 ## Act IV · Discord and the Firmament / 第四幕 · 苍穹对峙与无序
 
@@ -72,7 +86,7 @@ Press **G** then **2** at the desk, or open Act II on the right page of the Memo
 
 **F2** switches languages in place. **Esc** pauses or returns you to the desk. Each act keeps its own latest completed choices in `collection.json`. Leaving early preserves each act’s results and both prologue bookmarks.
 
-按 **F2** 原地切换语言，按 **Esc** 暂停或选择返回木屋。四幕各自保存最近一次通关时的选择。中途离开会保留四幕的通关记录和序章的两枚书签。
+按 **F2** 原地切换语言，按 **Esc** 暂停或选择返回木屋。五幕各自保存最近一次通关时的选择。中途离开会保留五幕的通关记录和序章的两枚书签。
 
 ## Act I · Hearth & Snow / 第一幕 · 风雪与壁炉
 
@@ -132,9 +146,9 @@ Saves and collector progress are stored locally under `%APPDATA%\Beyond the Melo
 
 ### Chapters and expansion packs / 篇章与扩展
 
-Story & Lore shows **5 / 6** playable chapters. The prologue *A Little Light*, Act I *Hearth & Snow*, Act II *Twenty Tulips*, Act III *Stone and Comet* and Act IV *Discord and the Firmament* are included. The six numbered memory visits still open scenes from the prologue.
+Story & Lore shows **6 / 6** playable chapters. The prologue *A Little Light*, Act I *Hearth & Snow*, Act II *Twenty Tulips*, Act III *Stone and Comet*, Act IV *Discord and the Firmament* and Act V *Finale in the Snow* are included. The six numbered memory visits still open scenes from the prologue.
 
-剧情介绍页显示 **5 / 6** 篇章就绪，含序章《一点微光》、第一幕《风雪与壁炉》、第二幕《二十朵郁金香》、第三幕《石之音与彗星》和第四幕《苍穹对峙与无序》。记忆回廊左页的六个入口仍可重温序章片段，右页可开启第一至四幕。
+剧情介绍页显示 **6 / 6** 篇章就绪，含序章《一点微光》、第一幕《风雪与壁炉》、第二幕《二十朵郁金香》、第三幕《石之音与彗星》、第四幕《苍穹对峙与无序》和第五幕《雪夜曲终》。记忆回廊左页的六个入口仍可重温序章片段，右页可开启第一至五幕。
 
 The game scans `dlc/` beside the Windows executable and `%APPDATA%\Beyond the Melody\dlc\` on startup. Each add-on pack supplies `res://dlc/<id>/manifest.json`. The included companion needs no separate download. Pack files cannot replace existing game resources.
 
@@ -153,7 +167,7 @@ godot --headless --path game -- --check
 godot --headless --path game --fixed-fps 30 -- --rehearse --story=en --choices=000
 godot --headless --path game --fixed-fps 30 -- --rehearse --story=zh_CN --choices=111
 
-# 4. Capture the gallery and Acts I–IV at 1080p plus both icon sizes in proof/collector/
+# 4. Capture the gallery and Acts I–V at 1080p plus both icon sizes in proof/collector/
 godot --path game --fixed-fps 60 -- --collector-frames
 
 # 5. Launch the game in Godot
@@ -168,6 +182,7 @@ godot --path game
 - `Development.md` — Engineering, art review, and benchmark notes.
 - `game/chapters/act1_hearth/` — Bilingual story, chapter controller, painter and flame shader. The bundled manifest lives in `game/dlc/act1_hearth/`.
 - `game/chapters/act2_tulips/` — Bilingual story, chapter controller, painter and shaders for the blooms and the Firmament. See `game/dlc/act2_tulips/` for the manifest.
+- `game/chapters/act5_finale/` — Chapters XVIII–XX in both languages, Aria’s duet and the winter cottage. The new paintings are in `game/art/act5/` and the manifest is in `game/dlc/act5_finale/`.
 - `game/chapters/act4_discord/` — Bilingual chapters XV–XVII, three musical encounters, guest skeletons and storm, steam and frost shaders. Paintings live in `game/art/act4/` and the manifest in `game/dlc/act4_discord/`.
 - `game/chapters/act3_comet/` — Bilingual chapters XI–XIV, controller, illustrated scenes, ink and mist shaders. The manifest lives in `game/dlc/act3_comet/`.
 
@@ -196,8 +211,8 @@ Ben, Samrose, RazgrizS57, Demetrius, Melodia
 
 ### Production · 制作说明
 
-Beyond the Melody is an independent, non-commercial fan work, unaffiliated with Hasbro or the original author. The prologue and synthesized lyre score are original. Acts I–IV adapt chapters 1–17 of Background Pony. The AI-assisted digital paintings were adapted from character references. The team used Godot Engine and Blender for the scenes and animation.
+Beyond the Melody is an independent, non-commercial fan work, unaffiliated with Hasbro or the original author. The prologue and synthesized lyre score are original. Acts I–V adapt chapters 1–20 of Background Pony. The AI-assisted digital paintings were adapted from character references. The team used Godot Engine and Blender for the scenes and animation.
 
-《背景小马：旋律之后》是独立制作的非营利同人作品，与孩之宝及原作者均无隶属或合作关系。序章剧本与合成里拉琴配乐为原创，第一至四幕改编自《背景小马》第一至十七章。数字绘画以角色参考图为蓝本，借助人工智能绘制。场景与动画使用 Godot Engine 和 Blender 制作。
+《背景小马：旋律之后》是独立制作的非营利同人作品，与孩之宝及原作者均无隶属或合作关系。序章剧本与合成里拉琴配乐为原创，第一至五幕改编自《背景小马》第一至二十章。数字绘画以角色参考图为蓝本，借助人工智能绘制。场景与动画使用 Godot Engine 和 Blender 制作。
 
 > *“一盏桥灯亮到天明，合上日记之前，愿你也听见那一小段留在雨声里的弦音。”*

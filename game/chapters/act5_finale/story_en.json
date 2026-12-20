@@ -1,0 +1,155 @@
+{
+  "titles": [
+    "Crescendo",
+    "A different smile",
+    "Duet of Solitude",
+    "The price of dawn",
+    "Finale in the Snow"
+  ],
+  "ui": {
+    "keys": "F2   ·   中文      Esc   ·   Pause",
+    "pause": "A rest in the score",
+    "menu": [
+      "Resume",
+      "Return to the desk"
+    ],
+    "home": "Back to the desk",
+    "replay": "R    Replay cue",
+    "play": "Pluck the gold string    ·    1–5  /  A S D F G  /  Click",
+    "miss": "Listen once more. The gold string will wait.",
+    "answer": "Answer Aria on the gold string    ·    1–5  /  A S D F G  /  Click"
+  },
+  "hall": [
+    "From under the banquet table I could see a hundred pairs of hooves. They all rose at once.",
+    "Princess Celestia was speaking. She spoke as warmly to the last row as to the first.",
+    "Beside her, Twilight Sparkle was beaming. I used to know exactly how that felt.",
+    "A waiter lifted the cloth to look for a dropped spoon. I went under his elbow.",
+    "Lyra Heartstrings|Excuse me. I have a letter. Please, if I could just—"
+  ],
+  "petition": [
+    "Two guards caught me. My cheek struck the carpet. I could still reach with one forehoof.",
+    "Lyra Heartstrings|Save me, Princess! Please! If you don't save me, I'll be lost!",
+    "For a breath the sunlight stopped at the edge of the dais. Her hoof was lifted, too.",
+    "Before all of Equestria, she couldn’t reach down to me. The applause came back in a great wave.",
+    "The guard bent low. “Miss? Are you hurt?” He’d forgotten why he was holding me down."
+  ],
+  "name": [
+    "I shut my eyes. In the dark I counted the little knots in the carpet against my cheek.",
+    "Lyra Heartstrings|Keep focus, remember who you are — Lyra, Lyra Heartstrings…"
+  ],
+  "storm": [
+    "That evening every window facing the park turned green.",
+    "An Ursa Minor reared above the trees. The stars in its belly shook with each frightened breath.",
+    "Rainbow Dash cut across the lightning. Below her, Fluttershy was singing a lullaby.",
+    "Two armoured bat-winged steeds broke through the clouds. Princess Luna dropped like a shadow from the night chariot.",
+    "Somepony screamed. The crowd surged back against the railings. A small voice lost the tune.",
+    "Lyra Heartstrings|Go on, Fluttershy. I’ll give you the bottom notes."
+  ],
+  "lullaby": [
+    "Keep the cradle rocking"
+  ],
+  "embrace": [
+    "Three chords. On the last, the pony beside me let go of the railing. A little space opened up.",
+    "Fluttershy held the tune alone. The bear folded its enormous paws over its nose.",
+    "Pinkie Pie found me wringing rain out of my sleeves. She put both forelegs around me.",
+    "I could feel her heart beating through the wet wool. How could anything be that warm?",
+    "Lyra Heartstrings|Do you always smile the same way, Pinkie? Even when it hurts?",
+    "She shook her head against my cheek.",
+    "Pinkie Pie|Nope. Everything lets me smile in a different way.",
+    "I had room for one last thing under my coat before I stepped into the abyss."
+  ],
+  "armorChoice": [
+    "Hold onto Pinkie's laughter as warmth against the void",
+    "Hold onto every ordinary pony's small kindness you witnessed"
+  ],
+  "armor": [
+    "She laughed once, right against my ear. I took that sound with me.",
+    "A door held open. A scarf tucked in. A guard asking if I was hurt. I gathered them all."
+  ],
+  "threshold": [
+    "With Nightbringer against my ribs, I followed the first eight movements into the Firmament."
+  ],
+  "origin": [
+    "It began as a question, not an exclamation…",
+    "If there were a sound, who would hear it?"
+  ],
+  "sphere": [
+    "Stars shone through holes in a vast stone sphere. Every opening had its own pitch.",
+    "At the heart of the Realm of Oblivion, a mare stood beside an empty throne.",
+    "Princess Aria|I had forgotten how far away to stand.",
+    "Lyra Heartstrings|You can come closer.",
+    "Princess Aria|Ten million years. You’re the first to bring the music all this way.",
+    "There were rests in the ninth movement that no musician in Ponyville could fill.",
+    "Princess Aria|Those are mine."
+  ],
+  "duet": [
+    "Duet of Solitude"
+  ],
+  "answer": [
+    "Her last note and mine hung together. We both waited for the other to let go.",
+    "The page at the foot of the throne began to shine."
+  ],
+  "price": [
+    "Princess Aria|The tenth movement. Dawn Approaches.",
+    "Lyra Heartstrings|If I play it, will they remember me?",
+    "Princess Aria|The Cosmic Matriarch will write a world in which you were never cursed.",
+    "Lyra Heartstrings|Where will these three years go?",
+    "Aria looked down at the loose thread on my cuff.",
+    "Princess Aria|There will be no three years to go anywhere.",
+    "Twenty golden tulips. The grey hoodie Applejack zipped up under my chin. Granite Shuffle tapping time on the arm of his chair.",
+    "The two ponies beneath that window. Who would run to fetch the guards for them?",
+    "Lyra Heartstrings|And when Comet wakes up hungry, whose nose will he bite?"
+  ],
+  "question": [
+    "Aria spread her wings. I could see the stars through the tears in them.",
+    "Princess Aria|Go home without a scar, or keep what happened and be forgotten forever?",
+    "A tear fell on the stave. I laid the tenth score down.",
+    "Lyra Heartstrings|I want my three years. All of them."
+  ],
+  "dawnChoice": [
+    "Leave Movement X unplayed and play one original chord of your own so Aria is remembered",
+    "Cradle Nightbringer, bow in tears, and promise to carry Aria's memory back into the snow"
+  ],
+  "gift": [
+    "Lyra Heartstrings|This chord is mine. When I hear it, I’ll see you standing here.",
+    "Lyra Heartstrings|I’ll carry you back with me, Aria. I’ll tell the snow your name."
+  ],
+  "bow": [
+    "I bowed over Nightbringer. Aria bowed too.",
+    "Violet light gathered under my hooves. The tenth movement lay where I’d left it, unplayed.",
+    "I landed hard in Ponyville. My old scar stung. I put a hoof over it and laughed until I cried."
+  ],
+  "journal": [
+    "November. Or December.",
+    "In the little rectangular room the lantern hung unlit. Snow gave me enough light to write.",
+    "A mint glow steadied the quill. Halfway down the page I forgot the word for the little brass thing on a zipper.",
+    "To anypony else the page would be an ink stain. I drew the little thing in the margin anyway.",
+    "Lyra Heartstrings|There. Now I know what I meant."
+  ],
+  "snow": [
+    "Somewhere among the pines a chain clinked. I breathed in. It stopped.",
+    "I let the breath go. There it was again.",
+    "The snow was filling my hoofprints from the toes back."
+  ],
+  "hearth": [
+    "I can’t find my grey hoodie. Rarity’s red wool sweater still fits. One sleeve is a little longer than the other.",
+    "Comet woke beside the fire. Two amber eyes looked up at a stranger. The curse was still here.",
+    "Lyra Heartstrings|Hello. You can sit here, if you like.",
+    "He crossed the rug, turned around twice and tucked his cold nose into the longer sleeve."
+  ],
+  "armorEcho": [
+    "A laugh bubbled up against my cheek. Pinkie, I think I know what kind of smile this is.",
+    "I tucked the long cuff around his paws. Another small kindness, just the size of a sleeve."
+  ],
+  "dawnEcho": [
+    "The fire cracked. Comet purred. Between them I heard my chord for Aria.",
+    "Lyra Heartstrings|Aria. There, I’ve told the snow."
+  ],
+  "confession": [
+    "Lyra Heartstrings|We exist in this world, and we are so beautiful. I love you because I am loving you right now…",
+    "A flake caught on the glass. For a moment I could count all six of its arms."
+  ],
+  "finale": [
+    "Lyra Heartstrings|I think… I can sit for a little while. It's… so beautiful. I almost wish… I could write a song."
+  ]
+}

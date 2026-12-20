@@ -47,11 +47,11 @@ func items(s):
 		"free":
 			var label=d.guideOff if s.guide<0 else d.tracks[s.guide]
 			return [link(311,1005,495,d.lampRoom if s.setting==0 else d.cottageRoom,"seat"),link(1702,1005,342,d.closePanel,"back"),link(1337,74,660,"Q    ·    "+label,"guide")]
-		"rain","act1","act2","act3","act4":return []
+		"rain","act1","act2","act3","act4","act5":return []
 	list.append(link(960,1008,680,d.closePanel,"back"))
-	# Append after Back. Five rows fit below the archive, including the reserved finale row.
+	# Append after Back. Five rows fit below the archive, including the finale.
 	if s.mode=="gallery":
-		var ids=["act1_hearth","act2_tulips","act3_comet","act4_discord"]
+		var ids=["act1_hearth","act2_tulips","act3_comet","act4_discord","act5_finale"]
 		for i in ids.size():
 			if !g.dlc.has_dlc(ids[i]):continue
 			var manifest=g.dlc.mounted_dlcs[ids[i]]
@@ -183,9 +183,7 @@ func draw(s,c):
 			para(g,c,d.loreRoad,1040,341,575,31)
 			fit(g,c,d.signature,Vector2(677,796),377.,g.pen,36,RED)
 			if g.dlc.has_dlc("comet_cottage"):
-				var slots=g.dlc.list_chapters()
-				var ready=slots.filter(func(ch):return ch.installed and ch.playable).size()
-				var badge=d.dlcBadge+"   ·   %d / %d "%[ready,slots.size()]+d.chaptersReady
+				var badge=chapter_badge(g)
 				for side in [-1,1]:ornament(c,Vector2(566+side*292,834),Color("ad712c"),6.)
 				fit(g,c,badge,Vector2(566,842),556,g.italic,23,Color("88501e"))
 		"tribute":
@@ -393,3 +391,8 @@ func details(s,c):
 		c.draw_texture_rect(g.wash,Rect2(0,0,1920,227),false)
 		g.text_at(c,g.d.discovered+"    ·    "+g.d.keepNames[s.marked],100,g.italic,31,Color(GOLD,minf(1.,s.notice)))
 
+
+func chapter_badge(g):
+	var slots=g.dlc.list_chapters()
+	var ready=slots.filter(func(ch):return ch.installed and ch.playable).size()
+	return g.d.dlcBadge+"   ·   %d / %d "%[ready,slots.size()]+g.d.chaptersReady

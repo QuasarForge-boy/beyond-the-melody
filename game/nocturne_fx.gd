@@ -80,7 +80,7 @@ func tick(dt: float) -> void:
 	if timer == 0.0:
 		active = -1
 
-func draw(c, g) -> void:
+func draw(c, g, show_title := true) -> void:
 	if active < 0 or banner <= 0.0:
 		return
 	var a := _intensity * banner
@@ -117,6 +117,7 @@ func draw(c, g) -> void:
 				for j in 36:
 					var p := center + Vector2.from_angle(j * TAU / 36 + i * 0.04) * Vector2(1.79, 1) * r
 					g.collect.reader.ornament(c, p, Color("cef5ff", a * 0.8), 5 + 3 * sin(j + phase))
+	if !show_title:return
 	var score = MOVEMENTS[active]
 	var caption = g.d.nocturneLabel + " " + NUMERALS[active] + "  ·  " + (score.zh if g.locale == "zh_CN" else score.en)
 	c.draw_texture_rect(g.halo, Rect2(610, -43, 700, 136), false, Color("110d29", 0.93 * banner))

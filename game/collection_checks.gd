@@ -275,7 +275,14 @@ func run(checks):
 	act1_checks()
 	act2_checks()
 	act3_checks()
+	# Preserve v3.3's exact slot and link assertions against its five manifests.
+	var installed=g.dlc
+	g.dlc=preload("res://dlc_registry.gd").new()
+	for id in ["comet_cottage","act1_hearth","act2_tulips","act3_comet","act4_discord"]:
+		g.dlc.mount_manifest_dict(JSON.parse_string(FileAccess.get_file_as_string("res://dlc/"+id+"/manifest.json")))
 	act4_checks()
+	g.dlc=installed
+	act5_checks()
 	s.turn_home()
 	for suffix in ["",".bak"]:
 		DirAccess.remove_absolute(g.storehouse.file("collect")+suffix)
@@ -1134,7 +1141,6 @@ func act3_route(a,pair):
 
 func act4_checks():
 	s.turn_home()
-	g.dlc.scan_and_mount()
 	var slots=g.dlc.list_chapters()
 	var ready=slots.filter(func(ch):return ch.installed and ch.playable)
 	verify(g.dlc.has_dlc("act4_discord") and slots.size()==6 and ready==slots.slice(0,5) and ready[4].id=="act4_discord" and !slots[5].playable,"Act IV is the fifth of six chapters")
@@ -1316,3 +1322,215 @@ func act4_route(a,pair):
 	act4_read(a,"finale")
 	for i in a.books.en.finale.size():tap(KEY_SPACE)
 	verify(s.home() and s.mode=="" and !g.lyra.visible and g.nocturne.active==-1 and a.purr==null and a.view.layers.is_empty(),"Act IV clean return to desk")
+
+func act5_checks():
+	s.turn_home()
+	g.dlc.scan_and_mount()
+	var slots=g.dlc.list_chapters()
+	var ready=slots.filter(func(ch):return ch.installed and ch.playable)
+	verify(g.dlc.has_dlc("act5_finale") and slots.size()==6 and ready==slots and ready[5].id=="act5_finale","Act V completes six playable chapters")
+	var manifest=g.dlc.mounted_dlcs.act5_finale
+	verify(manifest.version=="1.0.0" and manifest.chapter_id==manifest.id and manifest.kind=="chapter","finale manifest identity")
+	var a=s.act5
+	for name in ["lyra_sweater","petition","hall","storm_chariot","throne_sphere","lantern_room","snow_finale","winter_hearth","embrace"]:
+		var tex=load("res://art/act5/"+name+".png")
+		var valid=tex is Texture2D and tex.get_width()>=1024
+		if valid and name in ["lyra_sweater","petition"]:
+			var pixels=tex.get_image()
+			# The sitting mare's centre is in the air behind her shoulder.
+			var cloth=Vector2(.67,.54) if name=="lyra_sweater" else Vector2(.51,.71)
+			valid=pixels.get_pixel(0,0).a<.01 and pixels.get_pixelv(Vector2i(tex.get_size()*cloth)).a>.9
+			verify(pixels.has_mipmaps() and pixels.get_pixel(pixels.get_width()-1,0).a<.02,"Act V filtered transparent edges "+name)
+		elif valid:valid=tex.get_size()==Vector2(1920,1080)
+		verify(valid,"Act V paint, size and alpha "+name)
+	verify(a.view.ARIA==s.act4.view.ARIA,"one Aria painting across both acts")
+	verify(dual(a.books.en,a.books.zh_CN),"Act V bilingual speaker and array parity")
+	verify(a.NOTES=={"lullaby":[0,2,4],"duet":[4,2,0,3,1]},"Only the lullaby and IX have playable phrases")
+	var words=JSON.stringify(a.books.zh_CN)
+	for term in ["天琴心弦","塞拉斯蒂娅公主","露娜公主","夜骐战车","小星座熊","小蝶","云宝黛茜","萍琪派","瑞瑞","阿丽娅公主","宇宙族母","遗忘领域","苍穹","唤夜者","孤寂的二重奏","破晓将至","彗星","红毛衣","锁链"]:
+		verify(words.contains(term),"Act V terminology "+term)
+	for lang in ["en","zh_CN"]:
+		if g.locale!=lang:tap(KEY_F2)
+		var d=a.books[lang]
+		s.open("lore")
+		var badge=s.reader.chapter_badge(g)
+		verify(s.mode=="lore" and "6 / 6" in badge and fits(badge,g.italic,21,556,44,44),"Act V Story & Lore badge "+lang)
+		tap(KEY_ESCAPE)
+		var px=44 if lang=="zh_CN" else 40
+		for id in a.FLOW:
+			var valid=true
+			for entry in d[id]:
+				var bits=entry.split("|")
+				if !fits(bits[-1],g.roman if bits.size()>1 else g.italic,px,1410,159,53):valid=false
+				var font=g.roman if bits.size()>1 else g.italic
+				var rows=a.view.lines(g,bits[-1],font,px,lang=="zh_CN")
+				if "".join(rows).replace(" ","")!=bits[-1].replace(" ",""):valid=false
+				for row in rows:
+					if !fits(row,font,px,1410,53,53):valid=false
+				if bits.size()>1 and !fits(bits[0],g.small,32,536,48,48):valid=false
+				if id.ends_with("Choice") and !fits("1    ·    "+entry,g.italic,35,a.view.option(0,false).size.x-76,53,53):valid=false
+			verify(valid,"Act V measured captions "+lang+" "+id)
+		var layout=fits(d.ui.keys,g.small,24,430,38,38)
+		for label in d.titles:
+			if !fits(("第五幕   /   " if lang=="zh_CN" else "Act V   /   ")+label,g.italic,33,593,48,48):layout=false
+		for label in [d.ui.answer,d.ui.miss,d.ui.play]:
+			if !fits(label,g.italic,28,1740,44,44):layout=false
+		for label in d.lullaby+d.duet:
+			if !fits(label+"     4 / 5",g.roman,39,1740,53,53):layout=false
+		verify(layout and fits(d.ui.replay,g.italic,27,280,42,42),"Act V control and music bounds "+lang)
+		tap(KEY_G)
+		var links=s.reader.items(s)
+		var actions=links.map(func(link):return link[2])
+		verify(actions==["chapter","chapter","chapter","chapter","chapter","chapter","archive","room","back","act1","act2","act3","act4","act5"],"Act V stable gallery indices "+lang)
+		for i in [6,7,9,10,11,12,13]:
+			var r=links[i][0]
+			var clear=r.position.y>586 and r.end.y<855 and r.position.x>=1020 and r.end.x<=1640
+			for j in links.size():
+				if i!=j and r.intersects(links[j][0]):clear=false
+			var width=r.size.x-(42 if i<8 else 70)
+			verify(clear and s.point(r.get_center())==i and fits(links[i][1]+("    ✓" if i>8 else ""),g.italic,22,width,40,40),"Act V gallery label & target "+lang+" "+str(i))
+		verify(links[6][0].position.y==links[7][0].position.y and links[13][0].end.y==850 and links[13][0].get_center().y==830 and links[13][1].contains(manifest.title_zh if lang=="zh_CN" else manifest.title_en),"Act V reserved fifth row "+lang)
+		tap(KEY_ESCAPE)
+	for bad in [null,"01",[true,1],[1,1,0],[],[1],[2,1],[0,1.5],["0",0],{}]:
+		s.load_progress({"act5_done":1,"act5_choices":bad})
+		verify(!s.act5_done and s.act5_choices.is_empty(),"invalid Act V data "+str(bad))
+	s.load_progress({"keeps":[0,3,6],"paths":[1,2],"met":true,"done":true,
+		"act1_done":true,"act1_choices":[1,0],"act2_done":true,"act2_choices":[0,0],"act3_done":true,"act3_choices":[0,1],"act4_done":true,"act4_choices":[1,0]})
+	verify(!s.act5_done and s.act5_choices.is_empty() and s.act4_done,"pre-3.4 profile opens at the desk")
+	var original=s.save_path
+	s.save_path=g.storehouse.prefix+"act5.json"
+	g.standalone=true
+	var bookmarks={}
+	g.stage="lane"
+	g.act=4
+	for slot in ["manual","return"]:
+		g.x+=170.
+		g.storehouse.write_slot(g,slot)
+		bookmarks[slot]=FileAccess.get_file_as_bytes(g.storehouse.file(slot))
+	g.stage="desk"
+	tap(KEY_G)
+	hit(13)
+	click(Vector2(880,540))
+	s.tick(180.)
+	tap(KEY_F2)
+	verify(s.chapter()==a and a.part=="hall" and a.line==1 and a.words(g.locale)==a.books.en.hall[1],"Act V pointer entry and long hold across F2")
+	tap(KEY_ESCAPE)
+	click(a.view.option(1,true).get_center())
+	verify(s.home() and s.mode=="" and !s.act5_done and a.view.layers.is_empty(),"abandon Act V before first choice")
+	for pair in [[0,0],[0,1],[1,0],[1,1]]:
+		act5_route(a,pair)
+		var saved=JSON.parse_string(FileAccess.get_file_as_string(s.save_path))
+		s.load_progress({})
+		s.load_progress(saved)
+		verify(s.act5_done and s.act5_choices==pair and saved.language==g.locale,"persist both Act V decisions "+str(pair))
+		verify(s.act1_done and s.act2_done and s.act3_done and s.act1_choices==[1,0] and s.act2_choices==[0,0] and s.act3_choices==[0,1] and s.act4_done and s.act4_choices==[1,0] and s.done and s.met and s.routes==[1,2] and s.treasures==[0,3,6],"Act V leaves earlier routes and keepsakes intact "+str(pair))
+	tap(KEY_G)
+	verify(s.reader.items(s)[13][1].ends_with("✓"),"Act V completion marked")
+	tap(KEY_ESCAPE)
+	s.open_act5()
+	verify(s.chapter()==a and a.part=="hall" and a.choices.is_empty(),"Act V direct replay")
+	act5_read(a,"lullaby")
+	for n in a.NOTES.lullaby:tap(KEY_1+n)
+	act5_read(a,"armorChoice")
+	tap(KEY_1)
+	tap(KEY_F2)
+	tap(KEY_ESCAPE)
+	tap(KEY_2)
+	s.load_progress(JSON.parse_string(FileAccess.get_file_as_string(s.save_path)))
+	verify(s.home() and s.mode=="" and s.act5_done and s.act5_choices==[1,1],"Act V abandoned replay preserves last completed pair")
+	for slot in bookmarks:
+		var path=g.storehouse.file(slot)
+		verify(!bookmarks[slot].is_empty() and FileAccess.get_file_as_bytes(path)==bookmarks[slot] and !FileAccess.file_exists(path+".bak"),"Act V bookmark byte identity "+slot)
+		DirAccess.remove_absolute(path)
+	g.standalone=false
+	DirAccess.remove_absolute(s.save_path)
+	s.save_path=original
+
+func act5_read(a,goal):
+	for i in 50:
+		if s.mode!="act5" or a.part==goal or a.choosing() or a.playing():break
+		tap(KEY_SPACE)
+	s.tick(.02)
+	verify(s.mode=="act5" and a.part==goal,"Act V read to "+goal)
+
+func act5_play(a,method):
+	s.tick(.02)
+	var id=a.part
+	var notes=a.phrase()
+	g.lyra._process(.02)
+	verify(g.lyra.current.rig is Skeleton2D and g.lyra.playing,"Act V registered Lyra pose "+id)
+	for i in notes.size():
+		var n=notes[i]
+		tap(KEY_1+(n+1)%5)
+		verify(a.part==id and a.note==i and a.missed>0.,"Act V rejects wrong note "+id+str(i))
+		s.tick(90.)
+		tap(KEY_F2)
+		var drum=g.score.drum
+		if i%2:click(a.view.REPLAY.get_center())
+		else:tap(KEY_R)
+		verify(a.part==id and a.note==i and g.score.drum==drum+1 and a.ringing==1.,"Act V explicit replay across F2 "+id+str(i))
+		tap(KEY_ESCAPE)
+		var t=a.clock
+		s.tick(30.)
+		if i%2:click(a.view.option(0,true).get_center())
+		else:tap(KEY_ESCAPE)
+		verify(!a.paused and a.clock==t and a.note==i,"Act V paused beat "+id+str(i))
+		match method:
+			0:tap(KEY_1+n)
+			1:tap(a.KEYS[n])
+			2:click(a.view.string_box(n).get_center())
+			3:
+				while a.cursor!=n:tap(KEY_RIGHT)
+				tap(KEY_SPACE)
+		s.tick(.24)
+		var arrived=a.part==a.FLOW[a.FLOW.find(id)+1] if i+1==notes.size() else a.part==id and a.note==i+1
+		verify(arrived,"Act V correct answer "+id+str(i))
+		if id=="duet":verify(g.nocturne.active==8 and a.response>.8 and a.view.aria.visible,"IX answers the violet call "+str(i))
+
+func act5_route(a,pair):
+	tap(KEY_G)
+	tap(KEY_5)
+	var method=pair[0]*2+pair[1]
+	verify(s.chapter()==a and a.place==0 and a.choices==[],"G then 5 opens the hotel "+str(pair))
+	act5_read(a,"petition")
+	verify(a.view.reach.visible and !g.lyra.visible and a.view.reach.bones.size()==4,"Act V reaching pose")
+	act5_read(a,"lullaby")
+	verify(a.place==1,"Act V chariot")
+	act5_play(a,method)
+	act5_read(a,"armorChoice")
+	click(a.view.option(pair[0],false).get_center())
+	verify(a.part=="armor" and a.words(g.locale)==a.books[g.locale].armor[pair[0]],"the chosen warmth")
+	act5_read(a,"duet")
+	verify(a.place==2 and a.view.sphere.visible and a.view.aria.visible,"Act V porous sphere")
+	act5_play(a,method)
+	act5_read(a,"dawnChoice")
+	verify(a.place==3 and a.view.aria.visible and a.choices==[pair[0]],"the unplayed score")
+	tap(KEY_1+pair[1])
+	verify(a.part=="gift" and a.words(g.locale)==a.books[g.locale].gift[pair[1]] and g.nocturne.active==9 and !a.playing(),"farewell shimmer, no playable tenth movement")
+	act5_read(a,"bow")
+	verify(a.books.en.bow[1].contains("unplayed") and a.books.zh_CN.bow[1].contains("一个音也没响"),"both branches leave X silent")
+	act5_read(a,"journal")
+	verify(a.place==4 and a.view.winter.texture==a.view.JOURNAL and g.nocturne.active==-1,"Act V returns to winter")
+	act5_read(a,"snow")
+	s.tick(.28)
+	verify(a.view.winter.texture==a.view.SNOW and a.room.volume_db>-30.,"chain on the exhale")
+	s.tick(2.6)
+	verify(a.room.volume_db<-70. and a.line==0,"chain rests on the inhale")
+	act5_read(a,"hearth")
+	tap(KEY_SPACE)
+	s.tick(.35)
+	verify(a.cat.state=="wake_forget" and "curse was still here" in a.books.en.hearth[1] and "诅咒还在" in a.books.zh_CN.hearth[1],"even Comet forgets, both routes")
+	act5_read(a,"armorEcho")
+	verify(a.view.kitten.visible and a.view.sweater.visible and a.cat.state=="nuzzle" and a.purr.playing,"a stranger becomes warm again")
+	verify(a.words(g.locale)==a.books[g.locale].armorEcho[pair[0]],"winter recalls the first choice")
+	tap(KEY_ESCAPE)
+	s.tick(1.)
+	verify(a.purr.stream_paused and a.room.stream_paused and a.paused,"winter audio pauses")
+	tap(KEY_1)
+	tap(KEY_SPACE)
+	verify(a.part=="dawnEcho" and a.words(g.locale)==a.books[g.locale].dawnEcho[pair[1]],"winter recalls the farewell")
+	act5_read(a,"finale")
+	s.tick(240.)
+	verify(a.last_page() and a.hearth() and a.choices==pair and a.view.winter.texture==a.view.HEARTH,"no timed cut from the final sentence")
+	tap(KEY_SPACE)
+	verify(s.home() and s.mode=="" and !g.lyra.visible and g.nocturne.active==-1 and a.purr==null and a.room==null and a.view.layers.is_empty(),"Act V clean return to desk")
